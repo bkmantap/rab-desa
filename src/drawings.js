@@ -83,10 +83,16 @@ R.drainase = {
     S.dimH(-h - bdb + bda + 0.0 + (bdb - bda), h + bdb - bda, top + 0.25, L('lub') + ' (dasar)');
     S.dimH(h + bdb - bda, h + bdb, top + 0.08, L('bda'));
     S.dimH(h, h + pb, -0.15, L('pb'));
-    S.dimH(h, h + bdb, tp + 0.14, L('bdb'));
+    S.dimH(h, h + bdb, tp + 0.55, L('bdb'));
     S.dimV(h + pb + ul + 0.3, tp, top, L('td'));
     S.dimV(h + pb + ul + 0.3, 0, tp, L('tp'));
     S.dimV(h + pb + ul + 0.8, 0, gal, L('gal'));
+    S.dimH(h + pb, h + pb + ul, -0.15, L('ul'));
+    S.dimV(-(h + pb + ul) - 0.3, 0, ut, L('ut'), { left: true });
+    if (cor) {
+      S.dimV(h * 0.55, 0, tr, L('tpas'));
+      S.dimV(h * 0.55 + 0.02, tr, tr + tc, L('tcor'));
+    }
     S.text(0, -0.5, 'Garis merah = plesteran + acian (sisi dalam miring, permukaan atas, topi luar)', { size: 11, color: C.merah });
     return S;
   },
@@ -206,6 +212,9 @@ R.uditch = {
     S.dimV(hb + ul + 0.2, yb + tw, yb + Ho, lb ? 'H' : fmt(H) + ' m');
     S.dimV(hb + ul + 0.7, 0, ytop, lb ? 'Dg' : fmt(ytop) + ' m (galian)');
     S.dimH(hb, hb + ul, -0.12, L('ul'));
+    S.dimV(-hb - 0.4, 0, tps, lb ? 'Tps' : fmt(tps) + ' m', { left: true });
+    S.dimV(-hb - 0.4, tps, yb, lb ? 'Tlk' : fmt(tlk) + ' m', { left: true });
+    S.dimH(hb - tw, hb, ytop + 0.12, lb ? 'Tw' : fmt(tw) + ' m');
     S.text(0, -0.5, 'Lantai kerja + pasir urug sudah termasuk dalam AHSP U-Ditch', { size: 11, color: '#555' });
     return S;
   },
