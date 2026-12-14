@@ -58,6 +58,21 @@ module.exports = AH => ({
     { k: 'bdb', label: 'Lebar bawah dinding', v: 0.6, unit: 'm', n: 'Bb', note: 'Sisi depan miring, sisi belakang (tanah) tegak.' },
     { k: 'pa', label: 'Lebar atas pondasi', v: 0.9, unit: 'm', n: 'Pa', note: 'Spek TPT 1-2 m: lebar dasar pondasi 0,5-0,7 x tinggi TPT.' },
     { k: 'pb', label: 'Lebar bawah pondasi', v: 0.9, unit: 'm', n: 'Pb' },
+    {
+      k: 'bt',
+      label: 'Bentuk pondasi TPT',
+      v: 'Standar',
+      list: 'Standar,Berpondasi',
+      note: 'Standar: pondasi trapesium (Pa dan Pb). Berpondasi: telapak persegi selebar Pb dan setebal Tp, dinding berdiri di atasnya dengan tapak depan Tk dan tapak belakang (tumit) sisanya; Pa tidak dipakai. Bahan tetap batu kali, AHSP tidak berubah.',
+    },
+    {
+      k: 'tk',
+      label: 'Lebar tapak depan (hanya bentuk Berpondasi)',
+      v: 0.15,
+      unit: 'm',
+      n: 'Tk',
+      note: 'Jarak dari muka depan pondasi ke kaki dinding. Tumit belakang = Pb - Tk - Bb.',
+    },
     { k: 'gal', label: 'Kedalaman galian', v: 0.6, unit: 'm', n: 'Hg', note: 'Dari muka tanah depan sampai dasar pondasi.' },
     {
       k: 'rk',
@@ -118,6 +133,16 @@ module.exports = AH => ({
   ],
   checks: [
     {
+      label: 'Bentuk Berpondasi: Pb >= Bb + Tk',
+      f: '=IF({bt}="Berpondasi",IF({pb}>={bdb}+{tk},"OK","TIDAK SESUAI: lebar pondasi kurang"),"OK")',
+      note: 'Lebar pondasi harus memuat dinding ditambah tapak depan',
+    },
+    {
+      label: 'Tebal pondasi H/8 - H/6 (Berpondasi)',
+      f: '=IF({bt}="Berpondasi",IF(AND({tp}>=({td}+{tp})/8-0.0001,{tp}<=({td}+{tp})/6+0.0001),"OK","PERIKSA: acuan D = H/8 s.d. H/6"),"OK")',
+      note: 'Acuan bentuk TPT dengan pondasi: D = H/8 - H/6, B = 0,5 - 0,7 H, lebar atas dinding 0,3 m atau H/12',
+    },
+    {
       label: 'Tinggi TPT maks. 2 m',
       f: '=IF({htpt}>2,"WAJIB PERHITUNGAN STABILITAS","OK")',
       note: 'Spek BKK 6.1: TPT > 2 m wajib perhitungan stabilitas oleh tenaga ahli bersertifikat',
@@ -148,7 +173,7 @@ module.exports = AH => ({
   calcs: [
     { k: 'htpt', label: 'Tinggi TPT (dinding + pondasi)', expr: '{td}+{tp}', unit: 'm', n: 'H1' },
     { k: 'luas_d', label: 'Luas penampang dinding', expr: '({bda}+{bdb})/2*{td}', unit: 'm2', n: 'Ad' },
-    { k: 'luas_p', label: 'Luas penampang pondasi', expr: '({pa}+{pb})/2*{tp}', unit: 'm2', n: 'Ap' },
+    { k: 'luas_p', label: 'Luas penampang pondasi', expr: 'IF({bt}="Berpondasi",{pb},({pa}+{pb})/2)*{tp}', unit: 'm2', n: 'Ap' },
     { k: 'batu', label: 'Volume pasangan batu belah', expr: '({luas_d}+{luas_p})*{L}', unit: 'm3', n: 'Vb' },
     { k: 'lgal', label: 'Lebar galian', expr: '{pb}+2*{rk}', unit: 'm', n: 'Bg' },
     { k: 'galv', label: 'Volume galian tanah', expr: '{lgal}*{gal}*{L}', unit: 'm3', n: 'Vg' },

@@ -302,40 +302,153 @@ R.cor = {
     return S;
   },
   detail(cc, d) {
-    const S = new Scene(cc, 900, 600, 'DETAIL PEMBESIAN JALAN COR', { x0: -0.2, x1: 7.0, y0: -0.3, y1: 3.6 }, 1);
-    S.text(1.5, 3.4, '1. WIREMESH ' + d.wt + '-150 (lembar 2,1 x 5,4 m)', { bold: true, size: 11 });
-    for (let i = 0; i <= 7; i++) {
-      S.line(i * 0.3, 2.2, i * 0.3, 3.2, { color: C.merah });
-    }
-    for (let j = 0; j <= 3; j++) S.line(0, 2.2 + j * 0.333, 2.1, 2.2 + j * 0.333, { color: C.merah });
-    S.text(1.05, 2.05, 'jarak kawat 150 mm dua arah', { size: 10 });
-    S.text(5.2, 3.4, '2. DUDUKAN WIREMESH (9 per segmen)', { bold: true, size: 11 });
-    S.rect(3.9, 2.2, 2.6, 0.9, { fill: C.beton, hatch: '/' });
-    S.line(4.0, 2.8, 6.4, 2.8, { color: C.merah, lw: 3 });
-    for (const x of [4.3, 5.2, 6.1])
-      S.poly(
+    // Detail sambungan melintang (potongan, diperbesar) dan tata letak pembesian (denah, tanpa skala)
+    const tb = Math.round((+d.tbl || 0.2) * 100),
+      tu = (d.urg === 'Tidak' ? 0 : Math.round((+d.tur || 0.15) * 100)) || 10,
+      pd = Math.round((+d.dp || 0.45) * 100),
+      dd = d.dd || 19,
+      djd = Math.round((+d.djd || 0.3) * 100),
+      jd = Math.round((+d.jdl || 4) * 100),
+      bj = Math.round((+d.Bj || 3) * 100);
+    const OR = '#E65100',
+      GR = '#2E7D32';
+    const S = new Scene(cc, 1000, 760, 'DETAIL SAMBUNGAN DAN PEMBESIAN JALAN COR', { x0: -150, x1: 330, y0: -32, y1: 285 }, 1);
+    // ---------- A. POTONGAN SAMBUNGAN (skala gambar k kali) ----------
+    const k = 2.2;
+    const T = {
+      rect: (x, y, w, h, o) => S.rect(x * k, y * k, w * k, h * k, o),
+      line: (x1, y1, x2, y2, o) => S.line(x1 * k, y1 * k, x2 * k, y2 * k, o),
+      poly: (pts, o) =>
+        S.poly(
+          pts.map(([x, y]) => [x * k, y * k]),
+          o,
+        ),
+      dimV: (x, y1, y2, t, o) => S.dimV(x * k, y1 * k, y2 * k, t, o),
+      dimH: (x1, x2, y, t, o) => S.dimH(x1 * k, x2 * k, y * k, t, o),
+    };
+    const jx = 0,
+      x0 = -52,
+      x1 = 52,
+      y0 = tu,
+      yt = tu + tb;
+    S.text(0, 128, 'B. POTONGAN SAMBUNGAN MELINTANG (DOWEL)', { bold: true, size: 13 });
+    T.rect(x0 - 8, -12, x1 - x0 + 16, 12, { fill: C.tanah, stroke: false });
+    S.text(0, -6 * k, 'tanah dasar', { size: 10, color: '#8B6B3D' });
+    T.rect(x0 - 8, 0, x1 - x0 + 16, tu, { fill: C.sirtu, hatch: '.', stroke: '#8B8560' });
+    T.line(x0 - 8, y0, x1 + 8, y0, { color: '#222', lw: 2.5 }); // plastik polythene
+    T.rect(x0, y0, jx - 0.5 - x0, tb, { fill: C.beton, hatch: '/' });
+    T.rect(jx + 0.5, y0, x1 - jx - 0.5, tb, { fill: C.beton, hatch: '/' });
+    T.rect(jx - 0.5, y0, 1, tb, { fill: '#555', stroke: false });
+    T.rect(jx - 1.5, yt - tb / 4, 3, tb / 4, { fill: '#111', stroke: false }); // asphalt sealant 1/4 tebal
+    const yw = y0 + (tb * 2) / 3;
+    T.line(x0 + 1, yw, jx - 4, yw, { color: C.merah, lw: 3.5 });
+    T.line(jx + 4, yw, x1 - 1, yw, { color: C.merah, lw: 3.5 });
+    for (const x of [x0 + 10, x0 + 34, x1 - 34, x1 - 10])
+      T.poly(
         [
-          [x - 0.1, 2.2],
-          [x + 0.1, 2.2],
-          [x, 2.8],
+          [x - 2, y0],
+          [x + 2, y0],
+          [x, yw],
         ],
         { fill: C.biru, stroke: C.biru },
       );
-    S.text(5.2, 2.05, 'tinggi 6-7 cm, wiremesh di 1/3 atas', { size: 10 });
-    S.text(1.5, 1.7, '3. DOWEL Ø' + d.dd + ' x ' + fmt(d.dp * 100) + ' cm (' + (d.dj === 'Besi ulir' ? 'ulir' : 'polos') + ')', {
-      bold: true,
-      size: 11,
-    });
-    S.rect(0, 0.6, 1.4, 0.9, { fill: C.beton, hatch: '/' });
-    S.rect(1.4, 0.6, 0.06, 0.9, { fill: C.hijau, stroke: false });
-    S.rect(1.46, 0.6, 1.4, 0.9, { fill: C.beton, hatch: '/' });
-    S.line(0.7, 1.05, 2.2, 1.05, { color: '#E65100', lw: 5 });
-    S.text(1.43, 0.45, 'sealant pada sambungan', { size: 10, color: C.hijau });
-    S.text(5.2, 1.7, '4. DUDUKAN DOWEL (TATAKAN)', { bold: true, size: 11 });
-    S.rect(3.9, 0.7, 2.6, 0.7, { fill: 'rgba(0,0,0,0)', stroke: '#E65100', lw: 2 });
-    for (let i = 0; i <= 8; i++) S.line(3.9 + i * 0.325, 0.7, 3.9 + i * 0.325, 1.4, { color: '#E65100' });
-    S.line(4.0, 1.05, 6.4, 1.05, { color: '#E65100', lw: 3 });
-    S.text(5.2, 0.45, '4 besi utama Ø8 + beugel Ø8-300', { size: 10 });
+    const yd = y0 + tb / 2,
+      dw = Math.max(1.6, dd / 10);
+    T.rect(jx - pd / 2, yd - dw / 2, pd, dw, { fill: OR, stroke: '#7A2F00', lw: 1 });
+    T.rect(jx + 1, yd - dw / 2 - 0.5, pd / 2 - 1, dw + 1, { fill: 'rgba(40,40,40,0.35)', stroke: '#222', lw: 1 }); // bungkus plastik
+    T.rect(jx - pd / 2 - 0.5, yd - dw / 2 - 1.2, 6, dw + 2.4, { fill: '#fff', stroke: C.biru, lw: 1.5 }); // tutup PVC 1 1/2"
+    const tw = 34,
+      th = 6,
+      ty = y0 + 2;
+    T.rect(jx - tw / 2, ty, tw, th, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.8 });
+    for (const [px, py] of [
+      [jx - tw / 2 + 2, ty + 1.5],
+      [jx - tw / 2 + 2, ty + th - 1.5],
+      [jx + tw / 2 - 2, ty + 1.5],
+      [jx + tw / 2 - 2, ty + th - 1.5],
+    ])
+      T.rect(px - 1, py - 1, 2, 2, { fill: GR, stroke: false });
+    T.line(jx - 6, ty + th, jx - 6, yd - dw / 2, { color: GR, lw: 1.5 });
+    T.line(jx + 6, ty + th, jx + 6, yd - dw / 2, { color: GR, lw: 1.5 });
+    T.dimV(x0 - 6, y0, yt, 'Tb ' + tb);
+    T.dimV(x0 - 6, 0, y0, 'Tu ' + tu);
+    T.dimH(jx - pd / 2, jx + pd / 2, yt + 6, 'Pd ' + pd + ' cm');
+    // keterangan: ditumpuk rapi di kanan (urut dari atas), garis penunjuk ke objek
+    const kt = (px, py, ly, t, col, left) => {
+      const X = px * k,
+        Y = py * k,
+        lx = left ? x0 * k - 16 * k : x1 * k + 12 * k;
+      S.line(X, Y, lx + (left ? 2 : -2), ly, { color: '#555', lw: 1 });
+      S.rect(X - 1.5, Y - 1.5, 3, 3, { fill: '#444', stroke: false });
+      S.text(lx, ly, t, { align: left ? 'right' : 'left', size: 11, color: col || '#111' });
+    };
+    const ly0 = (yt + 6) * k + 14 - 0,
+      st = 11;
+    kt(jx, yt - 1, ly0 + st * 0, 'ASPHALT SEALANT 1/4 tebal (celah 0,6-1,0 cm)');
+    kt(x1 - 6, yt - 3, ly0 + st * -1 + 0, "BETON f'c " + (d.mutu || 25) + ' MPa');
+    kt(x1 - 20, yw, ly0 - st * 2, 'WIREMESH ' + d.wt + '-150 (1/3 atas)', C.merah);
+    kt(x1 - 10, y0 + (yw - y0) / 2, ly0 - st * 3, 'DUDUKAN WIREMESH (kaki ayam)', C.biru);
+    kt(
+      jx + pd / 4,
+      yd + dw / 2,
+      ly0 - st * 4,
+      'DOWEL Ø' + dd + ' - ' + djd + ' cm (' + (d.dj === 'Besi ulir' ? 'ulir' : 'polos') + ')',
+      OR,
+    );
+    kt(jx + pd / 2 - 2, yd, ly0 - st * 5, 'DOWEL setengah panjang dibungkus PLASTIK', OR);
+    kt(jx - pd / 2 + 2, yd, ly0 - st * 6, 'Ujung dowel ditutup PIPA PVC Ø1 1/2" (ruang muai)', C.biru);
+    kt(jx + tw / 2 - 2, ty + 1, ly0 - st * 7, 'TULANGAN MELINTANG 4 Ø' + (d.tdd || 8) + ' + beugel (dudukan dowel)', GR);
+    kt(x1 - 2, y0, ly0 - st * 8, 'PLASTIK POLYTHENE 125 mikron (di atas sirtu)', '#111');
+    kt(x1 - 2, tu / 2, ly0 - st * 9, 'SIRTU padat t = ' + tu + ' cm', '#111');
+    // ---------- B. DENAH PEMBESIAN ----------
+    const f = 0.3,
+      ox = -110,
+      oy = 160,
+      W = Math.min(2 * jd, 800) * f,
+      Hh = bj * f;
+    S.text(40, oy + Hh + 22, 'A. DENAH PEMBESIAN (tanpa skala)', { bold: true, size: 13 });
+    S.rect(ox, oy, W, Hh, { fill: '#EEEEEE', stroke: '#222', lw: 1.5 });
+    const wb = Math.round((+d.wb || 2.1) * 100) * f,
+      wl = Math.round((+d.wl || 5.4) * 100) * f;
+    const nl = Math.max(1, Math.ceil(bj / 210));
+    for (let g = 0; g < nl; g++) {
+      const yy = oy + g * (Hh - wb);
+      const xe = Math.min(wl, W - 4);
+      for (let q = 0; q * 15 * f <= wb; q++)
+        S.line(ox + 2, yy + q * 15 * f, ox + 2 + xe, yy + q * 15 * f, { color: 'rgba(229,57,53,0.3)' });
+      for (let q = 0; q * 15 * f <= xe; q++)
+        S.line(ox + 2 + q * 15 * f, yy, ox + 2 + q * 15 * f, yy + wb, { color: 'rgba(229,57,53,0.3)' });
+      S.rect(ox + 2, yy, xe, wb, { fill: 'rgba(0,0,0,0)', stroke: C.merah, lw: 1.5 });
+    }
+    if (nl > 1)
+      S.text(ox + 6, oy + Hh / 2, 'tumpang tindih lembar min. 15-20 cm', { size: 10, color: C.merah, align: 'left', base: 'bottom' });
+    const nj = Math.floor((W - 1) / (jd * f));
+    for (let j = 1; j <= nj; j++) {
+      const xj = ox + j * jd * f;
+      S.line(xj, oy, xj, oy + Hh, { color: '#111', lw: 2.5 });
+      const nd = Math.floor((bj - 10) / djd) + 1;
+      for (let q = 0; q < nd; q++) {
+        const yy = oy + (5 + q * djd) * f;
+        S.line(xj - (pd / 2) * f, yy, xj + (pd / 2) * f, yy, { color: OR, lw: 3 });
+      }
+      for (const yy of [oy + 0.15 * Hh, oy + 0.85 * Hh])
+        S.rect(xj - 17 * f, yy - 3, 34 * f, 6, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.5 });
+    }
+    for (let g = 0; g < 2; g++)
+      for (const a of [0.2, 0.5, 0.8])
+        for (const b of [0.2, 0.5, 0.8])
+          S.rect(ox + (g * jd + a * jd) * f - 1.3, oy + b * Hh - 1.3, 2.6, 2.6, { fill: C.biru, stroke: false });
+    S.dimH(ox, ox + jd * f, oy - 6, 'jarak dilatasi Jd ' + jd + ' cm');
+    S.dimV(ox - 6, oy, oy + Hh, 'Bj ' + bj + ' cm', { left: true });
+    const lx = ox + W + 8;
+    S.line(lx, oy + Hh - 8, lx + 12, oy + Hh - 8, { color: OR, lw: 3 });
+    S.text(lx + 15, oy + Hh - 8, 'dowel Ø' + dd + ' tiap ' + djd + ' cm', { align: 'left', size: 10.5 });
+    S.rect(lx, oy + Hh - 22, 12, 6, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.5 });
+    S.text(lx + 15, oy + Hh - 19, 'tatakan dowel (2 per sambungan)', { align: 'left', size: 10.5 });
+    S.rect(lx + 4, oy + Hh - 35, 4, 4, { fill: C.biru, stroke: false });
+    S.text(lx + 15, oy + Hh - 33, 'dudukan wiremesh (9 per segmen)', { align: 'left', size: 10.5 });
+    S.rect(lx, oy + Hh - 50, 12, 8, { fill: 'rgba(0,0,0,0)', stroke: C.merah, lw: 1.5 });
+    S.text(lx + 15, oy + Hh - 46, 'lembar wiremesh ' + d.wt + '-150', { align: 'left', size: 10.5 });
     return S;
   },
 };
@@ -358,7 +471,7 @@ R.tpt = {
       900,
       620,
       tt('POTONGAN MELINTANG A-A', lb) + ' - sisi miring di depan',
-      { x0: -pb - 1.0, x1: lur + 2.2, y0: -0.5, y1: Math.max(h1, tur) + 0.6 },
+      { x0: -pb - 1.0, x1: lur + 2.2, y0: d.bt === 'Berpondasi' ? -0.85 : -0.5, y1: Math.max(h1, tur) + 0.6 },
       1,
     );
     S.rect(-pb - 1.0, -0.3, pb + lur + 3.2, 0.3 + gal, { fill: C.tanah, stroke: false });
@@ -373,24 +486,45 @@ R.tpt = {
         ],
         { fill: C.sirtu, hatch: '.', stroke: '#8B8560' },
       );
-    S.poly(
-      [
-        [-pb, 0],
-        [0, 0],
-        [0, tp],
-        [-pa, tp],
-      ],
-      { fill: C.pond, hatch: 'o' },
-    );
-    S.poly(
-      [
-        [-bdb, tp],
-        [0, tp],
-        [0, h1],
-        [-bda, h1],
-      ],
-      { fill: C.batu, hatch: 'o' },
-    );
+    const bp = d.bt === 'Berpondasi',
+      tk = n('tk'),
+      hl = Math.max(pb - tk - bdb, 0); // tumit belakang
+    const sx = bp ? hl : 0; // sisi belakang dinding (x) pada gambar
+    if (bp) {
+      S.rect(-(pb - hl), 0, pb, tp, { fill: C.pond, hatch: 'o' });
+      S.poly(
+        [
+          [-bdb, tp],
+          [0, tp],
+          [0, h1],
+          [-bda, h1],
+        ],
+        { fill: C.batu, hatch: 'o' },
+      );
+    } else {
+      S.poly(
+        [
+          [-pb, 0],
+          [0, 0],
+          [0, tp],
+          [-pa, tp],
+        ],
+        { fill: C.pond, hatch: 'o' },
+      );
+      S.poly(
+        [
+          [-bdb, tp],
+          [0, tp],
+          [0, h1],
+          [-bda, h1],
+        ],
+        { fill: C.batu, hatch: 'o' },
+      );
+    }
+    if (bp) {
+      S.dimH(0, hl, -0.14 - 0.3, 'tumit ' + fmt(hl) + ' m');
+      S.dimH(-(tk + bdb), -bdb, -0.14 - 0.3, L('tk'));
+    }
     if (yes('pls')) {
       const tl = n('tl');
       S.line(-bda, h1, 0, h1, { color: C.merah, lw: 3 });
@@ -406,7 +540,7 @@ R.tpt = {
       S.text(-bdb - 0.1, yp, 'pipa PVC 2" miring ke depan (1:10)', { align: 'right', size: 10, color: C.biru });
     }
     S.dimH(-bda, 0, h1 + 0.12, L('bda'));
-    S.dimH(-pb, 0, -0.14, L('pb'));
+    S.dimH(bp ? -(pb - hl) : -pb, bp ? hl : 0, -0.14, L('pb'));
     if (bdb > bda + 0.01) S.dimH(-bdb, 0, tp + 0.14, L('bdb'));
     S.dimV(lur + 0.3, tp, h1, L('td'));
     S.dimV(lur + 0.3, 0, tp, L('tp'));

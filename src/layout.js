@@ -103,7 +103,7 @@ const LAYOUT = {
     groups: [
       { t: 'Ukuran TPT', keys: ['L', 'td'] },
       { t: 'Dinding pasangan batu', keys: ['bda', 'bdb'] },
-      { t: 'Pondasi', keys: ['tp', 'pa', 'pb'] },
+      { t: 'Pondasi', keys: ['bt', 'tp', 'pa', 'pb', 'tk'] },
       { t: 'Galian', keys: ['gal', 'rk'] },
       { t: 'Plesteran dan acian topi', keys: ['pls', 'tl'] },
       { t: 'Pipa drain PVC 2"', keys: ['pvc', 'jp', 'jbr'] },
