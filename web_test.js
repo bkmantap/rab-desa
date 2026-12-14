@@ -72,6 +72,11 @@ const fire = (e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
     fire(sd, 'change');
     console.log('nilai tersimpan:', D.querySelector('[data-d="5"]').value, '/', D.querySelector('[data-d="3"]').value);
   }
+  if (process.env.K3) {
+    const k = D.querySelector('[data-k3]');
+    k.value = process.env.K3;
+    fire(k, 'input');
+  }
   D.querySelectorAll('#formData [data-d]').forEach(e => {
     if (e.dataset.d === '3' || e.dataset.d === '5') return;
     const m = { 3: 'Kemudi', 5: 'Duduksampean', 7: 'Ahmad Fauzi', 8: 'Budi Santoso', 9: 'Slamet Riyadi', 2: '150.000.000' };

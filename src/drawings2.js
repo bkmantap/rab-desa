@@ -106,13 +106,39 @@ R.paving = {
       for (let j = 0; j < Math.round(Bj / 0.1); j++)
         if ((i + j) % 2 === 0) S.rect(i * 0.2, -h + j * 0.1, 0.2, 0.1, { fill: '#B97B5B', stroke: '#8A5B3B', lw: 0.4 });
     for (const s of [-1, 1]) {
-      S.rect(0, s > 0 ? h - 0.15 : -h, Lsh, 0.15, { fill: '#A86A4B', hatch: 'x' });
+      // topi uskup: blok pengunci tepi yang saling mengunci (selang-seling lebar di luar / lebar di dalam)
+      {
+        const yo = s > 0 ? h : -h,
+          yi = yo - s * 0.15;
+        for (let a = 0; a < Lsh - 0.2; a += 0.22) {
+          S.poly(
+            [
+              [a, yo],
+              [a + 0.15, yo],
+              [a + 0.11, yi],
+              [a + 0.04, yi],
+            ],
+            { fill: '#A86A4B', stroke: '#5A3A2A', lw: 0.8 },
+          );
+          S.poly(
+            [
+              [a + 0.15, yo],
+              [a + 0.22, yo],
+              [a + 0.26, yi],
+              [a + 0.11, yi],
+            ],
+            { fill: '#8E5238', stroke: '#5A3A2A', lw: 0.8 },
+          );
+        }
+      }
       if (ku) S.rect(0, s > 0 ? h : -h - k.b, Lsh, k.b, { fill: C.lk, hatch: '/' });
       if (yes('bahu'))
         S.rect(0, s > 0 ? h + (ku ? k.b : 0) : -h - (ku ? k.b : 0) - bh, Lsh, bh, { fill: C.sirtu, hatch: '.', stroke: '#8B8560' });
     }
     S.dimV(-0.3, -h, h, L('Bj'), { left: true });
-    S.text(Lsh / 2, h + k.b + bh + 0.3, 'strip gelap di tepi = pengunci topi uskup; abu-abu = kanstin', { size: 10 });
+    S.text(Lsh / 2, h + k.b + bh + 0.3, 'blok cokelat tua di tepi = pengunci topi uskup (saling mengunci); abu-abu = kanstin', {
+      size: 10,
+    });
     cap(S, Lsh / 2, -h - k.b - bh - 0.5, d, lb);
     return S;
   },
@@ -372,9 +398,12 @@ R.tpt = {
       S.line(0, h1 - tl, 0, h1, { color: C.merah, lw: 3 });
     }
     if (yes('pvc')) {
-      const yp = tp + td / 2;
-      S.rect(-(bdb + bda) / 2 + 0.0 - 0.15, yp - 0.03, (bdb + bda) / 2 + 0.3, 0.06, { fill: '#fff', stroke: C.biru, lw: 2 });
-      S.text(-bdb - 0.1, yp, 'pipa PVC 2" di tengah tinggi dinding', { align: 'right', size: 10, color: C.biru });
+      const yp = tp + td / 2,
+        xf = -(bdb - ((bdb - bda) * (yp - tp)) / td) - 0.1, // muka depan dinding di tinggi pipa
+        xb = 0.15,
+        dy = 0.1 * (xb - xf); // miring 1:10, lebih rendah di sisi depan agar air tanah keluar
+      S.pipa(xb, yp + dy / 2, xf, yp - dy / 2, 0.0508);
+      S.text(-bdb - 0.1, yp, 'pipa PVC 2" miring ke depan (1:10)', { align: 'right', size: 10, color: C.biru });
     }
     S.dimH(-bda, 0, h1 + 0.12, L('bda'));
     S.dimH(-pb, 0, -0.14, L('pb'));
