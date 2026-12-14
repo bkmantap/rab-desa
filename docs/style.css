@@ -87,3 +87,6 @@ body{padding-bottom:84px}
 .peta{height:360px;border:1px solid var(--line);border-radius:8px}
 .petaprev{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
 .pinw{background:none;border:0}.pin{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 4px #0006}.pin.a{background:#1f4e78}.pin.b{background:#b30000}
+
+.lg input{width:100%;min-width:64px}.lg select{max-width:170px}.lg .warn{font-size:.75rem}
+#lgDet{margin:6px 0 10px}#lgDet summary{cursor:pointer;color:var(--pri)}

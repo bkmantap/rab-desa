@@ -446,6 +446,14 @@ function makeEvaluator(wb) {
     MATCH: v => {
       const x = scalar(v[0]);
       const vals = rangeVals(v[1]);
+      const tipe = v.length > 2 ? num(scalar(v[2])) : 1;
+      if (tipe === 1 && typeof x === 'number') {
+        // pencocokan terdekat (terbesar yang <= x), data terurut naik
+        let hit = -1;
+        for (let i = 0; i < vals.length; i++) if (typeof vals[i] === 'number' && vals[i] <= x) hit = i;
+        if (hit >= 0) return hit + 1;
+        throw E('#N/A');
+      }
       for (let i = 0; i < vals.length; i++) if (vals[i] !== null && cmp(vals[i], x) === 0) return i + 1;
       throw E('#N/A');
     },

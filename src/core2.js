@@ -2,6 +2,7 @@
 const U = require('./util.js');
 const { put, font, FILL, RP, RP2, COLS, COLN, WRAP, CEN, head, title, grid, merge, widths, setPrint, dvList, condFmt, RED, AMB } = U;
 const { SH, q, norm, satFinal, hdrBlock } = require('./core.js');
+const LG = require('./langsir.js');
 // ---------- Harga Satuan ----------
 function setupHarga(X) {
   const { spec, AH, ws, S } = X;
@@ -26,6 +27,14 @@ function setupHarga(X) {
     'Jumlah PPh 2% (Rp/satuan)',
     'Total Harga Termasuk Pajak (Rp)',
     'Catatan',
+    'Jarak langsir (m)',
+    'Berat per satuan (kg)',
+    'Acuan berat isi (Tabel B.2)',
+    'Berat per satuan (ton)',
+    'HSP angkut 1 m3 tanah (Rp)',
+    'Langsir (Rp/satuan)',
+    'Harga + langsir (Rp)',
+    'Keterangan langsir',
   ]);
   const K = X.KEYS;
   const order = { tenaga: 0, bahan: 1, alat: 2 };
@@ -79,18 +88,107 @@ function setupHarga(X) {
     r++;
   });
   const lastH = r - 1;
+  const rowsLg = keys.map(k => [k, X.hrow[k]]);
   r += 1;
   put(w, 'D' + r, 'Pengukuran dan pembersihan lokasi (lump sum)', { bold: true });
   put(w, 'E' + r, 'ls');
   put(w, 'F' + r, X.test ? 200000 : null, { color: '0000FF', fill: FILL.yel, fmt: RP });
   X.LS = q(SH.hs) + '!$F$' + r;
   for (let rr = 5; rr <= lastH; rr++) ['G', 'H', 'I'].forEach(col => dvList(w, col + rr, 'Ya,Tidak'));
-  widths(w, [5, 9, 8, spec.hsWideD || 40, 8, 17, 10, 12, 11, 16, 16, 16, 20, 44]);
+  widths(w, [5, 9, 8, spec.hsWideD || 40, 8, 17, 10, 12, 11, 16, 16, 16, 20, 44, 12, 12, 30, 12, 14, 14, 16, 46]);
   w.getRow(4).height = 42;
   w.views = [{ state: 'frozen', ySplit: 4 }];
   setPrint(w);
-  X.HP = k => q(SH.hs) + '!$F$' + X.hrow[k];
+  langsirTabel(X, w, r + 3, rowsLg, K);
+  X.HP = k => q(SH.hs) + '!$U$' + X.hrow[k];
   X.HX = (k, col) => q(SH.hs) + '!$' + col + '$' + X.hrow[k];
+}
+// ---------- Langsir material (SE DJBK 47/2026 VI 1.4.1 + Permen PUPR 8/2023 U.3.6.d) ----------
+function langsirTabel(X, w, r0, rows, K) {
+  const hs = q(SH.hs);
+  put(w, 'D' + r0, 'TABEL LANGSIR MATERIAL (angkutan horizontal manual)', { bold: true });
+  put(
+    w,
+    'D' + (r0 + 1),
+    'Sumber: SE DJBK 47/2026 Lampiran VI butir 1.4.1 (koefisien tanah lepas) dan Permen PUPR 8/2023 butir U.3.6.d (Tabel B.2).',
+    { size: 9, color: '555555' },
+  );
+  put(
+    w,
+    'D' + (r0 + 2),
+    'Rumus: langsir/satuan = faktor kesulitan x (berat isi lepas material / 1,10) x [koef Pekerja x upah + koef Mandor x upah]. Dimasukkan sebagai tambahan harga bahan (tanpa pajak).',
+    { size: 9, color: '555555' },
+  );
+  // tabel jarak
+  const rj = r0 + 4;
+  ['Jarak > (m)', 'Koef Pekerja (OH/m3)', 'Koef Mandor (OH/m3)'].forEach((t, i) =>
+    put(w, ['D', 'E', 'F'][i] + rj, t, { bold: true, fill: FILL.gry }),
+  );
+  LG.JARAK.forEach((x, i) => {
+    put(w, 'D' + (rj + 1 + i), x[0]);
+    put(w, 'E' + (rj + 1 + i), x[1], { fmt: '0.0000' });
+    put(w, 'F' + (rj + 1 + i), x[2], { fmt: '0.0000' });
+  });
+  const j1 = rj + 1,
+    j2 = rj + LG.JARAK.length;
+  const rt = j2 + 1;
+  put(w, 'D' + rt, 'Tambahan per 100 m di atas 600 m (1.4.1.12)');
+  put(w, 'E' + rt, LG.TAMBAH[0], { fmt: '0.0000' });
+  put(w, 'F' + rt, LG.TAMBAH[1], { fmt: '0.0000' });
+  // Tabel B.2
+  const rb = rt + 2;
+  ['Material (Tabel B.2)', 'Berat isi lepas (ton/m3)', 'Faktor kesulitan'].forEach((t, i) =>
+    put(w, ['D', 'E', 'F'][i] + rb, t, { bold: true, fill: FILL.gry }),
+  );
+  LG.BERAT.forEach((x, i) => {
+    put(w, 'D' + (rb + 1 + i), x[0]);
+    put(w, 'E' + (rb + 1 + i), x[1], { fmt: '0.000' });
+    put(w, 'F' + (rb + 1 + i), x[2], { fmt: '0.0' });
+  });
+  const b1 = rb + 1,
+    b2 = rb + LG.BERAT.length;
+  const NM = `$D$${b1}:$D$${b2}`,
+    BI = `$E$${b1}:$E$${b2}`,
+    KS = `$F$${b1}:$F$${b2}`;
+  const BTANAH = `$E$${b1}`; // Tanah biasa 1,10
+  const uP = '$F$' + X.hrow['tenaga|pekerja'],
+    uM = '$F$' + X.hrow['tenaga|mandor'];
+  for (const [k, r] of rows) {
+    const v = K[k];
+    if (v.jenis !== 'bahan') {
+      put(w, 'U' + r, `=N(F${r})`, { bold: true, fmt: RP });
+      continue;
+    }
+    const nameLow = k.split('|')[1];
+    put(w, 'O' + r, null, { color: '0000FF', fill: FILL.yel, fmt: '#,##0' });
+    put(w, 'P' + r, null, { color: '0000FF', fill: FILL.yel, fmt: '#,##0.###' });
+    put(w, 'Q' + r, LG.tebak(String(v.disp)) || LG.tebak(nameLow) || null, { color: '0000FF', fill: FILL.yel, size: 9 });
+    dvList(w, 'Q' + r, `$D$${b1}:$D$${b2}`);
+    put(
+      w,
+      'R' + r,
+      `=IF(N(P${r})>0,P${r}/1000,IF(E${r}="kg",0.001,IF(OR(E${r}="m3",E${r}="m³"),IFERROR(INDEX(${BI},MATCH(Q${r},${NM},0)),0),0)))`,
+      { fmt: '0.0000' },
+    );
+    const idx = `MIN(MATCH(O${r}-0.0001,$D$${j1}:$D$${j2},1),${LG.JARAK.length})`;
+    const ex = `IF(O${r}>600,ROUNDUP((O${r}-600)/100,0),0)`;
+    put(
+      w,
+      'S' + r,
+      `=IF(N(O${r})>0,(INDEX($E$${j1}:$E$${j2},${idx})+${ex}*$E$${rt})*${uP}+(INDEX($F$${j1}:$F$${j2},${idx})+${ex}*$F$${rt})*${uM},0)`,
+      { fmt: RP },
+    );
+    put(w, 'T' + r, `=IF(AND(N(O${r})>0,R${r}>0),IFERROR(INDEX(${KS},MATCH(Q${r},${NM},0)),1)*R${r}/${BTANAH}*S${r},0)`, { fmt: RP });
+    put(w, 'U' + r, `=N(F${r})+T${r}`, { bold: true, fmt: RP });
+    put(
+      w,
+      'V' + r,
+      `=IF(N(O${r})<=0,"",IF(R${r}<=0,"ISI berat per satuan (kg) atau pilih acuan Tabel B.2",IF(Q${r}="","Tanpa acuan Tabel B.2: faktor kesulitan 1","")))`,
+      { size: 9, color: 'C00000' },
+    );
+  }
+  // kolom tabel jarak/berat memakai D-F di baris bawah: pastikan lebar kolom memadai
+  X.LANGSIR = { jarak: [j1, j2], tambah: rt, berat: [b1, b2] };
 }
 // ---------- Backup Volume ----------
 function setupBackup(X) {
