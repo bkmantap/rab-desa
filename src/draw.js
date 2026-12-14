@@ -106,6 +106,18 @@ class Scene {
       g.stroke();
     }
   }
+  // pipa miring dari (x1,y1) ke (x2,y2) dengan tebal t (sumbu hampir mendatar)
+  pipa(x1, y1, x2, y2, t, o = {}) {
+    this.poly(
+      [
+        [x1, y1 + t / 2],
+        [x2, y2 + t / 2],
+        [x2, y2 - t / 2],
+        [x1, y1 - t / 2],
+      ],
+      Object.assign({ fill: '#fff', stroke: '#1f5fa8', lw: 2 }, o),
+    );
+  }
   rect(x, y, w, h, o) {
     this.poly(
       [

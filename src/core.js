@@ -88,6 +88,13 @@ function setupMDP(X) {
     ['k3p', 'K3: persentase', 0.06, '0.0%', 'K3 = nilai terkecil antara persentase x jumlah harga dan batas nominal.'],
     ['k3m', 'K3: batas nominal (Rp)', 5000000, RP, 'Maksimal nominal K3.'],
     [
+      'k3n',
+      'K3: nilai yang ditetapkan (Rp)',
+      0,
+      RP,
+      'Isi nominal K3 sendiri. 0 = otomatis (sama dengan batas maksimal). Nilai di atas batas maksimal dipotong ke batas maksimal.',
+    ],
+    [
       'bul',
       'Pembulatan total biaya',
       'Ribuan ke bawah',
@@ -104,6 +111,12 @@ function setupMDP(X) {
     X.S[key] = q(SH.mdp) + '!$B$' + r;
     if (key === 'bul') dvList(w, 'B' + r, 'Ribuan ke bawah,Ratusan ke bawah,Tanpa pembulatan');
   });
+  // K3 = nilai yang ditetapkan, tetapi tidak lebih dari batas maksimal (terkecil antara persen x jumlah dan batas nominal)
+  X.k3 = jum => {
+    const mx = `MIN(${X.S.k3p}*${jum},${X.S.k3m})`;
+    return `IF(${X.S.k3n}>0,MIN(${X.S.k3n},${mx}),${mx})`;
+  };
+  X.k3max = jum => `MIN(${X.S.k3p}*${jum},${X.S.k3m})`;
   X.bulat = ref =>
     `IF(${X.S.bul}="Ribuan ke bawah",ROUNDDOWN(${ref},-3),IF(${X.S.bul}="Ratusan ke bawah",ROUNDDOWN(${ref},-2),ROUND(${ref},2)))`;
   const leg = r0 + set.length + 1;

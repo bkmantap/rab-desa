@@ -366,8 +366,8 @@ function setupSwakelola(X) {
     pos[k] = r;
     r++;
   });
-  put(w, 'B' + r, 'K3 (maks. persentase atau batas nominal)', { bold: true });
-  put(w, TC + r, `=MIN(${S.k3p}*SUM(${TC}${pos.j}:${TC}${r - 1}),${S.k3m})`, { bold: true, fmt: RP });
+  put(w, 'B' + r, 'K3 (sesuai nilai yang ditetapkan, maks. persentase atau batas nominal)', { bold: true });
+  put(w, TC + r, `=${X.k3(`SUM(${TC}${pos.j}:${TC}${r - 1})`)}`, { bold: true, fmt: RP });
   const a3 = r;
   r++;
   put(w, 'B' + r, 'JUMLAH BIAYA', { bold: true });
@@ -474,8 +474,8 @@ function setupRAB(X) {
     put(w, 'J' + r, `=${c}${rj}`, { italic: true, fmt: RP2 });
     r++;
   });
-  put(w, 'B' + r, 'K3 (maks. persentase atau batas nominal)', { bold: true });
-  put(w, 'J' + r, `=MIN(${S.k3p}*J${rj},${S.k3m})`, { bold: true, fmt: RP2 });
+  put(w, 'B' + r, 'K3 (sesuai nilai yang ditetapkan, maks. persentase atau batas nominal)', { bold: true });
+  put(w, 'J' + r, `=${X.k3('J' + rj)}`, { bold: true, fmt: RP2 });
   const rk3 = r;
   r++;
   put(w, 'B' + r, 'JUMLAH BIAYA', { bold: true });
@@ -589,8 +589,8 @@ function setupRekap(X) {
     put(w, 'I' + r, '=' + ref, { fmt: RP });
     r++;
   });
-  put(w, 'B' + r, 'K3 (maks. persentase atau batas nominal)');
-  put(w, 'I' + r, `=MIN(${X.S.k3p}*I${rk},${X.S.k3m})`, { fmt: RP });
+  put(w, 'B' + r, 'K3 (sesuai nilai yang ditetapkan, maks. persentase atau batas nominal)');
+  put(w, 'I' + r, `=${X.k3('I' + rk)}`, { fmt: RP });
   const rk3 = r;
   r++;
   put(w, 'B' + r, 'JUMLAH BIAYA', { bold: true });

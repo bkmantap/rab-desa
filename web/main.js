@@ -365,7 +365,19 @@ function renderData(kind) {
       i === 0 || i === 1,
     );
   };
-  [0, 1, 2, 5, 3, 4, 6, 7, 8, 9, 10, 11].forEach(i => box.append(bikin(i)));
+  const k3f = () => {
+    const c = el('input', { type: 'text', inputMode: 'numeric', placeholder: 'kosong = otomatis (maksimal)' });
+    c.dataset.k3 = '1';
+    if (saved.k3n) c.value = saved.k3n;
+    c.addEventListener('input', schedule);
+    return field(
+      'dt_k3',
+      'Biaya K3 (Rp)',
+      c,
+      'Isi sendiri nilainya. Batas maksimal: 6% dari jumlah harga atau Rp 5.000.000, mana yang lebih kecil. Kosong = memakai batas maksimal.',
+    );
+  };
+  [0, 1, 2, 'k3', 5, 3, 4, 6, 7, 8, 9, 10, 11].forEach(i => box.append(i === 'k3' ? k3f() : bikin(i)));
   // peta: pilih titik awal/akhir, pratinjau gambar yang akan masuk ke Excel
   const pw = el('div', { className: 'field full petawrap' });
   pw.innerHTML =
@@ -476,8 +488,9 @@ function collect(kind) {
   });
   const bul = document.querySelector('#formData [data-bul]').value;
   store.set('rab_' + kind, save);
-  store.set('rab_data', Object.assign({}, data, { kind, bul }));
-  return { spec, vals, data, bul, errors };
+  const k3n = document.querySelector('#formData [data-k3]').value.trim();
+  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n }));
+  return { spec, vals, data, bul, k3n, errors };
 }
 
 // ---------- membangun workbook ----------
@@ -486,7 +499,7 @@ const cellOf = ref => {
   return m[1] + m[2];
 };
 function prepare(kind, withImages, extra) {
-  const { spec, vals, data, bul, errors } = collect(kind);
+  const { spec, vals, data, bul, k3n, errors } = collect(kind);
   if (errors.length) return { errors };
   const E = ENGINE;
   const cc = (w, h) => el('canvas', { width: w, height: h });
@@ -499,6 +512,7 @@ function prepare(kind, withImages, extra) {
     if (v !== undefined && v !== '') mdp.getCell('B' + (4 + i)).value = i === PAGU ? parseRupiah(v) || null : v;
   });
   mdp.getCell(cellOf(X.S.bul)).value = bul;
+  mdp.getCell(cellOf(X.S.k3n)).value = parseRupiah(k3n) || 0;
   const ev = E.makeEvaluator(X.wb);
   // daftar komponen harga (nama dihitung, karena sebagian nama bergantung ukuran yang dipilih)
   const rows = Object.keys(X.hrow).map(k => {
@@ -516,7 +530,7 @@ function prepare(kind, withImages, extra) {
   const lsCell = cellOf(X.LS);
   if (HARGA.ls != null) hs.getCell(lsCell).value = HARGA.ls;
   ev.reset();
-  return { X, ev, rows, data, spec };
+  return { X, ev, rows, data, spec, k3n };
 }
 
 // ---------- tabel harga satuan ----------
@@ -663,6 +677,15 @@ function renderRingkasan(P) {
   add('Jumlah harga (termasuk pajak)', g(M.jumlah));
   add('di dalamnya PPN', g(M.ppn));
   add('K3', g(M.k3));
+  const k3in = parseRupiah(P.k3n),
+    k3mx = Math.min(g(P.X.S.k3p) * g(M.jumlah), g(P.X.S.k3m));
+  if (k3in > 0 && isFinite(k3mx) && k3in > k3mx + 0.5)
+    box.append(
+      el('p', {
+        className: 'warn',
+        textContent: 'K3 yang diisi (' + rp(k3in) + ') melebihi batas maksimal ' + rp(k3mx) + '. Dihitung sebesar batas maksimal.',
+      }),
+    );
   add('Jumlah biaya', g(M.biaya));
   add(lengkap ? 'Dibulatkan' : 'Dibulatkan (sementara)', g(M.total), true);
   box.append(dl);

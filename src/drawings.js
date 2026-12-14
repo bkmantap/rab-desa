@@ -15,7 +15,7 @@ R.drainase = {
     const { n, L, yes } = mk(cc, d, N, lb);
     const lub = n('lub'),
       pb = n('pb'),
-      pa = n('pa'),
+      pa0 = n('pa'),
       tp = n('tp'),
       td = n('td'),
       bda = n('bda'),
@@ -25,7 +25,8 @@ R.drainase = {
       tr = n('tpas'),
       ul = n('ul'),
       ut = n('ut');
-    const h = lub / 2,
+    const pa = Math.min(Math.max(pa0, bdb), Math.max(pb, bdb)), // atas pondasi tidak boleh lebih sempit dari dasar dinding
+      h = lub / 2,
       top = tp + td,
       cor = d.dasar !== 'Tanah (tanpa cor)';
     const xm = h + Math.max(pb, bdb) + ul + 1.0;
@@ -61,6 +62,18 @@ R.drainase = {
         S.line(s * xi, top, s * xo, top, { color: C.merah, lw: 3 });
         S.line(s * xo, top - n('tl'), s * xo, top, { color: C.merah, lw: 3 });
       }
+    }
+    if (yes('pvc')) {
+      // pipa PVC 2" menembus dinding, miring ke arah saluran (air tanah mengalir ke saluran)
+      const yc = tp + 0.15,
+        dp = 0.0508;
+      for (const s of [-1, 1]) {
+        const xo = h + bdb + 0.1,
+          xi = h + ((h + bdb - bda - h) * (yc - tp)) / td - 0.05;
+        const dy = 0.03 * (xo - xi);
+        S.pipa(s * xo, yc + dy / 2, s * xi, yc - dy / 2, dp);
+      }
+      S.text(h + bdb + 0.15, tp + 0.38, 'pipa PVC 2"', { align: 'left', size: 10, color: C.biru });
     }
     if (cor) {
       S.rect(-h, 0, lub, tr, { fill: C.pasir });
