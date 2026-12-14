@@ -72,3 +72,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Gambar: pipa PVC miring di drainase dan TPT, topi uskup di paving; ukuran yang sedang diisi menyala di gambar.
 - K3: isian nominal di Data kegiatan, dibatasi nilai terkecil antara 6% x jumlah harga dan Rp 5.000.000 (Master Data: k3n).
 - Langsir material (src/langsir.js): koefisien SE DJBK 47/2026 Lampiran VI butir 1.4.1 dan Tabel B.2 Permen PUPR 8/2023 U.3.6.d; kolom O-V di sheet Harga Satuan; harga akhir bahan = harga + langsir (tanpa pajak).
+
+## v1.9
+- TPT: pilihan "Bentuk pondasi" (Standar / Berpondasi). Berpondasi = telapak persegi Pb x Tp, dinding di atasnya dengan tapak depan Tk dan tumit belakang; volume memakai luas Pb x Tp; bahan batu kali, AHSP tidak berubah.
+- Jalan cor: gambar detail baru berisi denah pembesian (wiremesh, dowel, tatakan, dudukan wiremesh) dan potongan sambungan (asphalt sealant, polythene 125 mikron, sirtu, dowel dibungkus plastik dengan ujung PVC 1 1/2", tulangan melintang 4 Ø8).
