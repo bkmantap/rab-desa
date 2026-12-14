@@ -67,3 +67,8 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Sheet Gambar: satu halaman per gambar, ditambah halaman Peta Lokasi (satu sheet, 5 halaman A3).
 - Ilustrasi bernotasi di atas formulir ukuran; kode huruf pada label isian.
 - Peta: pilih titik awal/akhir di peta (Leaflet + OpenStreetMap, dimuat belakangan), lalu peta disusun dari ubin OSM menjadi gambar dengan garis jalur, arah utara, skala, dan atribusi (web/peta-render.js). Perlu internet saat membuat file; bila gagal, file tetap dibuat tanpa peta. Mohon patuhi kebijakan penggunaan ubin OpenStreetMap.
+
+## v1.6 – v1.8
+- Gambar: pipa PVC miring di drainase dan TPT, topi uskup di paving; ukuran yang sedang diisi menyala di gambar.
+- K3: isian nominal di Data kegiatan, dibatasi nilai terkecil antara 6% x jumlah harga dan Rp 5.000.000 (Master Data: k3n).
+- Langsir material (src/langsir.js): koefisien SE DJBK 47/2026 Lampiran VI butir 1.4.1 dan Tabel B.2 Permen PUPR 8/2023 U.3.6.d; kolom O-V di sheet Harga Satuan; harga akhir bahan = harga + langsir (tanpa pajak).

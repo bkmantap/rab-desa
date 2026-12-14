@@ -72,6 +72,11 @@ const fire = (e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
     fire(sd, 'change');
     console.log('nilai tersimpan:', D.querySelector('[data-d="5"]').value, '/', D.querySelector('[data-d="3"]').value);
   }
+  if (process.env.LANGSIR) {
+    const k = D.getElementById('lgJarak');
+    k.value = process.env.LANGSIR;
+    fire(k, 'input');
+  }
   if (process.env.K3) {
     const k = D.querySelector('[data-k3]');
     k.value = process.env.K3;

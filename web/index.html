@@ -32,6 +32,12 @@
     <h2>4. Harga satuan</h2>
     <p class="hint">Isi harga per satuan (tenaga per OH). Angka di samping nama adalah jumlah yang dibutuhkan pekerjaan ini. Harga tersimpan di perangkat ini dan dipakai lagi untuk jenis pekerjaan lain. Boleh dikosongkan lalu diisi di Excel.</p>
     <div class="scroll"><table class="tbl harga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Kebutuhan</th><th>Harga (Rp)</th><th>PPN</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
+    <h3>Langsir material (opsional)</h3>
+    <p class="hint">Bila material harus diangkut manual dari tempat bongkar ke lokasi, isi jaraknya. Biaya langsir dihitung otomatis dari koefisien angkutan (SE DJBK 47/2026 Lampiran VI butir 1.4.1) dan berat isi material (Permen PUPR 8/2023 butir U.3.6.d), lalu ditambahkan ke harga bahan. Perlu harga Pekerja dan Mandor di atas.</p>
+    <div class="field"><label for="lgJarak">Jarak langsir untuk semua bahan (m)</label><input id="lgJarak" type="text" inputmode="numeric" placeholder="0 = tanpa langsir" autocomplete="off"></div>
+    <details id="lgDet"><summary>Atur per bahan (jarak sendiri, berat per satuan, acuan berat isi)</summary>
+      <div class="scroll"><table class="tbl lg"><thead><tr><th>Bahan</th><th>Sat.</th><th>Jarak (m)</th><th>Berat per sat. (kg)</th><th>Acuan Tabel B.2</th><th>Langsir (Rp/sat.)</th></tr></thead><tbody id="lgBody"></tbody></table></div>
+    </details>
     <p class="hint strong" id="hargaCount" aria-live="polite"></p>
     <p class="hint" id="hargaInfo" aria-live="polite"></p>
     <div class="row">

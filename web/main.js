@@ -4,6 +4,7 @@
 
 const { groupsFor } = require('../src/layout.js');
 const { parseKoord, renderPeta } = require('./peta-render.js');
+const LG = require('../src/langsir.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
   uditch: require('../src/specs/uditch.js'),
@@ -81,6 +82,7 @@ const store = {
     }
   },
 };
+let LANG = store.get('rab_langsir', { g: 0, r: {} }); // { g: jarak semua bahan, r: { sk: {j, p, q} } }
 let HARGA = store.get('rab_harga', {}); // { "bahan|semen portland": 1250, ... , "ls": 200000 }
 let PPN = store.get('rab_ppn', {}); // { "bahan|semen portland": "Ya" } hanya yang diubah pengguna
 
@@ -544,6 +546,14 @@ function prepare(kind, withImages, extra) {
     if (HARGA[h.sk] != null) hs.getCell('F' + h.r).value = HARGA[h.sk];
     if (PPN[h.sk]) hs.getCell('G' + h.r).value = PPN[h.sk];
   }
+  for (const h of rows) {
+    if (h.jenis !== 'bahan') continue;
+    const o = (LANG.r || {})[h.sk] || {};
+    const j = o.j != null && o.j !== '' ? o.j : LANG.g;
+    hs.getCell('O' + h.r).value = j > 0 ? j : null;
+    if (o.p > 0) hs.getCell('P' + h.r).value = o.p;
+    if (o.q !== undefined) hs.getCell('Q' + h.r).value = o.q || null;
+  }
   const lsCell = cellOf(X.LS);
   if (HARGA.ls != null) hs.getCell(lsCell).value = HARGA.ls;
   ev.reset();
@@ -583,9 +593,69 @@ function renderHarga(P) {
   }
   box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 5, textContent: 'Lain-lain' })));
   box.append(hargaRow({ sk: 'ls', disp: 'Pengukuran dan pembersihan lokasi (lump sum)', sat: 'ls', need: 1, ppnDef: null }));
+  renderLangsir(P);
   $('hargaInfo').textContent = hidden
     ? hidden + ' komponen tidak dipakai dengan pilihan saat ini (centang "tampilkan semua" untuk melihat).'
     : '';
+}
+// ---------- langsir ----------
+const LGC = {}; // sk -> {sel, out}
+function simpanLang() {
+  store.set('rab_langsir', LANG);
+  schedule(false);
+}
+function renderLangsir(P) {
+  const tb = $('lgBody');
+  tb.innerHTML = '';
+  Object.keys(LGC).forEach(k => delete LGC[k]);
+  for (const h of P.rows.filter(x => x.jenis === 'bahan' && x.need > 0)) {
+    const o = ((LANG.r = LANG.r || {})[h.sk] = LANG.r[h.sk] || {});
+    const num = (key, ph) => {
+      const i = el('input', { type: 'text', inputMode: 'numeric', placeholder: ph, autocomplete: 'off' });
+      i.value = o[key] != null && o[key] !== '' ? o[key] : '';
+      i.setAttribute('aria-label', (key === 'j' ? 'Jarak langsir ' : 'Berat per satuan ') + h.disp);
+      i.addEventListener('input', () => {
+        const n = parseRupiah(i.value);
+        if (i.value.trim() === '' || isNaN(n)) delete o[key];
+        else o[key] = n;
+        simpanLang();
+      });
+      return i;
+    };
+    const sel = el('select');
+    sel.setAttribute('aria-label', 'Acuan berat isi ' + h.disp);
+    const def = String(P.ev.get(SH_HS + '!Q' + h.r) || '');
+    sel.append(el('option', { value: '', textContent: '(tanpa acuan)' }));
+    LG.BERAT.forEach(b => sel.append(el('option', { value: b[0], textContent: b[0] })));
+    sel.value = o.q !== undefined ? o.q : def;
+    sel.addEventListener('change', () => {
+      o.q = sel.value;
+      simpanLang();
+    });
+    const out = el('td', { className: 'n' });
+    LGC[h.sk] = { out, h };
+    tb.append(
+      el('tr', {}, [
+        el('td', { textContent: h.disp }),
+        el('td', { className: 'c', textContent: h.sat }),
+        el('td', {}, num('j', LANG.g > 0 ? String(LANG.g) : '0')),
+        el('td', {}, num('p', 'bila perlu')),
+        el('td', {}, sel),
+        out,
+      ]),
+    );
+  }
+  tampilLangsir(P);
+}
+function tampilLangsir(P) {
+  for (const sk of Object.keys(LGC)) {
+    const { out, h } = LGC[sk];
+    const t = P.ev.get(SH_HS + '!T' + h.r),
+      v = P.ev.get(SH_HS + '!V' + h.r);
+    out.textContent = '';
+    if (typeof t === 'number' && t > 0) out.append(rp(t));
+    if (v) out.append(el('div', { className: 'warn', textContent: String(v) }));
+  }
 }
 function hargaRow(h) {
   const id = 'hg_' + h.sk.replace(/[^a-z0-9]/gi, '_');
@@ -757,11 +827,13 @@ function refresh() {
     fillNeed(P);
     // perubahan harga saja: jangan gambar ulang tabel harga agar kursor tidak hilang
     if (structural || !CURRENT || CURRENT.kind !== kind) renderHarga(P);
-    else
+    else {
       document.querySelectorAll('#hargaBody tr').forEach(tr => {
         const i = tr.querySelector('input[type=text]');
         if (i) tr.classList.toggle('kosong', i.value.trim() === '');
       });
+      tampilLangsir(P);
+    }
     renderRingkasan(P);
     P.kind = kind;
     CURRENT = P;
@@ -934,6 +1006,13 @@ async function start() {
     schedule(true);
   };
   sel.addEventListener('change', show);
+  $('lgJarak').value = LANG.g > 0 ? LANG.g : '';
+  $('lgJarak').addEventListener('input', () => {
+    const n = parseRupiah($('lgJarak').value);
+    LANG.g = isNaN(n) || n < 0 ? 0 : n;
+    simpanLang();
+    structural = true;
+  });
   $('formInput').addEventListener('focusin', ilusFokus);
   $('formInput').addEventListener('focusout', ilusLepas);
   $('ilusImg').addEventListener('click', () => {
