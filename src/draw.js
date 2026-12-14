@@ -159,11 +159,23 @@ class Scene {
       .split('\n')
       .forEach((ln, i) => g.fillText(ln, px, py + i * ((o.size || 12) + 2)));
   }
-  arrow(px1, py1, px2, py2) {
+  arrow(px1, py1, px2, py2, hot) {
     const g = this.g;
-    g.strokeStyle = C.dim;
-    g.fillStyle = C.dim;
-    g.lineWidth = 1;
+    if (hot) {
+      // sorotan: pendar kuning di belakang garis ukuran yang sedang diisi
+      g.save();
+      g.strokeStyle = 'rgba(255,214,0,0.65)';
+      g.lineWidth = 16;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(px1, py1);
+      g.lineTo(px2, py2);
+      g.stroke();
+      g.restore();
+    }
+    g.strokeStyle = hot ? '#e65100' : C.dim;
+    g.fillStyle = hot ? '#e65100' : C.dim;
+    g.lineWidth = hot ? 3 : 1;
     g.beginPath();
     g.moveTo(px1, py1);
     g.lineTo(px2, py2);
@@ -181,13 +193,28 @@ class Scene {
       g.fill();
     }
   }
+  hot(label) {
+    return (
+      !!Scene.hl &&
+      String(label)
+        .split(/[\s,=()]+/)
+        .includes(Scene.hl)
+    );
+  }
   dimH(x1, x2, y, label, o = {}) {
-    this.arrow(this.X(x1), this.Y(y), this.X(x2), this.Y(y));
-    this.text((x1 + x2) / 2, y, label, { color: C.dim, size: o.size || 11, base: 'bottom' });
+    const hot = this.hot(label);
+    this.arrow(this.X(x1), this.Y(y), this.X(x2), this.Y(y), hot);
+    this.text((x1 + x2) / 2, y, label, { color: hot ? '#bf360c' : C.dim, size: (o.size || 11) + (hot ? 3 : 0), base: 'bottom', bold: hot });
   }
   dimV(x, y1, y2, label, o = {}) {
-    this.arrow(this.X(x), this.Y(y1), this.X(x), this.Y(y2));
-    this.text(x, (y1 + y2) / 2, label, { color: C.dim, size: o.size || 11, align: o.left ? 'right' : 'left' });
+    const hot = this.hot(label);
+    this.arrow(this.X(x), this.Y(y1), this.X(x), this.Y(y2), hot);
+    this.text(x, (y1 + y2) / 2, label, {
+      color: hot ? '#bf360c' : C.dim,
+      size: (o.size || 11) + (hot ? 3 : 0),
+      align: o.left ? 'right' : 'left',
+      bold: hot,
+    });
   }
   crop(cc, pad = 12) {
     const W = this.W,

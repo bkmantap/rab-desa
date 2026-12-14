@@ -10,7 +10,8 @@ function browserPng(S, cc) {
   const k = S.crop(cc);
   return { base64: k.c.toDataURL('image/png').split(',')[1], width: k.W, height: k.H };
 }
-function makeImages(kind, spec, values, cc, toImg) {
+// opt: {hl: huruf notasi yang disorot, notasiOnly: hanya gambar bernotasi}
+function makeImages(kind, spec, values, cc, toImg, opt = {}) {
   const d = {},
     N = {};
   spec.inputs.forEach(i => {
@@ -19,12 +20,15 @@ function makeImages(kind, spec, values, cc, toImg) {
   });
   const set = R[kind];
   const ver = (v, lb) => (set[v] ? toImg(set[v](cc, d, N, lb), cc) : null);
-  const out = {
-    tampak: ver('denah', false),
-    memanjang: ver('memanjang', false),
-    melintang: ver('melintang', false),
-    detail: ver('detail', false),
-  };
+  const out = opt.notasiOnly
+    ? {}
+    : {
+        tampak: ver('denah', false),
+        memanjang: ver('memanjang', false),
+        melintang: ver('melintang', false),
+        detail: ver('detail', false),
+      };
+  Scene.hl = opt.hl || null;
   out.notasi = [];
   out.notasiInfo = [];
   [
@@ -42,6 +46,7 @@ function makeImages(kind, spec, values, cc, toImg) {
       out.notasiInfo.push({ judul, kode: [...tok] });
     }
   });
+  Scene.hl = null;
   return out;
 }
 module.exports = { makeImages, nodePng, browserPng };

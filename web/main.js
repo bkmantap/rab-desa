@@ -177,7 +177,8 @@ function updateIlus(kind) {
     const sig = kind + JSON.stringify(vals);
     if (sig === ILUS.sig) return;
     const cc = (w, h) => el('canvas', { width: w, height: h });
-    const im = ENGINE.makeImages(kind, spec, vals, cc, ENGINE.browserPng);
+    const im = ENGINE.makeImages(kind, spec, vals, cc, ENGINE.browserPng, { notasiOnly: true });
+    ILUS.ctx = { kind, spec, vals };
     ILUS.sig = sig;
     ILUS.info = im.notasiInfo || [];
     ILUS.urls = (im.notasi || []).map(x => 'data:image/png;base64,' + x.base64);
@@ -224,13 +225,29 @@ function tampilIlus() {
 }
 function ilusFokus(e) {
   const f = e.target.closest && e.target.closest('[data-fk]');
-  if (!f || !f.dataset.n || !ILUS.info.length) return;
+  if (!f || !f.dataset.n || !ILUS.info.length || !ILUS.ctx) return;
   const n = f.dataset.n;
-  if (ILUS.info[ILUS.tab] && ILUS.info[ILUS.tab].kode.includes(n)) return;
-  const i = ILUS.info.findIndex(x => x.kode.includes(n));
-  if (i >= 0) {
-    ILUS.tab = i;
-    tampilIlus();
+  if (!(ILUS.info[ILUS.tab] && ILUS.info[ILUS.tab].kode.includes(n))) {
+    const i = ILUS.info.findIndex(x => x.kode.includes(n));
+    if (i >= 0) ILUS.tab = i;
+  }
+  tampilIlus();
+  // gambar dibuat ulang dengan ukuran yang sedang diisi menyala (kuning-oranye)
+  try {
+    const { kind, spec, vals } = ILUS.ctx;
+    const cc = (w, h) => el('canvas', { width: w, height: h });
+    const im = ENGINE.makeImages(kind, spec, vals, cc, ENGINE.browserPng, { notasiOnly: true, hl: n });
+    const u = 'data:image/png;base64,' + im.notasi[ILUS.tab].base64;
+    $('ilusImg').src = u;
+    $('ilusImg').dataset.hl = n;
+  } catch (err) {
+    console.error('sorotan', err);
+  }
+}
+function ilusLepas() {
+  if ($('ilusImg').dataset.hl) {
+    delete $('ilusImg').dataset.hl;
+    if (ILUS.urls[ILUS.tab]) $('ilusImg').src = ILUS.urls[ILUS.tab];
   }
 }
 // tampilkan atau sembunyikan isian sesuai sakelarnya; kelompok yang kosong ikut disembunyikan
@@ -918,6 +935,7 @@ async function start() {
   };
   sel.addEventListener('change', show);
   $('formInput').addEventListener('focusin', ilusFokus);
+  $('formInput').addEventListener('focusout', ilusLepas);
   $('ilusImg').addEventListener('click', () => {
     $('ilusBig').src = $('ilusImg').src;
     $('ilusDlg').showModal();
