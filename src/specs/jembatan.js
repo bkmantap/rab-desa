@@ -1,7 +1,15 @@
 'use strict';
 module.exports = AH => {
-  const K_STR = 'bahan|stros (strauss pile) per m tiang',
-    K_ELA = 'bahan|perletakan elastomer per buah';
+  // analisa tambahan (bukan dari SE): komponen bahan dan upah dipecah agar kebutuhan dan harganya terlihat
+  AH['CK-ELA'] = {
+    kode: 'CK-ELA',
+    judul: '1 buah perletakan elastomer (bahan + pasang)',
+    komponen: [
+      { jenis: 'bahan', kode: null, uraian: 'Perletakan elastomer', satuan: 'buah', koef: 1 },
+      { jenis: 'tenaga', kode: 'L.01', uraian: 'Pekerja', satuan: 'OH', koef: 0.1 },
+    ],
+  };
+
   const G = (c, e) => `IF(${c},${e},0)`;
   return {
     kind: 'jembatan',
@@ -33,8 +41,12 @@ module.exports = AH => {
       '2.2.1.3.8',
       '2.2.1.3.9',
       '3.13.4',
+      '2.2.2.3.6',
+      'CK-ELA',
     ],
     unitCode: {
+      'CK-ELA': 'buah',
+      '2.2.2.3.6': "m'",
       '2.7.2': "m'",
       '3.13.4': "m'",
       '2.2.1.1.1': 'kg',
@@ -66,22 +78,6 @@ module.exports = AH => {
       'dolken',
       'elastomer',
     ],
-    extraKeys: [
-      {
-        key: K_STR,
-        jenis: 'bahan',
-        disp: 'Stros / strauss pile (bahan + upah, per m tiang)',
-        sat: "m'",
-        note: 'Bukan AHSP SE: harga survey langsung per m tiang.',
-      },
-      {
-        key: K_ELA,
-        jenis: 'bahan',
-        disp: 'Perletakan elastomer (bahan + pasang, per buah)',
-        sat: 'buah',
-        note: 'Bukan AHSP SE: harga survey langsung per buah.',
-      },
-    ],
     testPrice: n => {
       const G2 = [
         ['kepala tukang', 135000],
@@ -110,7 +106,8 @@ module.exports = AH => {
         ['agregat', 380000],
         ['semen', 1250],
         ['air', 40],
-        ['stros', 350000],
+        ['stang bor', 25000],
+        ['auger', 25000],
         ['pipa besi galvanis 3', 80000],
         ['pipa besi galvanis 1', 30000],
         ['cat', 90000],
@@ -257,9 +254,16 @@ module.exports = AH => {
         label: 'Pakai stros (strauss pile) di bawah pondasi',
         v: 'Tidak',
         list: 'Ya,Tidak',
-        note: 'Opsional. Tidak ada AHSP di SE: harga per m tiang dari survey.',
+        note: 'Opsional. Bor memakai AHSP 2.2.2.3.6 (phi 30 cm, tanah sedang), beton dihitung dari volume silinder.',
       },
-      { k: 'sd', label: 'Diameter stros (phi)', v: 0.3, unit: 'm', n: 'Ød', note: 'Spek: umumnya 300-400 mm.' },
+      {
+        k: 'sd',
+        label: 'Diameter stros (phi)',
+        v: 0.3,
+        unit: 'm',
+        n: 'Ød',
+        note: 'AHSP bor hanya phi 30 cm: pakai 0,3 m. Isian ini dipakai untuk volume beton.',
+      },
       { k: 'sp', label: 'Panjang tiap tiang', v: 3.0, unit: 'm', n: 'Ps' },
       { k: 'sj', label: 'Jarak tiang sepanjang lebar abutment', v: 1.0, unit: 'm', n: 'Sj' },
       { k: 'sn', label: 'Jumlah tiang tiap baris melintang', v: 1, unit: 'buah', n: 'Sn' },
@@ -571,7 +575,10 @@ module.exports = AH => {
         X.simpleItem('Dinding abutment', 'm3', V.Vab, MAT),
         X.simpleItem('Wingwall', 'm3', V.Vww, MAT),
         X.simpleItem('Pipa weep hole PVC 2" (termasuk filter)', "m'", V.pvcm, [[null, '2.7.2']]),
-        X.unitItem('Stros (strauss pile) di bawah pondasi', "m'", V.mstr, K_STR),
+        X.sumItem('Stros (strauss pile) di bawah pondasi (bor + beton)', "m'", V.mstr, [
+          [null, [[null, '2.2.2.3.6']]],
+          ['PI()/4*{sd}^2', BT],
+        ]),
         X.simpleItem("Beton pelat lantai f'c 25 MPa", 'm3', V.Vpel, BT),
         X.simpleItem("Beton gelagar T f'c 25 MPa", 'm3', V.Vgel, BT),
         X.simpleItem("Beton diafragma f'c 25 MPa", 'm3', V.Vdia, BT),
@@ -580,7 +587,7 @@ module.exports = AH => {
         X.simpleItem('Pembesian diafragma', 'kg', V.Wdia, BL),
         X.simpleItem('Bekisting struktur atas jembatan (3 kali pakai)', 'm2', V.Bek, [[null, '2.2.1.3.8']]),
         X.simpleItem('Bongkar bekisting struktur atas', 'm2', V.Bong, [[null, '2.2.1.3.9']]),
-        X.unitItem('Perletakan elastomer', 'buah', V.nbr, K_ELA),
+        X.simpleItem('Perletakan elastomer', 'buah', V.nbr, [[null, 'CK-ELA']]),
         X.simpleItem('Sandaran (railing besi pengaman 1,2 m)', "m'", V.rlv, [[null, '3.13.4']]),
       ];
     },

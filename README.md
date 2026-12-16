@@ -122,3 +122,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Ijuk Rp 24.000/kg (internet 20.000 + 20%). Pasir filler = pasir beton. Crane Rp 100.000/jam.
 - Pipa besi hitam 1" dan 3" diganti nama menjadi Pipa Besi Galvanis (Perbup SCH-40 per batang 6 m dibagi 6).
 - Belum: perletakan elastomer, stros, sealant sambungan (akan dipecah menjadi bahan dan upah).
+
+## v2.7 – elastomer, sealant, dan stros dipecah
+- Perletakan elastomer = bahan elastomer 1 buah + Pekerja 0,1 OH (analisa tambahan `CK-ELA`). Sealant sambungan = bahan 1 m' + Pekerja 0,05 OH (`CK-SEAL`). Keduanya di luar SE DJBK 47/2026.
+- Stros per m' tiang = pengeboran AHSP 2.2.2.3.6 (phi 30 cm, tanah sedang, manual) + beton silinder (pi/4 x phi^2 per m'), beton ready mix atau campuran semi mekanis 2.2.1.5.6. Panjang tiang diisi pengguna (`sp`).
+- Harga standar: elastomer Rp 400.000, sealant Rp 36.000.
+- Alat stang bor dan auger belum punya harga standar.

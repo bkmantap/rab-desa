@@ -109,7 +109,11 @@ function setupAHSP(X) {
     const a = AH[code];
     const judul = a.judul.replace(/\s*\(Lihat[^)]*\)?\s*$/, '').trim();
     const unit = (spec.unitCode || {})[code] || (code === '1.1.4.2' ? "m'" : 'm3');
-    const rs = X.blockHead('AHSP ' + code, `1 ${unit}  -  ${judul}`, 'SE DJBK 47/2026 Lamp. VI CK');
+    const rs = X.blockHead(
+      'AHSP ' + code,
+      `1 ${unit}  -  ${judul}`,
+      /^CK-/.test(code) ? 'Analisa tambahan (di luar SE DJBK 47/2026)' : 'SE DJBK 47/2026 Lamp. VI CK',
+    );
     const coef = {};
     const subs = {};
     const comp = [];
@@ -165,6 +169,45 @@ function makeItems(X) {
       comps,
       coef: k => '=' + X.pick(vs, c => X.arow[c].coef[k] || '0'),
       link: X.link(X.pick(vs, c => `"${c}"`)),
+      price,
+    };
+  };
+  // item gabungan: jumlah beberapa analisa, masing-masing dikali pengali (null = 1). parts: [[pengali, vs], ...]
+  X.sumItem = (nm, sat, vol, parts) => {
+    const comps = {};
+    for (const [, vs] of parts)
+      for (const [, code] of vs)
+        for (const c of AH[code].komponen) {
+          const n = norm(c.jenis, c.uraian, spec);
+          if (!comps[n.key]) comps[n.key] = { jenis: c.jenis, disp: n.disp, kode: c.kode };
+        }
+    const mul = (m, e) => (m ? `${X.rep(m)}*(${e})` : `(${e})`);
+    const price = {};
+    for (const x of ['F', 'ppn', 'pph15', 'pph2'])
+      price[x] = parts
+        .map(([m, vs]) =>
+          mul(
+            m,
+            X.pick(vs, c => X.arow[c][x]),
+          ),
+        )
+        .join('+');
+    return {
+      nm,
+      sat,
+      vol,
+      comps,
+      coef: k =>
+        '=' +
+        parts
+          .map(([m, vs]) =>
+            mul(
+              m,
+              X.pick(vs, c => X.arow[c].coef[k] || '0'),
+            ),
+          )
+          .join('+'),
+      link: X.link(X.pick(parts[0][1], c => `"${c}"`)),
       price,
     };
   };
