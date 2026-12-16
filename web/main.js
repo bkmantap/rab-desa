@@ -267,9 +267,9 @@ function applyVis(L) {
     fs.hidden = ![...fs.querySelectorAll('[data-fk]')].some(f => !f.hidden);
   });
 }
-function renderInputs(kind) {
+function renderInputs(kind, saved) {
   const spec = getSpec(kind);
-  const saved = store.get('rab_' + kind, {});
+  saved = saved || {};
   const box = $('formInput');
   box.innerHTML = '';
   const byKey = Object.fromEntries(spec.inputs.map(i => [i.k, i]));
@@ -474,18 +474,21 @@ function renderData(kind) {
   box.append(field('dt_bul', 'Pembulatan total biaya', sel, 'Baris DIBULATKAN di RAB, RAB Swakelola, dan Rekap.'));
 }
 // errors: daftar isian yang tidak valid (tidak melempar, agar ringkasan tetap jalan)
-function collect(kind) {
-  const spec = getSpec(kind);
-  const vals = {};
+// nilai isian (teks) bagian yang sedang dibuka, dibaca dari formulir
+function strsFromDom() {
   const save = {};
-  const errors = [];
   document.querySelectorAll('#formInput [data-k]').forEach(c => {
-    const k = c.dataset.k;
-    const inp = spec.inputs.find(i => i.k === k);
-    let v = c.value.trim();
-    save[k] = v;
+    save[c.dataset.k] = c.value.trim();
+  });
+  return save;
+}
+// teks isian -> angka/pilihan sesuai spesifikasi; isian salah dikumpulkan di errors
+function valsFrom(spec, strs, errors) {
+  const vals = {};
+  for (const inp of spec.inputs) {
+    let v = String(strs[inp.k] === undefined ? '' : strs[inp.k]).trim();
     if (v === '') {
-      if (inp.f) return;
+      if (inp.f) continue;
       v = inp.v;
     }
     const opts = optsOf(inp);
@@ -493,23 +496,125 @@ function collect(kind) {
       const n = parseNum(v);
       if (isNaN(n)) {
         errors.push(inp.label);
-        return;
+        continue;
       }
       v = n;
     } else if (opts && typeof inp.v === 'number') v = parseFloat(v);
     inp.v = v;
     delete inp.f;
-    vals[k] = v;
-  });
+    vals[inp.k] = v;
+  }
+  return vals;
+}
+function collect(kind) {
+  const spec = getSpec(kind);
+  const errors = [];
+  const save = strsFromDom();
+  const vals = valsFrom(spec, save, errors);
   const data = {};
   document.querySelectorAll('#formData [data-d]').forEach(c => {
     data[c.dataset.d] = c.value;
   });
   const bul = document.querySelector('#formData [data-bul]').value;
   store.set('rab_' + kind, save);
+  BAG.parts[BAG.active].kind = kind;
+  BAG.parts[BAG.active].strs = save;
+  bagSimpan();
   const k3n = document.querySelector('#formData [data-k3]').value.trim();
   store.set('rab_data', Object.assign({}, data, { kind, bul, k3n }));
   return { spec, vals, data, bul, k3n, errors };
+}
+
+// ---------- beberapa bagian (tipe) dalam satu kegiatan ----------
+const MAXBAG = 5;
+let BAG = { active: 0, parts: [{ kind: 'drainase', label: '', strs: {} }] };
+function bagSimpan() {
+  store.set('rab_bag', BAG);
+}
+function bagMuat(kindAwal) {
+  const b = store.get('rab_bag', null);
+  if (b && Array.isArray(b.parts) && b.parts.length && b.parts.every(p => NAMA[p.kind])) {
+    BAG = { active: Math.min(b.active || 0, b.parts.length - 1), parts: b.parts.slice(0, MAXBAG) };
+  } else BAG = { active: 0, parts: [{ kind: kindAwal, label: '', strs: store.get('rab_' + kindAwal, {}) }] };
+}
+const namaBagian = (p, i) => 'Bagian ' + (i + 1) + (p.label ? ': ' + p.label : ': ' + NAMA[p.kind]);
+// nama pekerjaan otomatis dari jenis semua bagian (diganti hanya bila isinya masih nama otomatis)
+let AUTONAMA = '';
+function syncNama() {
+  const f = document.querySelector('#formData [data-d="0"]');
+  if (!f) return;
+  const auto = [...new Set(BAG.parts.map(p => NAMA[p.kind]))].join(' dan ');
+  if (!f.value.trim() || f.value === AUTONAMA || Object.values(NAMA).includes(f.value)) f.value = auto;
+  AUTONAMA = auto;
+}
+function bagGambar() {
+  const bar = $('bagBar');
+  bar.innerHTML = '';
+  BAG.parts.forEach((p, i) => {
+    const b = el('button', { type: 'button', textContent: 'Bagian ' + (i + 1), className: i === BAG.active ? 'on' : '' });
+    b.title = namaBagian(p, i);
+    b.setAttribute('aria-pressed', i === BAG.active ? 'true' : 'false');
+    b.addEventListener('click', () => bagPindah(i));
+    bar.append(b);
+  });
+  if (BAG.parts.length < MAXBAG) {
+    const t = el('button', { type: 'button', textContent: '+ Tambah bagian', className: 'sec' });
+    t.addEventListener('click', bagTambah);
+    bar.append(t);
+  }
+  if (BAG.parts.length > 1) {
+    const h = el('button', { type: 'button', textContent: 'Hapus bagian ini', className: 'sec' });
+    h.addEventListener('click', bagHapus);
+    bar.append(h);
+  }
+  $('bagLabel').value = BAG.parts[BAG.active].label || '';
+  $('bagLabelRow').hidden = BAG.parts.length < 2;
+  $('bagInfo').textContent =
+    BAG.parts.length > 1
+      ? 'Kegiatan ini terdiri dari ' +
+        BAG.parts.length +
+        ' bagian. Harga satuan dan data kegiatan dipakai bersama; ukuran diisi per bagian. Sedang diisi: ' +
+        namaBagian(BAG.parts[BAG.active], BAG.active) +
+        '.'
+      : 'Satu kegiatan boleh terdiri dari beberapa bagian (misalnya Tipe 1 dan Tipe 2, atau jalan cor dan drainase). Tekan "+ Tambah bagian" bila perlu.';
+  $('judulUkuran').textContent =
+    BAG.parts.length > 1 ? '3. Ukuran dan pilihan - ' + namaBagian(BAG.parts[BAG.active], BAG.active) : '3. Ukuran dan pilihan';
+}
+function bagPindah(i) {
+  BAG.parts[BAG.active].strs = strsFromDom();
+  BAG.active = i;
+  const p = BAG.parts[i];
+  $('jenis').value = p.kind;
+  renderInputs(p.kind, p.strs);
+  bagGambar();
+  bagSimpan();
+  CURRENT = null;
+  ILUS.sig = '';
+  schedule(true);
+}
+function bagTambah() {
+  if (BAG.parts.length >= MAXBAG) return;
+  BAG.parts[BAG.active].strs = strsFromDom();
+  BAG.parts.push({ kind: BAG.parts[BAG.active].kind, label: '', strs: {} });
+  syncNama();
+  bagPindah(BAG.parts.length - 1);
+}
+function bagHapus() {
+  if (BAG.parts.length < 2) return;
+  if (!confirm('Hapus ' + namaBagian(BAG.parts[BAG.active], BAG.active) + '? Ukuran yang sudah diisi di bagian ini ikut terhapus.')) return;
+  BAG.parts.splice(BAG.active, 1);
+  const i = Math.min(BAG.active, BAG.parts.length - 1);
+  BAG.active = -1;
+  syncNama();
+  const p = BAG.parts[i];
+  BAG.active = i;
+  $('jenis').value = p.kind;
+  renderInputs(p.kind, p.strs);
+  bagGambar();
+  bagSimpan();
+  CURRENT = null;
+  ILUS.sig = '';
+  schedule(true);
 }
 
 // ---------- membangun workbook ----------
@@ -524,7 +629,27 @@ function prepare(kind, withImages, extra) {
   const cc = (w, h) => el('canvas', { width: w, height: h });
   const images = withImages ? E.makeImages(kind, spec, vals, cc, E.browserPng) : {};
   if (withImages && extra && extra.peta) images.peta = extra.peta;
-  const X = E.build(spec, { AH: AHm, pages: PAGES, logo: withImages ? LOGO : null, test: false, images });
+  let parts = null;
+  if (BAG.parts.length > 1) {
+    const errs = [];
+    parts = BAG.parts.map((p, i) => {
+      if (i === BAG.active) return { spec, vals, images, label: p.label || '' };
+      const sp = getSpec(p.kind);
+      const e = [];
+      const v = valsFrom(sp, p.strs || {}, e);
+      e.forEach(x => errs.push('Bagian ' + (i + 1) + ' - ' + x));
+      return {
+        spec: sp,
+        vals: v,
+        images: withImages && !e.length ? E.makeImages(p.kind, sp, v, cc, E.browserPng) : {},
+        label: p.label || '',
+      };
+    });
+    if (errs.length) return { errors: errs };
+    if (withImages && images.peta) parts[0].images = Object.assign({}, parts[0].images, { peta: images.peta });
+    else if (withImages && extra && extra.peta) parts[0].images.peta = extra.peta;
+  }
+  const X = E.build(parts ? parts[0].spec : spec, { AH: AHm, pages: PAGES, logo: withImages ? LOGO : null, test: false, images, parts });
   const mdp = X.ws.mdp;
   DATA.forEach((t, i) => {
     const v = data[i];
@@ -941,7 +1066,10 @@ async function buat() {
     const buf = await P.X.wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);
-    const a = el('a', { href: url, download: 'RAB_' + FILE[kind] + '.xlsx' });
+    const a = el('a', {
+      href: url,
+      download: 'RAB_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Bagian' : FILE[kind]) + '.xlsx',
+    });
     document.body.append(a);
     a.click();
     a.remove();
@@ -950,7 +1078,7 @@ async function buat() {
     const kosong = P.rows.filter(h => h.need > 0 && HARGA[h.sk] == null).length + (HARGA.ls == null ? 1 : 0);
     st.textContent =
       'Selesai. File RAB_' +
-      FILE[kind] +
+      (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Bagian' : FILE[kind]) +
       '.xlsx sudah diunduh.' +
       (kosong ? ' Masih ada harga kosong: lengkapi di sheet Harga Satuan.' : '') +
       petaMsg;
@@ -998,14 +1126,33 @@ async function start() {
   const sel = $('jenis');
   Object.keys(NAMA).forEach(k => sel.append(el('option', { value: k, textContent: NAMA[k] })));
   const saved = store.get('rab_data', {});
-  if (saved.kind && NAMA[saved.kind]) sel.value = saved.kind;
+  bagMuat(saved.kind && NAMA[saved.kind] ? saved.kind : Object.keys(NAMA)[0]);
+  sel.value = BAG.parts[BAG.active].kind;
   const show = () => {
     renderData(sel.value);
-    renderInputs(sel.value);
+    renderInputs(sel.value, BAG.parts[BAG.active].strs);
+    syncNama();
+    bagGambar();
     CURRENT = null;
     schedule(true);
   };
-  sel.addEventListener('change', show);
+  sel.addEventListener('change', () => {
+    // ganti jenis pada bagian yang sedang dibuka: ukuran bagian ini kembali ke bawaan
+    BAG.parts[BAG.active].kind = sel.value;
+    BAG.parts[BAG.active].strs = {};
+    renderInputs(sel.value, {});
+    syncNama();
+    bagGambar();
+    bagSimpan();
+    CURRENT = null;
+    ILUS.sig = '';
+    schedule(true);
+  });
+  $('bagLabel').addEventListener('input', () => {
+    BAG.parts[BAG.active].label = $('bagLabel').value.trim();
+    bagSimpan();
+    schedule(true);
+  });
   $('lgJarak').value = LANG.g > 0 ? LANG.g : '';
   $('lgJarak').addEventListener('input', () => {
     const n = parseRupiah($('lgJarak').value);
@@ -1024,7 +1171,8 @@ async function start() {
   $('btnBar').addEventListener('click', buat);
   $('btnReset').addEventListener('click', () => {
     store.set('rab_' + sel.value, {});
-    renderInputs(sel.value);
+    BAG.parts[BAG.active].strs = {};
+    renderInputs(sel.value, {});
     CURRENT = null;
     schedule(true);
   });

@@ -4,18 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aplikasi RAB Desa - Kabupaten Gresik</title>
 <meta name="description" content="Membuat RAB, AHSP, Backup Volume, dan Gambar pekerjaan infrastruktur desa dalam satu file Excel.">
-<link rel="stylesheet" href="style.css?v=d637f801">
-<link rel="preload" href="data.json?v=d637f801" as="fetch" crossorigin>
-<script>window.__V="d637f801";</script>
-<script src="app.js?v=d637f801" defer></script>
+<link rel="stylesheet" href="style.css?v=49cf0709">
+<link rel="preload" href="data.json?v=49cf0709" as="fetch" crossorigin>
+<script>window.__V="49cf0709";</script>
+<script src="app.js?v=49cf0709" defer></script>
 </head>
 <body>
 <header><h1>Aplikasi RAB Desa</h1><p>Membuat RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></header>
 <main>
-  <section class="card"><h2><label for="jenis">1. Pilih jenis pekerjaan</label></h2><select id="jenis"></select></section>
+  <section class="card"><h2><label for="jenis">1. Pilih jenis pekerjaan</label></h2>
+    <div id="bagBar" class="tabs" role="group" aria-label="Bagian kegiatan"></div>
+    <p id="bagInfo" class="hint"></p>
+    <select id="jenis"></select>
+    <div id="bagLabelRow" class="row" hidden><label for="bagLabel">Nama bagian (opsional, contoh: Tipe 1, 20 m x 3 m)</label> <input id="bagLabel" type="text" maxlength="60" /></div></section>
   <section class="card"><h2>2. Data kegiatan</h2><div id="formData" class="grid"></div></section>
   <section class="card">
-    <h2>3. Ukuran dan pilihan</h2>
+    <h2 id="judulUkuran">3. Ukuran dan pilihan</h2>
     <p class="hint">Isian dibagi per bagian pekerjaan. Bagian yang diawali pilihan <em>Ya / Tidak</em> hanya menampilkan isian lanjutannya bila dipilih <em>Ya</em>. Kotak berlabel <em>otomatis</em> boleh dikosongkan. Angka boleh ditulis 1.250 atau 0,25.</p>
     <div class="split">
       <div id="ilus" class="ilus" hidden>

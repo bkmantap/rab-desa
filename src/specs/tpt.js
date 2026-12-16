@@ -173,7 +173,15 @@ module.exports = AH => ({
   calcs: [
     { k: 'htpt', label: 'Tinggi TPT (dinding + pondasi)', expr: '{td}+{tp}', unit: 'm', n: 'H1' },
     { k: 'luas_d', label: 'Luas penampang dinding', expr: '({bda}+{bdb})/2*{td}', unit: 'm2', n: 'Ad' },
-    { k: 'luas_p', label: 'Luas penampang pondasi', expr: 'IF({bt}="Berpondasi",{pb},({pa}+{pb})/2)*{tp}', unit: 'm2', n: 'Ap' },
+    {
+      k: 'bpf',
+      label: 'Pondasi telapak persegi (1 = Berpondasi, 0 = Standar)',
+      expr: '1',
+      wrap: 'IF({bt}="Berpondasi",{E},0)',
+      unit: '',
+      n: 'Bp',
+    },
+    { k: 'luas_p', label: 'Luas penampang pondasi', expr: '({bpf}*{pb}+(1-{bpf})*({pa}+{pb})/2)*{tp}', unit: 'm2', n: 'Ap' },
     { k: 'batu', label: 'Volume pasangan batu belah', expr: '({luas_d}+{luas_p})*{L}', unit: 'm3', n: 'Vb' },
     { k: 'lgal', label: 'Lebar galian', expr: '{pb}+2*{rk}', unit: 'm', n: 'Bg' },
     { k: 'galv', label: 'Volume galian tanah', expr: '{lgal}*{gal}*{L}', unit: 'm3', n: 'Vg' },
@@ -250,7 +258,7 @@ module.exports = AH => ({
       key: 'batu',
       lines: [
         { sub: 'Dinding', dims: { C: '{L}', D: '({bda}+{bdb})/2', E: '{td}' } },
-        { sub: 'Pondasi', dims: { C: '{L}', D: '({pa}+{pb})/2', E: '{tp}' } },
+        { sub: 'Pondasi', dims: { C: '{L}', D: '({bpf}*{pb}+(1-{bpf})*({pa}+{pb})/2)', E: '{tp}' } },
       ],
     },
     { cat: 'D', text: 'PEKERJAAN PLESTERAN DAN ACIAN TOPI TPT' },

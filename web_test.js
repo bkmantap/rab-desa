@@ -55,6 +55,24 @@ const fire = (e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
       fire(e, e.tagName === 'SELECT' ? 'change' : 'input');
     }
   };
+  if (process.env.BAGIAN) {
+    // contoh: BAGIAN=tpt,cor -> tambah bagian untuk tiap jenis; ukuran bagian pertama diubah, lalu pindah-pindah
+    const btnAdd = () => [...D.querySelectorAll('#bagBar button')].find(b => /Tambah/.test(b.textContent));
+    for (const k of process.env.BAGIAN.split(',')) {
+      btnAdd().click();
+      await sleep(300);
+      sel.value = k;
+      fire(sel, 'change');
+      await sleep(300);
+      setv('L', '25');
+    }
+    const tabs = [...D.querySelectorAll('#bagBar button')].filter(b => /^Bagian/.test(b.textContent));
+    console.log('tab bagian:', tabs.map(b => b.textContent).join(', '), '| judul:', D.getElementById('judulUkuran').textContent);
+    tabs[0].click();
+    await sleep(300);
+    setv('L', '20');
+    console.log('pekerjaan:', D.querySelector('[data-d="0"]').value);
+  }
   if (jenis === 'cor') {
     setv('L', '1.250');
     setv('jdl', '5');
