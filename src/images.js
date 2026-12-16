@@ -46,6 +46,13 @@ function makeImages(kind, spec, values, cc, toImg, opt = {}) {
       out.notasiInfo.push({ judul, kode: [...tok] });
     }
   });
+  if (opt.notasiOnly && set.detail) {
+    const im = ver('detail', false);
+    if (im) {
+      out.notasi.push(im);
+      out.notasiInfo.push({ judul: 'Detail', kode: [] });
+    }
+  }
   Scene.hl = null;
   return out;
 }
