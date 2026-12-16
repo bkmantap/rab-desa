@@ -24,11 +24,16 @@ function setup(X) {
     const off = center ? Math.max(0, (maxW - wd) / 2 / 110) : 0;
     w.addImage(id, { tl: { col: col0 + off, row: row0 }, ext: { width: wd, height: Math.round(im.height * s) } });
   };
-  const NL = 5;
+  const NL = X.gbPeta === false ? 4 : 5;
   const kop = (r1, lembar, juduls) => {
     for (let r = r1; r < r1 + LEM; r++) w.getRow(r).height = 15;
     w.mergeCells(`B${r1 + 1}:K${r1 + 1}`);
-    put(w, 'B' + (r1 + 1), `="${spec.gbLabel} : "&FIXED(${X.rep('{' + spec.gbLenKey + '}')},3,TRUE)&" m"`, { bold: true, border: false });
+    put(
+      w,
+      'B' + (r1 + 1),
+      `="${X.bagLabel ? X.bagLabel + ' - ' : ''}${spec.gbLabel} : "&FIXED(${X.rep('{' + spec.gbLenKey + '}')},3,TRUE)&" m"`,
+      { bold: true, border: false },
+    );
     const rows = [
       ['PROPINSI', 'JAWA TIMUR', 1],
       ['KABUPATEN', `=UPPER(${M}!B10)`, 1],
@@ -122,6 +127,11 @@ function setup(X) {
     kop(r1, i + 1, [judul]);
     box(r1 + 2, 1, 12, r1 + LEM - 2, tajuk, im);
   });
+  if (NL === 4) {
+    setPrint(w, { paperSize: 8, printArea: `A1:P${NL * LEM}`, fitToHeight: 0 });
+    for (let i = 1; i < NL; i++) w.getRow(i * LEM).addPageBreak();
+    return;
+  }
   const r2 = 1 + 4 * LEM;
   kop(r2, 5, ['PETA LOKASI']);
   w.mergeCells(`A${r2 + 2}:L${r2 + 41}`);

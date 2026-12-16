@@ -90,3 +90,7 @@ body{padding-bottom:84px}
 
 .lg input{width:100%;min-width:64px}.lg select{max-width:170px}.lg .warn{font-size:.75rem}
 #lgDet{margin:6px 0 10px}#lgDet summary{cursor:pointer;color:var(--pri)}
+#bagBar { margin: 0 0 .5rem; flex-wrap: wrap; }
+#bagInfo { margin: .3rem 0 .6rem; }
+#bagLabelRow { margin-top: .6rem; align-items: center; gap: .5rem; }
+#bagLabelRow input { flex: 1; min-width: 12rem; }
