@@ -537,7 +537,7 @@ function bagMuat(kindAwal) {
     BAG = { active: Math.min(b.active || 0, b.parts.length - 1), parts: b.parts.slice(0, MAXBAG) };
   } else BAG = { active: 0, parts: [{ kind: kindAwal, label: '', strs: store.get('rab_' + kindAwal, {}) }] };
 }
-const namaBagian = (p, i) => 'Bagian ' + (i + 1) + (p.label ? ': ' + p.label : ': ' + NAMA[p.kind]);
+const namaBagian = (p, i) => 'Tipe ' + (i + 1) + (p.label ? ': ' + p.label : ': ' + NAMA[p.kind]);
 // nama pekerjaan otomatis dari jenis semua bagian (diganti hanya bila isinya masih nama otomatis)
 let AUTONAMA = '';
 function syncNama() {
@@ -551,19 +551,19 @@ function bagGambar() {
   const bar = $('bagBar');
   bar.innerHTML = '';
   BAG.parts.forEach((p, i) => {
-    const b = el('button', { type: 'button', textContent: 'Bagian ' + (i + 1), className: i === BAG.active ? 'on' : '' });
+    const b = el('button', { type: 'button', textContent: 'Tipe ' + (i + 1), className: i === BAG.active ? 'on' : '' });
     b.title = namaBagian(p, i);
     b.setAttribute('aria-pressed', i === BAG.active ? 'true' : 'false');
     b.addEventListener('click', () => bagPindah(i));
     bar.append(b);
   });
   if (BAG.parts.length < MAXBAG) {
-    const t = el('button', { type: 'button', textContent: '+ Tambah bagian', className: 'sec' });
+    const t = el('button', { type: 'button', textContent: '+ Tambah tipe', className: 'sec' });
     t.addEventListener('click', bagTambah);
     bar.append(t);
   }
   if (BAG.parts.length > 1) {
-    const h = el('button', { type: 'button', textContent: 'Hapus bagian ini', className: 'sec' });
+    const h = el('button', { type: 'button', textContent: 'Hapus tipe ini', className: 'sec' });
     h.addEventListener('click', bagHapus);
     bar.append(h);
   }
@@ -573,12 +573,12 @@ function bagGambar() {
     BAG.parts.length > 1
       ? 'Kegiatan ini terdiri dari ' +
         BAG.parts.length +
-        ' bagian. Harga satuan dan data kegiatan dipakai bersama; ukuran diisi per bagian. Sedang diisi: ' +
+        ' tipe. Harga satuan dan data kegiatan dipakai bersama; jenis dan ukuran diisi per tipe. Sedang diisi: ' +
         namaBagian(BAG.parts[BAG.active], BAG.active) +
         '.'
-      : 'Satu kegiatan boleh terdiri dari beberapa bagian (misalnya Tipe 1 dan Tipe 2, atau jalan cor dan drainase). Tekan "+ Tambah bagian" bila perlu.';
+      : 'Satu kegiatan boleh terdiri dari beberapa tipe (misalnya Tipe 1 dan Tipe 2, atau jalan cor dan drainase). Tekan "+ Tambah tipe" bila perlu.';
   $('judulUkuran').textContent =
-    BAG.parts.length > 1 ? '3. Ukuran dan pilihan - ' + namaBagian(BAG.parts[BAG.active], BAG.active) : '3. Ukuran dan pilihan';
+    BAG.parts.length > 1 ? '2. Jenis, tipe, dan ukuran - ' + namaBagian(BAG.parts[BAG.active], BAG.active) : '2. Jenis, tipe, dan ukuran';
 }
 function bagPindah(i) {
   BAG.parts[BAG.active].strs = strsFromDom();
@@ -601,7 +601,7 @@ function bagTambah() {
 }
 function bagHapus() {
   if (BAG.parts.length < 2) return;
-  if (!confirm('Hapus ' + namaBagian(BAG.parts[BAG.active], BAG.active) + '? Ukuran yang sudah diisi di bagian ini ikut terhapus.')) return;
+  if (!confirm('Hapus ' + namaBagian(BAG.parts[BAG.active], BAG.active) + '? Ukuran yang sudah diisi di tipe ini ikut terhapus.')) return;
   BAG.parts.splice(BAG.active, 1);
   const i = Math.min(BAG.active, BAG.parts.length - 1);
   BAG.active = -1;
@@ -637,7 +637,7 @@ function prepare(kind, withImages, extra) {
       const sp = getSpec(p.kind);
       const e = [];
       const v = valsFrom(sp, p.strs || {}, e);
-      e.forEach(x => errs.push('Bagian ' + (i + 1) + ' - ' + x));
+      e.forEach(x => errs.push('Tipe ' + (i + 1) + ' - ' + x));
       return {
         spec: sp,
         vals: v,
@@ -878,7 +878,7 @@ function renderRingkasan(P) {
         className: 'warn',
         textContent:
           kosong +
-          ' harga satuan belum diisi dan dihitung Rp 0, jadi angka di bawah masih lebih rendah dari sebenarnya. Isi harga di bagian 4.',
+          ' harga satuan belum diisi dan dihitung Rp 0, jadi angka di bawah masih lebih rendah dari sebenarnya. Isi harga di bagian 3.',
       }),
     );
   }
@@ -1068,7 +1068,7 @@ async function buat() {
     const url = URL.createObjectURL(blob);
     const a = el('a', {
       href: url,
-      download: 'RAB_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Bagian' : FILE[kind]) + '.xlsx',
+      download: 'RAB_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Tipe' : FILE[kind]) + '.xlsx',
     });
     document.body.append(a);
     a.click();
@@ -1078,7 +1078,7 @@ async function buat() {
     const kosong = P.rows.filter(h => h.need > 0 && HARGA[h.sk] == null).length + (HARGA.ls == null ? 1 : 0);
     st.textContent =
       'Selesai. File RAB_' +
-      (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Bagian' : FILE[kind]) +
+      (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Tipe' : FILE[kind]) +
       '.xlsx sudah diunduh.' +
       (kosong ? ' Masih ada harga kosong: lengkapi di sheet Harga Satuan.' : '') +
       petaMsg;
@@ -1137,7 +1137,7 @@ async function start() {
     schedule(true);
   };
   sel.addEventListener('change', () => {
-    // ganti jenis pada bagian yang sedang dibuka: ukuran bagian ini kembali ke bawaan
+    // ganti jenis pada tipe yang sedang dibuka: ukuran tipe ini kembali ke bawaan
     BAG.parts[BAG.active].kind = sel.value;
     BAG.parts[BAG.active].strs = {};
     renderInputs(sel.value, {});

@@ -12,15 +12,16 @@
 <body>
 <header><h1>Aplikasi RAB Desa</h1><p>Membuat RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></header>
 <main>
-  <section class="card"><h2><label for="jenis">1. Pilih jenis pekerjaan</label></h2>
-    <div id="bagBar" class="tabs" role="group" aria-label="Bagian kegiatan"></div>
-    <p id="bagInfo" class="hint"></p>
-    <select id="jenis"></select>
-    <div id="bagLabelRow" class="row" hidden><label for="bagLabel">Nama bagian (opsional, contoh: Tipe 1, 20 m x 3 m)</label> <input id="bagLabel" type="text" maxlength="60" /></div></section>
-  <section class="card"><h2>2. Data kegiatan</h2><div id="formData" class="grid"></div></section>
+    <section class="card"><h2>1. Data kegiatan</h2><div id="formData" class="grid"></div></section>
   <section class="card">
-    <h2 id="judulUkuran">3. Ukuran dan pilihan</h2>
-    <p class="hint">Isian dibagi per bagian pekerjaan. Bagian yang diawali pilihan <em>Ya / Tidak</em> hanya menampilkan isian lanjutannya bila dipilih <em>Ya</em>. Kotak berlabel <em>otomatis</em> boleh dikosongkan. Angka boleh ditulis 1.250 atau 0,25.</p>
+    <h2 id="judulUkuran">2. Jenis, tipe, dan ukuran</h2>
+    <div id="bagBar" class="tabs" role="group" aria-label="Tipe pekerjaan"></div>
+    <p id="bagInfo" class="hint"></p>
+    <label for="jenis" class="lbl">Jenis pekerjaan</label>
+    <select id="jenis"></select>
+    <div id="bagLabelRow" class="row" hidden><label for="bagLabel">Nama tipe (opsional, contoh: Tipe 1, 20 m x 3 m)</label> <input id="bagLabel" type="text" maxlength="60" /></div>
+    
+    <p class="hint">Isian dibagi per kelompok. Bagian yang diawali pilihan <em>Ya / Tidak</em> hanya menampilkan isian lanjutannya bila dipilih <em>Ya</em>. Kotak berlabel <em>otomatis</em> boleh dikosongkan. Angka boleh ditulis 1.250 atau 0,25.</p>
     <div class="split">
       <div id="ilus" class="ilus" hidden>
         <p class="hint">Gambar di bawah menunjukkan arti huruf pada kotak isian (misalnya <b class="kode">Td</b>). Gambar ikut berubah saat angka diubah.</p>
@@ -33,7 +34,7 @@
     <div class="row"><button type="button" id="btnReset" class="sec">Kembalikan ukuran ke bawaan</button></div>
   </section>
   <section class="card">
-    <h2>4. Harga satuan</h2>
+    <h2>3. Harga satuan</h2>
     <p class="hint">Isi harga per satuan (tenaga per OH). Angka di samping nama adalah jumlah yang dibutuhkan pekerjaan ini. Harga tersimpan di perangkat ini dan dipakai lagi untuk jenis pekerjaan lain. Boleh dikosongkan lalu diisi di Excel.</p>
     <div class="scroll"><table class="tbl harga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Kebutuhan</th><th>Harga (Rp)</th><th>PPN</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
     <h3>Langsir material (opsional)</h3>
@@ -50,7 +51,7 @@
       <label class="sec btnlike" for="fileImpor">Impor harga (CSV)</label><input type="file" id="fileImpor" accept=".csv,text/csv" hidden>
     </div>
   </section>
-  <section class="card"><h2>5. Ringkasan</h2><p id="ringStatus" class="status" aria-live="polite"></p><div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div></section>
+  <section class="card"><h2>4. Ringkasan</h2><p id="ringStatus" class="status" aria-live="polite"></p><div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div></section>
   <section class="card"><button id="btnBuat" class="primary">Buat file Excel</button><p id="status" class="status" aria-live="polite"></p>
   <p class="hint">Angka di ringkasan dihitung dari rumus yang sama dengan file Excel. Gambar dibuat dari ukuran yang Anda isi di sini.</p></section>
 </main>

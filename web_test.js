@@ -66,8 +66,8 @@ const fire = (e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
       await sleep(300);
       setv('L', '25');
     }
-    const tabs = [...D.querySelectorAll('#bagBar button')].filter(b => /^Bagian/.test(b.textContent));
-    console.log('tab bagian:', tabs.map(b => b.textContent).join(', '), '| judul:', D.getElementById('judulUkuran').textContent);
+    const tabs = [...D.querySelectorAll('#bagBar button')].filter(b => /^Tipe/.test(b.textContent));
+    console.log('tab tipe:', tabs.map(b => b.textContent).join(', '), '| judul:', D.getElementById('judulUkuran').textContent);
     tabs[0].click();
     await sleep(300);
     setv('L', '20');

@@ -16,7 +16,6 @@ const SH = {
 const SH0 = Object.assign({}, SH);
 // nama sheet Backup Volume dan Gambar per bagian (i mulai 0); n = jumlah bagian
 const setBagian = (i, n) => {
-  SH.bv = n > 1 ? SH0.bv + ' ' + (i + 1) : SH0.bv;
   SH.gb = n > 1 ? SH0.gb + ' ' + (i + 1) : SH0.gb;
 };
 const q = n => "'" + n + "'";

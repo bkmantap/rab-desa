@@ -81,9 +81,17 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Jalan cor: tatakan dowel kini 1 rangka melebar jalan per sambungan (besi utama + beugel, seperti sloof); isian "Jumlah tatakan per sambungan" dihapus.
 - Gambar detail jalan cor ditambah detail C (tatakan dowel) dan D (tatakan/kaki ayam wiremesh).
 
-## v2.0 – beberapa bagian dalam satu kegiatan
+## v2.0 – beberapa tipe dalam satu kegiatan
 - Satu kegiatan boleh terdiri dari 1-5 bagian (tipe), sejenis atau berbeda jenis. Bawaan 1 bagian; bagian tambahan baru diproses setelah ditambahkan.
 - Harga Satuan, Master Koefisien, dan AHSP dipakai bersama (gabungan semua bagian). Backup Volume dan Gambar dibuat per bagian ("Backup Volume 1", "Gambar 1", dst.); peta lokasi hanya satu, di Gambar 1.
 - RAB satu sheet: blok I = gabungan (volume item sama dijumlahkan, K3 dan pembulatan dihitung dari sini), blok II.x = rincian per bagian; pengguna menyembunyikan baris yang tidak dipakai. RAB Swakelola dan Rekap Kebutuhan memuat semua item (diawali [Tipe n]).
 - Kode: src/multi.js; uji: `node run_multi.js out.xlsx tpt:L=20 tpt:L=25,td=1.5`, `BAGIAN=cor,uditch node web_test.js tpt out.xlsx test`.
 - Perbaikan: rumus Backup Volume TPT bentuk Berpondasi (#VALUE! pada rumus penjelas luas pondasi).
+
+## v2.1 – satu sheet, tabel gabungan dan tabel per tipe
+
+- Istilah "bagian" diganti **"Tipe"** di seluruh halaman.
+- Pemilihan tipe, jenis pekerjaan, dan ukuran kini berada dalam satu bagian ("2. Jenis, tipe, dan ukuran"), jadi tidak perlu menggulir ke atas untuk berganti tipe.
+- Bila ada lebih dari satu tipe, sheet **RAB**, **RAB Swakelola**, **Rekap Kebutuhan**, dan **Backup Volume** tetap satu sheet: tabel gabungan semua tipe di atas, lalu satu tabel lengkap per tipe di bawahnya. Pilih tabel yang dipakai dengan menyembunyikan (hide) baris lainnya.
+- Backup Volume memuat tabel rekap volume per tipe, lalu tabel rinci tiap tipe.
+- Kegiatan dengan satu tipe tidak berubah.

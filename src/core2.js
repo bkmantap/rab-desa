@@ -196,12 +196,20 @@ function setupBackup(X) {
   const w = ws.bv;
   const CELL = X.CELL;
   const VC = 'D';
-  title(
-    w,
-    spec.bvTitle,
-    spec.bvSub || 'Isi sel KUNING. Contoh isian; ganti sesuai gambar rencana. Ukuran dalam meter. Notasi lihat gambar di kanan.',
-  );
-  const t0 = hdrBlock(X, w, 'M');
+  let t0;
+  if (X.bvStart) {
+    // tabel kedua dst. pada sheet yang sama (beberapa tipe): spanduk judul lalu tabel mulai di baris bvStart
+    t0 = X.bvStart;
+    for (let c = 1; c <= 13; c++) put(w, COLS(c) + (t0 - 1), null, { fill: FILL.hdr });
+    put(w, 'A' + (t0 - 1), spec.bvTitle, { bold: true, color: 'FFFFFF', fill: FILL.hdr });
+  } else {
+    title(
+      w,
+      spec.bvTitle,
+      spec.bvSub || 'Isi sel KUNING. Contoh isian; ganti sesuai gambar rencana. Ukuran dalam meter. Notasi lihat gambar di kanan.',
+    );
+    t0 = hdrBlock(X, w, 'M');
+  }
   X.t0 = t0;
   const hrow3 = (r, cells) =>
     cells.forEach(([rng, text]) => {

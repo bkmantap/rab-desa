@@ -15,6 +15,7 @@ function build(spec, opts) {
   out.makeItems(X);
   if (spec.dynamic) spec.dynamic(X);
   X.ITEMS = spec.items(X);
+  X.SECS = [{ items: X.ITEMS, title: null }];
   out.setupTerbilang(X);
   out.setupSwakelola(X);
   out.setupRAB(X);
