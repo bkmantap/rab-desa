@@ -256,14 +256,28 @@ R.cor = {
         const x = i * jd;
         S.line(x - n('dp') / 2, ys + tbl / 2, x + n('dp') / 2, ys + tbl / 2, { color: '#E65100', lw: 4 });
         if (yes('tat')) {
-          S.rect(x - 0.1, ys + 0.02, 0.2, tbl * 0.2, { fill: 'rgba(0,0,0,0)', stroke: '#E65100', lw: 1.5 });
+          // potongan rangka tatakan (melebar jalan): beugel + 4 besi utama, dowel bertumpu di atasnya
+          const sq = Math.min(0.11, tbl * 0.5);
+          S.rect(x - sq / 2, ys + 0.015, sq, sq, { fill: 'rgba(0,0,0,0)', stroke: '#2E7D32', lw: 1.8 });
+          for (const [ax, ay] of [
+            [-0.4, 0.2],
+            [0.4, 0.2],
+            [-0.4, 0.8],
+            [0.4, 0.8],
+          ])
+            S.rect(x + ax * sq - 0.006, ys + 0.015 + ay * sq - 0.006, 0.012, 0.012, { fill: '#2E7D32', stroke: false });
         }
       }
-    S.text(jd, ys + tbl + 0.1, 'dowel Ø' + d.dd + ' mm (' + (d.dj === 'Besi ulir' ? 'ulir' : 'polos') + ') + tatakan', {
-      color: '#E65100',
-      size: 10,
-      base: 'bottom',
-    });
+    S.text(
+      jd,
+      ys + tbl + 0.1,
+      'dowel Ø' + d.dd + ' mm (' + (d.dj === 'Besi ulir' ? 'ulir' : 'polos') + ') + tatakan (rangka selebar jalan)',
+      {
+        color: '#E65100',
+        size: 10,
+        base: 'bottom',
+      },
+    );
     S.dimH(0, jd, ys + tbl + 0.3, lb ? 'Jd' : 'jarak dilatasi ' + fmt(jd) + ' m');
     S.dimV(Lsh + 0.3, ys, ys + tbl, L('tbl'));
     cap(S, Lsh / 2, -0.32, d, lb);
@@ -286,9 +300,7 @@ R.cor = {
           const y = -h + 0.15 + (j * (Bj - 0.3)) / Math.max(k - 1, 1);
           S.line(i * jd - n('dp') / 2, y, i * jd + n('dp') / 2, y, { color: '#E65100', lw: 3 });
         }
-        if (yes('tat'))
-          for (const y of [-h + 0.25, h - 0.25])
-            S.rect(i * jd - 0.12, y - 0.05, 0.24, 0.1, { fill: 'rgba(0,0,0,0)', stroke: '#E65100', lw: 1.3 });
+        if (yes('tat')) S.rect(i * jd - 0.06, -h + 0.03, 0.12, Bj - 0.06, { fill: 'rgba(0,0,0,0)', stroke: '#2E7D32', lw: 1.8 }); // rangka tatakan selebar jalan
       }
     if (yes('dws') && yes('wm'))
       for (let i = 0; i < 3; i++)
@@ -297,7 +309,12 @@ R.cor = {
     S.line(0.2, 0, Lsh, 0, { color: C.hijau, lw: 2 });
     S.dimH(0, jd, h + bh + 0.35, lb ? 'Jd' : 'jarak dilatasi ' + fmt(jd) + ' m');
     S.dimV(-0.3, -h, h, L('Bj'), { left: true });
-    S.text(Lsh / 2, -h - bh - 0.6, 'oranye = dowel dan tatakan; biru = dudukan wiremesh (9 per segmen)', { size: 10 });
+    S.text(
+      Lsh / 2,
+      -h - bh - 0.6,
+      'oranye = dowel; hijau = tatakan dowel (rangka selebar jalan, 1 per sambungan); biru = dudukan wiremesh (9 per segmen)',
+      { size: 10 },
+    );
     cap(S, Lsh / 2, -h - bh - 0.9, d, lb);
     return S;
   },
