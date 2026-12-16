@@ -13,6 +13,12 @@ const SH = {
   rk: 'Rekap Kebutuhan',
   tb: 'Terbilang',
 };
+const SH0 = Object.assign({}, SH);
+// nama sheet Backup Volume dan Gambar per bagian (i mulai 0); n = jumlah bagian
+const setBagian = (i, n) => {
+  SH.bv = n > 1 ? SH0.bv + ' ' + (i + 1) : SH0.bv;
+  SH.gb = n > 1 ? SH0.gb + ' ' + (i + 1) : SH0.gb;
+};
 const q = n => "'" + n + "'";
 const BJ0 = { 'pasir beton': 1400, kerikil: 1450, 'agregat kasar': 1450 };
 const bjOf = name => {
@@ -44,4 +50,4 @@ function norm(jenis, name, spec) {
 }
 const satFinal = c => (c.satuan === 'OJ' ? 'OH' : c.satuan === 'kg' && bjOf(c.uraian) ? 'm3' : c.satuan);
 
-module.exports = { SH, q, bjOf, norm, satFinal };
+module.exports = { SH, SH0, setBagian, q, bjOf, norm, satFinal };

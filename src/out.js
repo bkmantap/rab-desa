@@ -144,7 +144,7 @@ function setupAHSP(X) {
 // ---------- item pekerjaan ----------
 function makeItems(X) {
   const { spec, AH } = X;
-  X.link = expr => `=IFERROR(HYPERLINK("#AHSP!A"&MATCH("AHSP "&${expr},AHSP!$A:$A,0),${expr}),"-")`;
+  X.link = expr => `=IFERROR(HYPERLINK("#AHSP!A"&MATCH("AHSP "&${expr},AHSP!$A:$A,0),${expr}),"-")`; // sheet AHSP selalu bernama AHSP
   X.simpleItem = (nm, sat, vol, vs) => {
     const comps = {};
     for (const [, code] of vs)
@@ -153,7 +153,11 @@ function makeItems(X) {
         if (!comps[n.key]) comps[n.key] = { jenis: c.jenis, disp: n.disp, kode: c.kode };
       }
     const price = {};
-    for (const x of ['F', 'ppn', 'pph15', 'pph2']) price[x] = X.pick(vs, c => X.arow[c][x]);
+    for (const x of ['F', 'ppn', 'pph15', 'pph2'])
+      price[x] = X.pick(vs, c => {
+        if (!X.arow[c]) throw new Error('arow kosong: ' + c);
+        return X.arow[c][x];
+      });
     return {
       nm,
       sat,
@@ -391,7 +395,160 @@ function setupSwakelola(X) {
   X.TC = TC;
 }
 // ---------- RAB ----------
+
+// ---------- RAB beberapa bagian: blok gabungan di atas, blok per bagian di bawah (satu sheet) ----------
+function setupRABMulti(X) {
+  const { ws, S, ITEMS } = X;
+  const w = ws.rab;
+  title(
+    w,
+    'RENCANA ANGGARAN BIAYA (RAB)',
+    'Blok I = gabungan semua bagian (volume item yang sama dijumlahkan). Blok II dst. = rincian per bagian. Pakai salah satu: sembunyikan (hide) baris blok yang tidak dipakai.',
+  );
+  const t0 = hdrBlock(X, w, 'H');
+  head(w, t0, [
+    'No',
+    'Uraian Pekerjaan',
+    'Volume',
+    'Satuan',
+    'Harga Satuan AHSP + BUK (Rp)',
+    'PPN (Rp/sat)',
+    'PPh 1,5% (Rp/sat)',
+    'PPh 2% (Rp/sat)',
+    'Harga Satuan Termasuk Pajak (Rp)',
+    'Jumlah Harga Termasuk Pajak (Rp)',
+    'Jumlah PPN (Rp)',
+    'Jumlah PPh 1,5% (Rp)',
+    'Jumlah PPh 2% (Rp)',
+    'Kode AHSP',
+  ]);
+  w.getRow(t0).height = 44;
+  const row = (r, n, nm, vol, sat, e, f, g, h, code) => {
+    put(w, 'A' + r, n);
+    put(w, 'B' + r, nm, { al: WRAP });
+    put(w, 'C' + r, vol, { fmt: '#,##0.000' });
+    put(w, 'D' + r, sat);
+    put(w, 'E' + r, e, { fmt: RP2 });
+    put(w, 'F' + r, f, { fmt: RP2 });
+    put(w, 'G' + r, g, { fmt: RP2 });
+    put(w, 'H' + r, h, { fmt: RP2 });
+    put(w, 'I' + r, `=E${r}+F${r}+G${r}+H${r}`, { fmt: RP2 });
+    put(w, 'J' + r, `=C${r}*I${r}`, { fmt: RP2 });
+    put(w, 'K' + r, `=C${r}*F${r}`, { fmt: RP2 });
+    put(w, 'L' + r, `=C${r}*G${r}`, { fmt: RP2 });
+    put(w, 'M' + r, `=C${r}*H${r}`, { fmt: RP2 });
+    put(w, 'N' + r, code, Object.assign({ al: CEN }, String(code).startsWith('=') ? LINK : {}));
+  };
+  const sec = (r, t) => {
+    for (let c = 1; c <= 14; c++) put(w, COLS(c) + r, null, { fill: FILL.gry });
+    put(w, 'A' + r, t, { bold: true, fill: FILL.gry });
+  };
+  // kelompokkan item gabungan berdasarkan uraian dan satuan
+  const uniq = [];
+  const gidx = new Map();
+  ITEMS.forEach((it, i) => {
+    const key = it.nm0 + '|' + it.sat;
+    if (!gidx.has(key)) {
+      gidx.set(key, uniq.length);
+      uniq.push({ nm: it.nm0, sat: it.sat, idx: [], link: it.link });
+    }
+    uniq[gidx.get(key)].idx.push(i);
+  });
+  // rencana baris
+  const rG0 = t0 + 1; // judul blok I
+  const rLs = rG0 + 1;
+  const rGi = rLs + 1;
+  const rGj = rGi + uniq.length; // jumlah harga gabungan
+  const nTot = 8; // jumlah, ppn, pph15, pph2, k3, biaya, dibulatkan, terbilang
+  let rB = rGj + nTot + 1; // judul blok II
+  const rowOf = new Array(ITEMS.length);
+  const blk = [];
+  for (let g = 0; g < X.NG; g++) {
+    const its = ITEMS.map((it, i) => [it, i]).filter(([it]) => it.grp === g);
+    const rt = rB;
+    const r1 = rt + 1;
+    its.forEach(([, i], k) => (rowOf[i] = r1 + k));
+    blk.push({ g, rt, r1, r2: r1 + its.length - 1, rj: r1 + its.length });
+    rB = r1 + its.length + 2;
+  }
+  // blok I
+  sec(rG0, 'I. REKAPITULASI GABUNGAN SEMUA BAGIAN');
+  row(rLs, 1, 'Pengukuran dan pembersihan lokasi', 1, 'ls', '=' + X.LS, 0, 0, 0, '-');
+  X.META.items = [{ nm: 'Pengukuran dan pembersihan lokasi', sat: 'ls', vol: 'RAB!C' + rLs, jumlah: 'RAB!J' + rLs }];
+  uniq.forEach((u, k) => {
+    const r = rGi + k;
+    const rs = u.idx.map(i => rowOf[i]);
+    const C = rs.map(x => 'C' + x).join('+');
+    const wavg = c => `=IF(C${r}=0,0,(${rs.map(x => `C${x}*${c}${x}`).join('+')})/C${r})`;
+    row(r, k + 2, u.nm, '=' + C, u.sat, wavg('E'), wavg('F'), wavg('G'), wavg('H'), '-');
+    X.META.items.push({ nm: u.nm, sat: u.sat, vol: 'RAB!C' + r, jumlah: 'RAB!J' + r });
+  });
+  put(w, 'B' + rGj, 'JUMLAH HARGA (termasuk pajak)', { bold: true });
+  for (const c of 'JKLM') put(w, c + rGj, `=SUM(${c}${rLs}:${c}${rGj - 1})`, { bold: true, fmt: RP2 });
+  let r = rGj + 1;
+  [
+    ['PPN (sudah termasuk dalam jumlah harga)', 'K'],
+    ['PPh 1,5% (sudah termasuk; kosong bila tidak ada)', 'L'],
+    ['PPh 2% (sudah termasuk; kosong bila tidak ada)', 'M'],
+  ].forEach(([lb, c]) => {
+    put(w, 'B' + r, lb, { italic: true });
+    put(w, 'J' + r, `=${c}${rGj}`, { italic: true, fmt: RP2 });
+    r++;
+  });
+  put(w, 'B' + r, 'K3 (sesuai nilai yang ditetapkan, maks. persentase atau batas nominal)', { bold: true });
+  put(w, 'J' + r, `=${X.k3('J' + rGj)}`, { bold: true, fmt: RP2 });
+  const rk3 = r++;
+  put(w, 'B' + r, 'JUMLAH BIAYA', { bold: true });
+  put(w, 'J' + r, `=J${rGj}+J${rk3}`, { bold: true, fmt: RP2 });
+  const rjb = r++;
+  put(w, 'B' + r, 'DIBULATKAN', { bold: true });
+  put(w, 'J' + r, '=' + X.bulat('J' + rjb), { bold: true, fmt: RP2 });
+  const rdb = r++;
+  const tb = X.terbilang(4, `RAB!$J$${rdb}`);
+  put(w, 'B' + r, 'Terbilang', { bold: true });
+  w.mergeCells(`C${r}:J${r}`);
+  put(w, 'C' + r, `="# "&${tb}&" #"`, { italic: true, al: WRAP });
+  // blok per bagian
+  const heads = X.parts.map((p, g) => ({ g, t: 'TIPE ' + (g + 1) + (p.label ? ' - ' + p.label : '') + ' (' + p.spec.pekerjaan + ')' }));
+  for (const b of blk) {
+    sec(b.rt, 'II.' + (b.g + 1) + ' ' + heads[b.g].t);
+    ITEMS.forEach((it, i) => {
+      if (it.grp !== b.g) return;
+      const rr = rowOf[i];
+      const n = i + 2;
+      const blocks = X.SWI[n];
+      const W = off => '(' + blocks.map(s => `${q(SH.sw)}!$T$${s + off}`).join('+') + ')';
+      const pr = it.price;
+      row(
+        rr,
+        rr - b.r1 + 1,
+        it.nm0,
+        `=${q(SH.sw)}!$C$${blocks[0]}`,
+        it.sat,
+        `=IF(C${rr}=0,${pr.F},${W(5)}*(1+${S.op})/C${rr})`,
+        `=IF(C${rr}=0,${pr.ppn},${W(6)}/C${rr})`,
+        `=IF(C${rr}=0,${pr.pph15},${W(7)}/C${rr})`,
+        `=IF(C${rr}=0,${pr.pph2},${W(8)}/C${rr})`,
+        it.link,
+      );
+    });
+    put(w, 'B' + b.rj, 'JUMLAH HARGA BAGIAN (termasuk pajak, tanpa pengukuran lokasi)', { bold: true });
+    for (const c of 'JKLM') put(w, c + b.rj, `=SUM(${c}${b.r1}:${c}${b.r2})`, { bold: true, fmt: RP2 });
+  }
+  const rend = blk[blk.length - 1].rj;
+  grid(w, t0, 1, rend, 14, true);
+  const nt = w.getCell('A' + (rend + 2));
+  nt.value =
+    'Catatan: jumlah harga bersumber dari RAB Swakelola (kuantitas dibulatkan 3 desimal) ditambah biaya umum dan keuntungan. K3, pembulatan, dan terbilang dihitung dari blok gabungan.';
+  nt.font = font({ size: 9, italic: true, color: '555555' });
+  widths(w, [5, 50, 11, 8, 17, 13, 13, 13, 18, 20, 16, 16, 16, 12]);
+  w.views = [{ state: 'frozen', ySplit: t0, xSplit: 2 }];
+  setPrint(w, { printArea: `A1:J${rend + 2}` });
+  X.RABJ = `RAB!$J$${rdb}`;
+  Object.assign(X.META, { jumlah: 'RAB!J' + rGj, k3: 'RAB!J' + rk3, biaya: 'RAB!J' + rjb, total: 'RAB!J' + rdb, ppn: 'RAB!J' + (rGj + 1) });
+}
 function setupRAB(X) {
+  if (X.NG > 1) return setupRABMulti(X);
   const { ws, S, ITEMS, TC } = X;
   const w = ws.rab;
   title(

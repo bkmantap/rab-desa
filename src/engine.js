@@ -4,6 +4,7 @@ const core = require('./core.js'),
   out = require('./out.js'),
   gambar = require('./gambar.js');
 function build(spec, opts) {
+  if (opts.parts && opts.parts.length > 1) return require('./multi.js').build(opts.parts, opts);
   const X = core.init(spec, opts);
   core.setupMDP(X);
   core.setupCover(X);
