@@ -112,3 +112,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Sheet Harga Satuan: kolom W (Standar Harga Kab.) dan X (Selisih) dengan format bersyarat warna yang sama.
 - Belum ada standar: U-Ditch, tutup U-Ditch, box culvert, ijuk, perletakan elastomer, stros, sealant sambungan, pipa besi hitam 1", pasir filler (tidak diberi warna).
 - Modul: `src/standar.js`; uji: `STD=1 node web_test.js <jenis> out.xlsx test`.
+
+## v2.5 – standar U-Ditch dan box culvert
+- Standar harga U-Ditch (gandar 5 dan 10 ton) dan box culvert (gandar 5, 10, 20 ton) dari Perbup 28/2026, dipakai harga tertinggi. Selatan dan Utara sama dengan Tengah; Bawean memakai data sendiri (sekitar Tengah x 1,1).
+- Belum ada standar: tutup U-Ditch (pemetaan ukuran tutup ke U-Ditch di Perbup belum bisa dipastikan), U-Ditch 80x60, 150x100, 140x140, box culvert 300x300.
