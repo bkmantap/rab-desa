@@ -312,7 +312,15 @@ R.cor = {
       bj = Math.round((+d.Bj || 3) * 100);
     const OR = '#E65100',
       GR = '#2E7D32';
-    const S = new Scene(cc, 1000, 760, 'DETAIL SAMBUNGAN DAN PEMBESIAN JALAN COR', { x0: -150, x1: 330, y0: -32, y1: 285 }, 1);
+    const Y1 = 160 + bj * 0.3 + 45 + 135;
+    const S = new Scene(
+      cc,
+      1000,
+      Math.round(((Y1 + 32) * 1000) / 480),
+      'DETAIL SAMBUNGAN DAN PEMBESIAN JALAN COR',
+      { x0: -150, x1: 330, y0: -32, y1: Y1 },
+      1,
+    );
     // ---------- A. POTONGAN SAMBUNGAN (skala gambar k kali) ----------
     const k = 2.2;
     const T = {
@@ -431,8 +439,7 @@ R.cor = {
         const yy = oy + (5 + q * djd) * f;
         S.line(xj - (pd / 2) * f, yy, xj + (pd / 2) * f, yy, { color: OR, lw: 3 });
       }
-      for (const yy of [oy + 0.15 * Hh, oy + 0.85 * Hh])
-        S.rect(xj - 17 * f, yy - 3, 34 * f, 6, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.5 });
+      S.rect(xj - 6 * f, oy + 3 * f, 12 * f, Hh - 6 * f, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.5 });
     }
     for (let g = 0; g < 2; g++)
       for (const a of [0.2, 0.5, 0.8])
@@ -444,11 +451,68 @@ R.cor = {
     S.line(lx, oy + Hh - 8, lx + 12, oy + Hh - 8, { color: OR, lw: 3 });
     S.text(lx + 15, oy + Hh - 8, 'dowel Ø' + dd + ' tiap ' + djd + ' cm', { align: 'left', size: 10.5 });
     S.rect(lx, oy + Hh - 22, 12, 6, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.5 });
-    S.text(lx + 15, oy + Hh - 19, 'tatakan dowel (2 per sambungan)', { align: 'left', size: 10.5 });
+    S.text(lx + 15, oy + Hh - 19, 'tatakan dowel (1 rangka melebar jalan per sambungan)', { align: 'left', size: 10.5 });
     S.rect(lx + 4, oy + Hh - 35, 4, 4, { fill: C.biru, stroke: false });
     S.text(lx + 15, oy + Hh - 33, 'dudukan wiremesh (9 per segmen)', { align: 'left', size: 10.5 });
     S.rect(lx, oy + Hh - 50, 12, 8, { fill: 'rgba(0,0,0,0)', stroke: C.merah, lw: 1.5 });
     S.text(lx + 15, oy + Hh - 46, 'lembar wiremesh ' + d.wt + '-150', { align: 'left', size: 10.5 });
+    // ---------- C. TATAKAN DOWEL (rangka melebar jalan, seperti sloof) ----------
+    const cy = oy + Hh + 50,
+      fc = 0.5,
+      cw = Math.min(bj, 360) * fc,
+      cx = -135,
+      sq = Math.round((+d.tbp || 0.45) * 25), // sisi beugel (cm)
+      bd = Math.max(1.2, (+d.tdd || 8) / 4);
+    S.text(cx + 100, cy + 38, 'C. TATAKAN DOWEL (melebar jalan)', { bold: true, size: 12 });
+    S.rect(cx, cy, cw, sq * fc, { fill: 'rgba(0,0,0,0)', stroke: '#aaa', lw: 0.5 });
+    for (const yy of [cy, cy + sq * fc]) S.line(cx, yy, cx + cw, yy, { color: GR, lw: 2.2 });
+    const nb = Math.floor(cw / fc / Math.max(+d.tbj * 100 || 30, 5));
+    for (let q = 0; q <= nb; q++)
+      S.line(cx + q * (+d.tbj * 100 || 30) * fc, cy, cx + q * (+d.tbj * 100 || 30) * fc, cy + sq * fc, { color: GR, lw: 1.2 });
+    for (let q = 0; q * djd + 5 < cw / fc; q++) {
+      const px = cx + (5 + q * djd) * fc;
+      S.rect(px - 1.2, cy + sq * fc + 0.5, 2.4, 2.4, { fill: OR, stroke: false });
+    }
+    S.dimH(cx, cx + (+d.tbj * 100 || 30) * fc, cy - 5, 'beugel Ø' + (d.tdd || 8) + ' - ' + (+d.tbj * 100 || 30) + ' cm');
+    S.text(cx + cw + 5, cy + (sq * fc) / 2, (d.tun || 4) + ' Ø' + (d.tdd || 8) + ' besi utama', { align: 'left', size: 10, color: GR });
+    S.text(cx + cw + 5, cy + sq * fc + 3, 'titik oranye = dowel Ø' + dd + ' tiap ' + djd + ' cm', { align: 'left', size: 10, color: OR });
+    // potongan rangka
+    const qx = cx + cw + 60,
+      qk = 3;
+    S.rect(qx, cy - 2, sq * qk * 0.5, sq * qk * 0.5, { fill: 'rgba(0,0,0,0)', stroke: GR, lw: 1.8 });
+    for (const [ax, ay] of [
+      [0.12, 0.12],
+      [0.88, 0.12],
+      [0.12, 0.88],
+      [0.88, 0.88],
+    ])
+      S.rect(qx + ax * sq * qk * 0.5 - bd / 2, cy - 2 + ay * sq * qk * 0.5 - bd / 2, bd, bd, { fill: GR, stroke: false });
+    S.rect(qx + sq * qk * 0.25 - 1.5, cy - 2 + sq * qk * 0.5 + 1, 3, 3, { fill: OR, stroke: false });
+    S.text(qx + sq * qk * 0.25, cy - 7, 'potongan rangka ' + sq + ' x ' + sq + ' cm', { size: 10 });
+    // ---------- D. TATAKAN WIREMESH (kaki ayam) ----------
+    const dy0 = cy + 60,
+      dx = 20,
+      kh = 7,
+      ks = 2.2; // tinggi kaki ayam 7 cm
+    S.text(
+      dx + 60,
+      dy0 + kh * ks + 24,
+      'D. TATAKAN WIREMESH (kaki ayam Ø' + (d.dwd || 8) + ', panjang ' + Math.round((+d.dwl || 0.35) * 100) + ' cm)',
+      { bold: true, size: 12 },
+    );
+    S.line(dx - 25, dy0 - 1, dx + 125, dy0 - 1, { color: '#222', lw: 2 });
+    const tl = 12,
+      lg = ((+d.dwl || 0.35) * 100 - tl) / 2,
+      lgx = Math.sqrt(Math.max(lg * lg - kh * kh, 1));
+    const cxm = dx + 50;
+    const bar = (x1, y1, x2, y2) => S.line(x1, y1, x2, y2, { color: C.biru, lw: 3 });
+    bar(cxm - (tl / 2) * ks, dy0 + kh * ks, cxm + (tl / 2) * ks, dy0 + kh * ks);
+    bar(cxm - (tl / 2) * ks, dy0 + kh * ks, cxm - (tl / 2 + lgx) * ks, dy0);
+    bar(cxm + (tl / 2) * ks, dy0 + kh * ks, cxm + (tl / 2 + lgx) * ks, dy0);
+    S.line(cxm - 55, dy0 + kh * ks + 1.6, cxm + 55, dy0 + kh * ks + 1.6, { color: C.merah, lw: 3 });
+    S.text(cxm + 58, dy0 + kh * ks + 1.6, 'wiremesh ' + d.wt + '-150 diikat kawat', { align: 'left', size: 10, color: C.merah });
+    S.text(cxm + 58, dy0 + (kh * ks) / 2, 'tinggi dudukan ' + kh + ' cm', { align: 'left', size: 10, color: C.biru });
+    S.text(cxm + 58, dy0 - 5, 'di atas plastik polythene, ' + (d.dwn || 9) + ' buah per segmen', { align: 'left', size: 10 });
     return S;
   },
 };

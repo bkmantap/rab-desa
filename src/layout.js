@@ -69,7 +69,7 @@ const LAYOUT = {
       { t: 'Wiremesh', keys: ['wm', 'wt', 'wb', 'wl', 'wb6', 'wb8'] },
       { t: 'Dudukan wiremesh', keys: ['dws', 'dwn', 'dwl', 'dwd'] },
       { t: 'Dowel (sambungan melintang)', keys: ['dow', 'dj', 'dd', 'dp', 'djd', 'dn'] },
-      { t: 'Dudukan dowel (tatakan)', keys: ['tat', 'tn', 'tun', 'tul', 'tbj', 'tbp', 'tdd'] },
+      { t: 'Dudukan dowel (tatakan)', keys: ['tat', 'tun', 'tul', 'tbj', 'tbp', 'tdd'] },
     ],
     vis: {
       lur: ya('urg'),
@@ -91,7 +91,6 @@ const LAYOUT = {
       djd: ya('dow'),
       dn: ya('dow'),
       tat: ya('dow'),
-      tn: dan(ya('dow'), ya('tat')),
       tun: dan(ya('dow'), ya('tat')),
       tul: dan(ya('dow'), ya('tat')),
       tbj: dan(ya('dow'), ya('tat')),
