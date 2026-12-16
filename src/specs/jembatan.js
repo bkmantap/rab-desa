@@ -162,8 +162,8 @@ module.exports = AH => {
         k: 'conc',
         label: "Metode beton f'c 25 MPa",
         v: 'Ready mix',
-        list: 'Ready mix,Molen',
-        note: "Ready mix / Molen (semi mekanis). Mutu K-300 setara f'c 25. Cara manual f'c 25 tidak ada di SE.",
+        list: 'Ready mix,Semi mekanis (molen)',
+        note: "Ready mix / Semi mekanis (molen). Mutu K-300 setara f'c 25. Cara manual f'c 25 tidak ada di SE.",
       },
       {
         k: 'tul',
@@ -204,7 +204,7 @@ module.exports = AH => {
         list: 'Pasangan batu belah,Beton siklop',
         note: "Pasangan batu belah (1 PC : 4 Ps) / Beton siklop (60% beton f'c 15 : 40% batu belah, cara manual).",
       },
-      { k: 'met', label: 'Metode pasangan batu', v: 'Manual', list: 'Manual,Molen', note: 'Manual / Molen.' },
+      { k: 'met', label: 'Metode pasangan batu', v: 'Manual', list: 'Manual,Semi mekanis (molen)', note: 'Manual / Semi mekanis (molen).' },
       {
         k: 'Lab',
         label: 'Lebar abutment (searah lebar jembatan)',

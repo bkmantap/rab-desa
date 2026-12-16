@@ -95,3 +95,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Bila ada lebih dari satu tipe, sheet **RAB**, **RAB Swakelola**, **Rekap Kebutuhan**, dan **Backup Volume** tetap satu sheet: tabel gabungan semua tipe di atas, lalu satu tabel lengkap per tipe di bawahnya. Pilih tabel yang dipakai dengan menyembunyikan (hide) baris lainnya.
 - Backup Volume memuat tabel rekap volume per tipe, lalu tabel rinci tiap tipe.
 - Kegiatan dengan satu tipe tidak berubah.
+
+## v2.2 – satu tabel per tipe, langsir otomatis, istilah semi mekanis
+
+- Bila ada lebih dari satu tipe, sheet RAB, RAB Swakelola, Rekap Kebutuhan, dan Backup Volume hanya memuat **dua tabel**: tabel I gabungan semua tipe, dan tabel II rincian tiap tipe **dalam satu tabel** (ada baris jumlah per tipe). K3, pengukuran/pembersihan lokasi, dan pembulatan hanya satu di tiap tabel.
+- Pilihan "Molen" diganti **"Semi mekanis (molen)"**; pada paving **"Semi mekanis (stamper)"**.
+- Langsir: kolom "Berat per satuan (kg)" terisi otomatis dari acuan Tabel B.2 untuk bahan bersatuan m3 dan kg. Bahan bersatuan lain (buah, lembar, m2, liter, m') harus diisi beratnya manual; sel diberi warna merah muda bila jarak sudah diisi tetapi berat belum. Di halaman web kolom berat menampilkan nilai otomatis.

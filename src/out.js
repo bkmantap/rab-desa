@@ -273,6 +273,10 @@ const secTitle = (w, r, text, lastCol) => {
   for (let c = 1; c <= lastCol; c++) put(w, COLS(c) + r, null, { fill: FILL.hdr });
   put(w, 'A' + r, text, { bold: true, color: 'FFFFFF', fill: FILL.hdr });
 };
+const subRow = (w, r, text, lastCol) => {
+  for (let c = 1; c <= lastCol; c++) put(w, COLS(c) + r, null, { fill: FILL.sub });
+  put(w, 'A' + r, text, { bold: true, fill: FILL.sub });
+};
 function swSection(X, w, sec, si, r, SL, TC) {
   const { S } = X;
   const r00 = r;
@@ -297,8 +301,27 @@ function swSection(X, w, sec, si, r, SL, TC) {
   tot.push(TC + r);
   r++;
   const tslot = { 'L.04': 'F', 'L.03': 'G', 'L.02': 'H', 'L.01': 'I' };
-  sec.items.forEach((it, idx) => {
-    const n = idx + 2;
+  let grp = null,
+    nn = 1;
+  const flush = () => {
+    if (!grp) return;
+    put(w, 'B' + r, 'Jumlah ' + grp.nm, { bold: true, italic: true });
+    put(w, TC + r, grp.tot.length ? '=' + grp.tot.join('+') : 0, { bold: true, italic: true, fmt: RP });
+    r += 2;
+    grp = null;
+  };
+  sec.items.forEach(it => {
+    if (it.heading) {
+      flush();
+      subRow(w, r, it.heading, 20);
+      r++;
+      grp = { nm: it.nm || it.heading, tot: [] };
+      it.need = {};
+      grp.need = it.need;
+      nn = 0;
+      return;
+    }
+    const n = ++nn + (grp ? 0 : 1);
     const keys = Object.keys(it.comps);
     const ten = keys.filter(k => it.comps[k].jenis === 'tenaga'),
       bah = keys.filter(k => it.comps[k].jenis === 'bahan'),
@@ -350,15 +373,21 @@ function swSection(X, w, sec, si, r, SL, TC) {
         put(w, sl + (r0 + 5), `=${sl}${r0 + 4}*${sl}${r0 + 2}`, { fmt: RP });
         ['J', 'K', 'L'].forEach((hc, j) => put(w, sl + (r0 + 6 + j), `=${sl}${r0 + 4}*${X.HX(k, hc)}`, { fmt: RP }));
         (need[k] = need[k] || []).push(`${q(SH.sw)}!${sl}${r0 + 4}`);
+        if (grp) (grp.need[k] = grp.need[k] || []).push(`${q(SH.sw)}!${sl}${r0 + 4}`);
       }
       for (const off of [5, 6, 7, 8]) put(w, TC + (r0 + off), `=SUM(F${r0 + off}:S${r0 + off})`, { bold: true, fmt: RP });
       tot.push(TC + (r0 + 5));
+      if (grp) grp.tot.push(TC + (r0 + 5));
       ppn.push(TC + (r0 + 6));
       p15.push(TC + (r0 + 7));
       p2.push(TC + (r0 + 8));
       r = r0 + 9;
     }
   });
+  if (grp) {
+    flush();
+    r -= 1;
+  }
   const sm = a => '=' + a.join('+');
   const pos = {};
   [
@@ -401,7 +430,7 @@ function setupSwakelola(X) {
     w,
     'RENCANA ANGGARAN BIAYA SWAKELOLA',
     X.SECS.length > 1
-      ? 'Tabel I = gabungan semua tipe, tabel II.x = per tipe. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Tanpa biaya umum dan keuntungan.'
+      ? 'Tabel I = gabungan semua tipe, tabel II = rincian per tipe dalam satu tabel. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Tanpa biaya umum dan keuntungan.'
       : 'Format per item: koefisien, harga satuan, kebutuhan (Vol x Koef), dibulatkan 3 desimal, harga total, pajak. Tanpa biaya umum dan keuntungan.',
   );
   const t0 = hdrBlock(X, w, 'I');
@@ -468,8 +497,30 @@ function rabSection(X, w, sec, si, r) {
   rowFn(r, 1, 'Pengukuran dan pembersihan lokasi', 1, 'ls', '=' + X.LS, 0, 0, 0, '-');
   meta.push({ nm: 'Pengukuran dan pembersihan lokasi', sat: 'ls', vol: 'RAB!C' + r, jumlah: 'RAB!J' + r });
   r++;
-  sec.items.forEach((it, idx) => {
-    const n = idx + 2;
+  let grp = null,
+    nn = 1;
+  const rngs = [];
+  const flush = () => {
+    if (!grp) return;
+    const a = grp.first,
+      b = r - 1;
+    put(w, 'B' + r, 'Jumlah ' + grp.nm, { bold: true, italic: true });
+    for (const c of 'JKLM') put(w, c + r, `=SUM(${c}${a}:${c}${b})`, { bold: true, italic: true, fmt: RP2 });
+    rngs.push([a, b]);
+    r += 2;
+    grp = null;
+  };
+  if (sec.items.some(x => x.heading)) rngs.push([r - 1, r - 1]);
+  sec.items.forEach(it => {
+    if (it.heading) {
+      flush();
+      subRow(w, r, it.heading, 14);
+      r++;
+      grp = { nm: it.nm || it.heading, first: r };
+      nn = 0;
+      return;
+    }
+    const n = ++nn + (grp ? 0 : 1);
     const blocks = it.swi;
     const W = off => '(' + blocks.map(s => `${q(SH.sw)}!$${X.TC}$${s + off}`).join('+') + ')';
     const pr = it.price;
@@ -488,9 +539,14 @@ function rabSection(X, w, sec, si, r) {
     meta.push({ nm: it.nm, sat: it.sat, vol: 'RAB!C' + r, jumlah: 'RAB!J' + r });
     r++;
   });
+  if (grp) {
+    flush();
+    r -= 1;
+  }
   const last = r - 1;
   put(w, 'B' + r, 'JUMLAH HARGA (termasuk pajak)', { bold: true });
-  for (const c of 'JKLM') put(w, c + r, `=SUM(${c}${first}:${c}${last})`, { bold: true, fmt: RP2 });
+  const sumF = c => (rngs.length ? '=SUM(' + rngs.map(([a, b]) => `${c}${a}:${c}${b}`).join(',') + ')' : `=SUM(${c}${first}:${c}${last})`);
+  for (const c of 'JKLM') put(w, c + r, sumF(c), { bold: true, fmt: RP2 });
   const rj = r;
   r++;
   [
@@ -532,7 +588,7 @@ function setupRAB(X) {
     w,
     'RENCANA ANGGARAN BIAYA (RAB)',
     multi
-      ? 'Tabel I = gabungan semua tipe, tabel II.x = per tipe. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Harga satuan = AHSP + biaya umum dan keuntungan; pajak sesuai tanda di Harga Satuan.'
+      ? 'Tabel I = gabungan semua tipe, tabel II = rincian per tipe dalam satu tabel. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Harga satuan = AHSP + biaya umum dan keuntungan; pajak sesuai tanda di Harga Satuan.'
       : 'Harga satuan = AHSP + biaya umum dan keuntungan; pajak sesuai tanda di Harga Satuan. Kolom K-N = kolom bantuan (tidak dicetak).',
   );
   let r = hdrBlock(X, w, 'H');
@@ -543,7 +599,7 @@ function setupRAB(X) {
   const nt = w.getCell('A' + (r + 2));
   nt.value =
     'Catatan: jumlah harga bersumber dari RAB Swakelola (kuantitas dibulatkan 3 desimal) ditambah biaya umum dan keuntungan, sehingga RAB, RAB Swakelola, dan Rekap selalu sinkron.' +
-    (multi ? ' K3 dan pembulatan dihitung per tabel; pakai satu tabel saja agar batas K3 berlaku untuk seluruh kegiatan.' : '');
+    (multi ? ' K3, pembersihan lokasi, dan pembulatan hanya satu per tabel (tabel I dan tabel II masing-masing satu total kegiatan).' : '');
   nt.font = font({ size: 9, italic: true, color: '555555' });
   widths(w, [5, 50, 11, 8, 17, 13, 13, 13, 18, 20, 16, 16, 16, 12]);
   w.views = [{ state: 'frozen', ySplit: multi ? 0 : X.SECS[0].rabHead || 0, xSplit: 2 }];
@@ -561,52 +617,69 @@ function rekapSection(X, w, sec, si, r) {
     r++;
   }
   const t0 = r;
-  for (const [jen, lab] of [
-    ['tenaga', 'A. TENAGA KERJA'],
-    ['bahan', 'B. MATERIAL'],
-    ['alat', 'C. ALAT'],
-  ]) {
-    put(w, 'A' + r, lab, { bold: true, fill: FILL.sub });
-    for (const c of 'BCDEFGHI') put(w, c + r, null, { fill: FILL.sub });
-    r++;
-    head(w, r, [
-      'No',
-      'Uraian',
-      'Satuan',
-      'Kebutuhan',
-      'Harga Satuan (Rp) (belum termasuk pajak)',
-      'PPN (Rp)',
-      'PPh 1,5% (Rp)',
-      'PPh 2% (Rp)',
-      'Jumlah Termasuk Pajak (Rp)',
-    ]);
-    w.getRow(r).height = 42;
-    r++;
-    const f0 = r;
-    let i = 0;
-    const ks = Object.keys(KEYS)
-      .filter(k => KEYS[k].jenis === jen)
-      .sort(
-        (a, b) =>
-          String(KEYS[a].kode || 'Z').localeCompare(String(KEYS[b].kode || 'Z')) ||
-          String(KEYS[a].disp).localeCompare(String(KEYS[b].disp)),
-      );
-    for (const k of ks) {
-      i++;
-      const v = KEYS[k];
-      put(w, 'A' + r, i);
-      put(w, 'B' + r, v.disp);
-      put(w, 'C' + r, v.sat);
-      put(w, 'D' + r, need[k] ? '=' + need[k].join('+') : 0, { fmt: '#,##0.000' });
-      put(w, 'E' + r, '=' + X.HP(k), { fmt: RP });
-      ['J', 'K', 'L'].forEach((hc, j) => put(w, 'FGH'[j] + r, `=D${r}*${X.HX(k, hc)}`, { fmt: RP }));
-      put(w, 'I' + r, `=D${r}*E${r}+F${r}+G${r}+H${r}`, { fmt: RP });
+  const heads = sec.items.filter(x => x.heading);
+  const parts = heads.length ? heads.map(h => ({ title: h.heading, nm: h.nm || h.heading, need: h.need || {} })) : [{ title: null, need }];
+  for (const part of parts) {
+    const pneed = part.need,
+      pj = [];
+    if (part.title) {
+      put(w, 'A' + r, part.title, { bold: true, color: 'FFFFFF', fill: FILL.hdr });
+      for (const c of 'BCDEFGHI') put(w, c + r, null, { fill: FILL.hdr });
       r++;
     }
-    put(w, 'B' + r, 'Jumlah', { bold: true });
-    for (const c of 'FGHI') put(w, c + r, `=SUM(${c}${f0}:${c}${r - 1})`, { bold: true, fmt: RP });
-    jml.push('I' + r);
-    r += 2;
+    for (const [jen, lab] of [
+      ['tenaga', 'A. TENAGA KERJA'],
+      ['bahan', 'B. MATERIAL'],
+      ['alat', 'C. ALAT'],
+    ]) {
+      put(w, 'A' + r, lab, { bold: true, fill: FILL.sub });
+      for (const c of 'BCDEFGHI') put(w, c + r, null, { fill: FILL.sub });
+      r++;
+      head(w, r, [
+        'No',
+        'Uraian',
+        'Satuan',
+        'Kebutuhan',
+        'Harga Satuan (Rp) (belum termasuk pajak)',
+        'PPN (Rp)',
+        'PPh 1,5% (Rp)',
+        'PPh 2% (Rp)',
+        'Jumlah Termasuk Pajak (Rp)',
+      ]);
+      w.getRow(r).height = 42;
+      r++;
+      const f0 = r;
+      let i = 0;
+      const ks = Object.keys(KEYS)
+        .filter(k => KEYS[k].jenis === jen)
+        .sort(
+          (a, b) =>
+            String(KEYS[a].kode || 'Z').localeCompare(String(KEYS[b].kode || 'Z')) ||
+            String(KEYS[a].disp).localeCompare(String(KEYS[b].disp)),
+        );
+      for (const k of ks) {
+        i++;
+        const v = KEYS[k];
+        put(w, 'A' + r, i);
+        put(w, 'B' + r, v.disp);
+        put(w, 'C' + r, v.sat);
+        put(w, 'D' + r, pneed[k] ? '=' + pneed[k].join('+') : 0, { fmt: '#,##0.000' });
+        put(w, 'E' + r, '=' + X.HP(k), { fmt: RP });
+        ['J', 'K', 'L'].forEach((hc, j) => put(w, 'FGH'[j] + r, `=D${r}*${X.HX(k, hc)}`, { fmt: RP }));
+        put(w, 'I' + r, `=D${r}*E${r}+F${r}+G${r}+H${r}`, { fmt: RP });
+        r++;
+      }
+      put(w, 'B' + r, 'Jumlah', { bold: true });
+      for (const c of 'FGHI') put(w, c + r, `=SUM(${c}${f0}:${c}${r - 1})`, { bold: true, fmt: RP });
+      jml.push('I' + r);
+      pj.push('I' + r);
+      r += 2;
+    }
+    if (part.title) {
+      put(w, 'B' + r, 'Jumlah ' + part.nm, { bold: true, italic: true });
+      put(w, 'I' + r, '=' + pj.join('+'), { bold: true, italic: true, fmt: RP });
+      r += 2;
+    }
   }
   put(w, 'A' + r, 'D. LAIN-LAIN', { bold: true, fill: FILL.sub });
   for (const c of 'BCDEFGHI') put(w, c + r, null, { fill: FILL.sub });
@@ -662,7 +735,7 @@ function setupRekap(X) {
     w,
     'REKAP KEBUTUHAN MATERIAL, TENAGA KERJA DAN PAJAK',
     X.SECS.length > 1
-      ? 'Tabel I = gabungan semua tipe, tabel II.x = per tipe. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Dihitung dari RAB Swakelola.'
+      ? 'Tabel I = gabungan semua tipe, tabel II = rincian per tipe dalam satu tabel. Pakai salah satu: sembunyikan (hide) baris tabel yang tidak dipakai. Dihitung dari RAB Swakelola.'
       : 'Dihitung dari RAB Swakelola (kolom Dibulatkan 3 desimal). Total termasuk pajak sesuai tanda di Harga Satuan.',
   );
   let r = hdrBlock(X, w, 'F');

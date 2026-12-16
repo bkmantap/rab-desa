@@ -161,15 +161,25 @@ function langsirTabel(X, w, r0, rows, K) {
     }
     const nameLow = k.split('|')[1];
     put(w, 'O' + r, null, { color: '0000FF', fill: FILL.yel, fmt: '#,##0' });
-    put(w, 'P' + r, null, { color: '0000FF', fill: FILL.yel, fmt: '#,##0.###' });
+    // P: terisi otomatis dari acuan (satuan kg atau m3); untuk satuan lain (buah, m2, ...) diisi manual. Boleh ditimpa.
+    put(w, 'P' + r, `=IF(E${r}="kg",1,IF(OR(E${r}="m3",E${r}="m³"),IFERROR(INDEX(${BI},MATCH(Q${r},${NM},0))*1000,""),""))`, {
+      color: '0000FF',
+      fill: FILL.yel,
+      fmt: '#,##0.###',
+    });
     put(w, 'Q' + r, LG.tebak(String(v.disp)) || LG.tebak(nameLow) || null, { color: '0000FF', fill: FILL.yel, size: 9 });
     dvList(w, 'Q' + r, `$D$${b1}:$D$${b2}`);
-    put(
-      w,
-      'R' + r,
-      `=IF(N(P${r})>0,P${r}/1000,IF(E${r}="kg",0.001,IF(OR(E${r}="m3",E${r}="m³"),IFERROR(INDEX(${BI},MATCH(Q${r},${NM},0)),0),0)))`,
-      { fmt: '0.0000' },
-    );
+    put(w, 'R' + r, `=IF(N(P${r})>0,P${r}/1000,0)`, { fmt: '0.0000' });
+    w.addConditionalFormatting({
+      ref: 'P' + r,
+      rules: [
+        {
+          type: 'expression',
+          formulae: [`AND(N(O${r})>0,N(P${r})=0)`],
+          style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFC7CE' } } },
+        },
+      ],
+    });
     const idx = `MIN(MATCH(O${r}-0.0001,$D$${j1}:$D$${j2},1),${LG.JARAK.length})`;
     const ex = `IF(O${r}>600,ROUNDUP((O${r}-600)/100,0),0)`;
     put(
@@ -183,7 +193,7 @@ function langsirTabel(X, w, r0, rows, K) {
     put(
       w,
       'V' + r,
-      `=IF(N(O${r})<=0,"",IF(R${r}<=0,"ISI berat per satuan (kg) atau pilih acuan Tabel B.2",IF(Q${r}="","Tanpa acuan Tabel B.2: faktor kesulitan 1","")))`,
+      `=IF(N(O${r})<=0,"",IF(R${r}<=0,"ISI berat per satuan (kg) di kolom P (satuan ini tidak bisa dihitung dari acuan)",IF(Q${r}="","Tanpa acuan Tabel B.2: faktor kesulitan 1","")))`,
       { size: 9, color: 'C00000' },
     );
   }
