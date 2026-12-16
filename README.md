@@ -104,3 +104,11 @@ lalu unggah ulang folder `docs/` ke GitHub.
 
 ## v2.3
 - Backup Volume gabungan: ditambah tabel "I.b BACKUP VOLUME (FORMAT RAB) GABUNGAN SEMUA TIPE" (tiap item, satu baris per tipe, lalu total).
+
+## v2.4 – Standar Harga Kabupaten
+- Data: `data/standar_harga.json` (disalin ke `docs/standar.json`, dimuat belakangan). Sumber Perbup Gresik 28/2026 (HSPK 2027, belum termasuk PPN); sebagian harga hasil koreksi pengguna, sebagian lain internet + 20% (lihat kolom `src`), dan wilayah yang kosong diisi rata-rata (`est`).
+- Wilayah bahan dan upah otomatis dari kecamatan (Manyar: upah Kota/Tengah, bahan Utara), boleh diubah di bagian Harga satuan.
+- Tabel harga: kolom Standar Kab., Selisih, dan centang Samakan (juga tombol untuk semua). Merah: lebih mahal dari standar. Kuning: lebih murah > 20%. Oranye: lebih murah > 40%. Alat per hari = 7 jam.
+- Sheet Harga Satuan: kolom W (Standar Harga Kab.) dan X (Selisih) dengan format bersyarat warna yang sama.
+- Belum ada standar: U-Ditch, tutup U-Ditch, box culvert, ijuk, perletakan elastomer, stros, sealant sambungan, pipa besi hitam 1", pasir filler (tidak diberi warna).
+- Modul: `src/standar.js`; uji: `STD=1 node web_test.js <jenis> out.xlsx test`.

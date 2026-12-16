@@ -5,6 +5,7 @@
 const { groupsFor } = require('../src/layout.js');
 const { parseKoord, renderPeta } = require('./peta-render.js');
 const LG = require('../src/langsir.js');
+const SD = require('../src/standar.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
   uditch: require('../src/specs/uditch.js'),
@@ -62,7 +63,9 @@ let PETA = null,
   AHm = null,
   PAGES = null,
   LOGO = null,
-  ENGINE = null;
+  ENGINE = null,
+  STD = null,
+  WILREF = null;
 
 // ---------- penyimpanan lokal (aman bila browser menolak) ----------
 const store = {
@@ -83,6 +86,8 @@ const store = {
   },
 };
 let LANG = store.get('rab_langsir', { g: 0, r: {} }); // { g: jarak semua bahan, r: { sk: {j, p, q} } }
+let STDS = store.get('rab_stdwil', { wb: '', wu: '' }); // pilihan wilayah standar ('' = otomatis dari kecamatan)
+let SAMA = store.get('rab_sama', {}); // { sk: true } baris yang harganya disamakan dengan standar
 let HARGA = store.get('rab_harga', {}); // { "bahan|semen portland": 1250, ... , "ls": 200000 }
 let PPN = store.get('rab_ppn', {}); // { "bahan|semen portland": "Ya" } hanya yang diubah pengguna
 
@@ -329,6 +334,7 @@ function renderData(kind) {
   PETA = null;
   const LAIN = 'Lainnya (ketik sendiri)';
   const wil = {};
+  WILREF = wil;
   const bikin = i => {
     const t = DATA[i];
     const c = el('input', { type: 'text' });
@@ -631,6 +637,27 @@ const cellOf = ref => {
   const m = /!\$?([A-Z]+)\$?(\d+)$/.exec(ref);
   return m[1] + m[2];
 };
+
+// ---------- Standar Harga Kabupaten ----------
+const NAMA_WIL = ['Gresik Tengah', 'Gresik Selatan', 'Gresik Utara', 'Pulau Bawean'];
+function wilStd() {
+  if (!STD) return { iB: null, iU: null, aB: null, aU: null };
+  const kec = WILREF && WILREF[5] ? WILREF[5].c.value : '';
+  const aB = SD.wilayahDari(STD.bahan, kec),
+    aU = SD.wilayahDari(STD.upah, kec);
+  const pick = (v, a) => (v !== '' && v != null && !isNaN(+v) ? +v : a);
+  return { iB: pick(STDS.wb, aB), iU: pick(STDS.wu, aU), aB, aU };
+}
+const STD_WARNA = {
+  merah: 'Lebih mahal dari standar',
+  kuning: 'Lebih murah dari standar (> 20%)',
+  oranye: 'Jauh lebih murah dari standar (> 40%)',
+};
+function selisihTeks(st) {
+  if (!st) return '';
+  const p = st.pct * 100;
+  return (p > 0 ? '+' : '') + p.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+}
 function prepare(kind, withImages, extra) {
   const { spec, vals, data, bul, k3n, errors } = collect(kind);
   if (errors.length) return { errors };
@@ -676,6 +703,14 @@ function prepare(kind, withImages, extra) {
     return { k, r, sk, disp, jenis: K.jenis, sat: ev.get(SH_HS + '!E' + r) || K.sat, ppnDef: ev.get(SH_HS + '!G' + r), note: K.note };
   });
   const hs = X.ws.hs;
+  const { iB, iU } = wilStd();
+  for (const h of rows) {
+    h.item = STD ? SD.cocok(STD, h.jenis, h.disp) : null;
+    h.std = h.item ? SD.hargaStandar(STD, h.item, h.sat, iB, iU) : null;
+    if (h.std != null) hs.getCell('W' + h.r).value = h.std;
+    if (SAMA[h.sk] && h.std != null) HARGA[h.sk] = h.std;
+    else if (SAMA[h.sk]) delete SAMA[h.sk];
+  }
   for (const h of rows) {
     if (HARGA[h.sk] != null) hs.getCell('F' + h.r).value = HARGA[h.sk];
     if (PPN[h.sk]) hs.getCell('G' + h.r).value = PPN[h.sk];
@@ -711,6 +746,7 @@ function renderHarga(P) {
   const box = $('hargaBody');
   box.innerHTML = '';
   const showAll = $('hargaSemua').checked;
+  renderStdBox();
   const groups = [
     ['tenaga', 'Tenaga kerja'],
     ['bahan', 'Bahan'],
@@ -722,10 +758,10 @@ function renderHarga(P) {
     const vis = list.filter(h => showAll || h.need > 0);
     hidden += list.length - vis.length;
     if (!vis.length) continue;
-    box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 5, textContent: lab })));
+    box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 8, textContent: lab })));
     for (const h of vis) box.append(hargaRow(h));
   }
-  box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 5, textContent: 'Lain-lain' })));
+  box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 8, textContent: 'Lain-lain' })));
   box.append(hargaRow({ sk: 'ls', disp: 'Pengukuran dan pembersihan lokasi (lump sum)', sat: 'ls', need: 1, ppnDef: null }));
   renderLangsir(P);
   $('hargaInfo').textContent = hidden
@@ -806,15 +842,49 @@ function hargaRow(h) {
   const inp = el('input', { type: 'text', inputMode: 'numeric', id, autocomplete: 'off', placeholder: 'isi harga' });
   inp.value = HARGA[h.sk] != null ? fmt(HARGA[h.sk], HARGA[h.sk] % 1 ? 2 : 0) : '';
   inp.setAttribute('aria-label', 'Harga ' + h.disp + ' per ' + h.sat);
+  const tdStd = el('td', { className: 'n cstd', textContent: h.std != null ? fmt(h.std, h.std % 1 ? 2 : 0) : '-' });
+  const tdSel = el('td', { className: 'n csel' });
+  const cbS = el('input', { type: 'checkbox' });
+  cbS.checked = !!SAMA[h.sk];
+  cbS.disabled = h.std == null;
+  cbS.setAttribute('aria-label', 'Samakan dengan Standar Harga Kabupaten: ' + h.disp);
+  const tdS = el('td', { className: 'c csm' }, cbS);
+  const tr = el('tr', { className: HARGA[h.sk] == null ? 'kosong' : '' }, []);
+  const warna = () => {
+    const st = h.std != null && HARGA[h.sk] != null ? SD.status(HARGA[h.sk], h.std) : null;
+    tdSel.textContent = selisihTeks(st);
+    tdSel.title = st && st.warna ? STD_WARNA[st.warna] : '';
+    ['merah', 'kuning', 'oranye'].forEach(c => tr.classList.toggle('sd-' + c, !!st && st.warna === c));
+    if (st && st.warna)
+      tdSel.textContent += ' · ' + { merah: 'di atas standar', kuning: 'di bawah standar', oranye: 'jauh di bawah standar' }[st.warna];
+  };
   inp.addEventListener('input', () => {
     const n = parseRupiah(inp.value);
     if (inp.value.trim() === '') delete HARGA[h.sk];
     else if (!isNaN(n)) HARGA[h.sk] = n;
+    if (SAMA[h.sk]) {
+      delete SAMA[h.sk];
+      cbS.checked = false;
+      store.set('rab_sama', SAMA);
+    }
     store.set('rab_harga', HARGA);
+    warna();
     schedule(false);
   });
   inp.addEventListener('blur', () => {
     if (HARGA[h.sk] != null) inp.value = fmt(HARGA[h.sk], HARGA[h.sk] % 1 ? 2 : 0);
+  });
+  cbS.addEventListener('change', () => {
+    if (cbS.checked && h.std != null) {
+      SAMA[h.sk] = true;
+      HARGA[h.sk] = h.std;
+      inp.value = fmt(h.std, h.std % 1 ? 2 : 0);
+      store.set('rab_harga', HARGA);
+    } else delete SAMA[h.sk];
+    store.set('rab_sama', SAMA);
+    tr.classList.toggle('kosong', inp.value.trim() === '');
+    warna();
+    schedule(false);
   });
   let ppnCell = el('td', { className: 'c cp' }, '-');
   if (h.ppnDef) {
@@ -831,13 +901,40 @@ function hargaRow(h) {
     ppnCell = el('td', { className: 'c cp' }, cb);
   }
   const lab = el('label', { htmlFor: id, textContent: h.disp });
-  return el('tr', { className: HARGA[h.sk] == null ? 'kosong' : '' }, [
+  tr.append(
     el('td', { className: 'cn' }, lab),
     el('td', { className: 'c cs', textContent: h.sat }),
     el('td', { className: 'n ck', textContent: fmtMax(h.need, 3) }),
     el('td', { className: 'ch' }, inp),
     ppnCell,
-  ]);
+    tdStd,
+    tdSel,
+    tdS,
+  );
+  warna();
+  return tr;
+}
+// kotak pilihan wilayah standar + tombol massal
+function renderStdBox() {
+  const box = $('stdBox');
+  box.hidden = !STD;
+  if (!STD) return;
+  const { aB, aU } = wilStd();
+  const isi = (id, cur, auto) => {
+    const s = $(id);
+    s.innerHTML = '';
+    s.append(
+      el('option', {
+        value: '',
+        textContent:
+          auto != null ? 'Otomatis dari kecamatan (' + NAMA_WIL[auto] + ')' : 'Otomatis dari kecamatan (kecamatan belum dipilih)',
+      }),
+    );
+    NAMA_WIL.forEach((n, i) => s.append(el('option', { value: String(i), textContent: n })));
+    s.value = cur === '' || cur == null ? '' : String(cur);
+  };
+  isi('wlB', STDS.wb, aB);
+  isi('wlU', STDS.wu, aU);
 }
 
 // ---------- ringkasan ----------
@@ -1142,6 +1239,11 @@ async function start() {
   PAGES = d.pages;
   LOGO = d.logo;
   WIL = d.wilayah || {};
+  try {
+    STD = await (await fetch('standar.json' + V)).json();
+  } catch (e) {
+    STD = null;
+  }
   const sel = $('jenis');
   Object.keys(NAMA).forEach(k => sel.append(el('option', { value: k, textContent: NAMA[k] })));
   const saved = store.get('rab_data', {});
@@ -1196,6 +1298,34 @@ async function start() {
     schedule(true);
   });
   $('hargaSemua').addEventListener('change', () => schedule(true));
+  for (const [id, key] of [
+    ['wlB', 'wb'],
+    ['wlU', 'wu'],
+  ])
+    $(id).addEventListener('change', () => {
+      STDS[key] = $(id).value;
+      store.set('rab_stdwil', STDS);
+      schedule(true);
+    });
+  $('btnSama').addEventListener('click', () => {
+    if (!CURRENT) return;
+    let n = 0;
+    for (const h of CURRENT.rows)
+      if (h.std != null && (h.need > 0 || $('hargaSemua').checked)) {
+        SAMA[h.sk] = true;
+        HARGA[h.sk] = h.std;
+        n++;
+      }
+    store.set('rab_sama', SAMA);
+    store.set('rab_harga', HARGA);
+    $('hargaInfo').textContent = n + ' harga disamakan dengan Standar Harga Kabupaten (baris yang tidak ada di standar tidak diubah).';
+    schedule(true);
+  });
+  $('btnSamaLepas').addEventListener('click', () => {
+    SAMA = {};
+    store.set('rab_sama', SAMA);
+    schedule(true);
+  });
   $('btnEkspor').addEventListener('click', eksporHarga);
   $('fileImpor').addEventListener('change', e => {
     if (e.target.files[0]) imporHarga(e.target.files[0]);

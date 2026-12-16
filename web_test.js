@@ -17,7 +17,9 @@ vc.sendTo(console);
 const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'http://localhost/', virtualConsole: vc });
 const w = dom.window;
 const captured = {};
-w.fetch = async () => ({ json: async () => JSON.parse(fs.readFileSync(path.join(__dirname, 'docs/data.json'), 'utf8')) });
+w.fetch = async u => ({
+  json: async () => JSON.parse(fs.readFileSync(path.join(__dirname, /standar/.test(u) ? 'docs/standar.json' : 'docs/data.json'), 'utf8')),
+});
 const orig = w.document.createElement.bind(w.document);
 w.document.createElement = t => (t === 'canvas' ? createCanvas(1, 1) : orig(t));
 w.Blob = function (parts) {
@@ -123,6 +125,51 @@ const fire = (e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
       fire(inp, 'input');
     });
     await sleep(800);
+  }
+  if (process.env.STD) {
+    // uji Standar Harga Kabupaten: kecamatan -> wilayah, samakan semua, lalu ubah satu harga agar muncul warna
+    const rowsOf = () => [...D.querySelectorAll('#hargaBody tr')].filter(tr => tr.querySelector('label'));
+    const ringkas = () => rowsOf().filter(tr => tr.querySelector('.cstd').textContent !== '-').length;
+    console.log(
+      'wilayah bahan:',
+      D.getElementById('wlB').options[0].textContent,
+      '| upah:',
+      D.getElementById('wlU').options[0].textContent,
+    );
+    console.log('baris punya standar:', ringkas(), 'dari', rowsOf().length);
+    D.getElementById('btnSama').click();
+    await sleep(800);
+    const ada = rowsOf().filter(tr => tr.querySelector('.csm input') && tr.querySelector('.csm input').checked).length;
+    console.log(
+      'disamakan:',
+      ada,
+      '| baris berwarna:',
+      D.querySelectorAll('#hargaBody tr.sd-merah,#hargaBody tr.sd-kuning,#hargaBody tr.sd-oranye').length,
+    );
+    const t = rowsOf().find(tr => tr.querySelector('.csm input') && tr.querySelector('.csm input').checked);
+    for (const [f, nm] of [
+      [1.3, 'merah'],
+      [0.75, 'kuning'],
+      [0.5, 'oranye'],
+      [1, 'tanpa'],
+    ]) {
+      const inp = t.querySelector('input[type=text]');
+      const std = parseFloat(t.querySelector('.cstd').textContent.replace(/\./g, '').replace(',', '.'));
+      inp.value = String(Math.round(std * f * 100) / 100).replace('.', ',');
+      fire(inp, 'input');
+      console.log(
+        ' ',
+        nm,
+        '->',
+        ['sd-merah', 'sd-kuning', 'sd-oranye'].filter(c => t.classList.contains(c)).join('') || 'tidak berwarna',
+        t.querySelector('.csel').textContent,
+      );
+    }
+    if (process.env.STD === 'balik') {
+      const inp = t.querySelector('input[type=text]');
+      inp.value = '';
+      fire(inp, 'input');
+    }
   }
   console.log(
     'kelompok:',
