@@ -76,3 +76,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 ## v1.9
 - TPT: pilihan "Bentuk pondasi" (Standar / Berpondasi). Berpondasi = telapak persegi Pb x Tp, dinding di atasnya dengan tapak depan Tk dan tumit belakang; volume memakai luas Pb x Tp; bahan batu kali, AHSP tidak berubah.
 - Jalan cor: gambar detail baru berisi denah pembesian (wiremesh, dowel, tatakan, dudukan wiremesh) dan potongan sambungan (asphalt sealant, polythene 125 mikron, sirtu, dowel dibungkus plastik dengan ujung PVC 1 1/2", tulangan melintang 4 Ø8).
+
+## v1.10
+- Jalan cor: tatakan dowel kini 1 rangka melebar jalan per sambungan (besi utama + beugel, seperti sloof); isian "Jumlah tatakan per sambungan" dihapus.
+- Gambar detail jalan cor ditambah detail C (tatakan dowel) dan D (tatakan/kaki ayam wiremesh).
