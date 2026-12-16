@@ -184,12 +184,15 @@ function build(parts, opts) {
       grp: -1,
     };
   });
-  X.SECS = [{ title: 'I. GABUNGAN SEMUA TIPE (' + n + ' tipe)', items: GI }].concat(
-    parts.map((p, g) => ({
-      title: 'II.' + (g + 1) + ' TIPE ' + (g + 1) + (p.label ? ' - ' + p.label : '') + ' (' + p.spec0.pekerjaan + ')',
-      items: ITEMS.filter(it => it.grp === g),
-    })),
-  );
+  const per = [];
+  parts.forEach((p, g) => {
+    per.push({ heading: 'TIPE ' + (g + 1) + (p.label ? ' - ' + p.label : '') + ' (' + p.spec0.pekerjaan + ')', nm: 'Tipe ' + (g + 1) });
+    ITEMS.filter(it => it.grp === g).forEach(it => per.push(it));
+  });
+  X.SECS = [
+    { title: 'I. GABUNGAN SEMUA TIPE (' + n + ' tipe)', items: GI },
+    { title: 'II. PER TIPE (' + n + ' tipe dalam satu tabel)', items: per },
+  ];
   out.setupTerbilang(X);
   out.setupSwakelola(X);
   out.setupRAB(X);

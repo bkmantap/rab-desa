@@ -86,8 +86,8 @@ module.exports = AH => ({
       k: 'met',
       label: 'Metode pasangan batu',
       v: 'Manual',
-      list: 'Manual,Molen',
-      note: 'Manual / Molen. Campuran 1 PC : 5 Pasir (Tipe O) sesuai spek TPT.',
+      list: 'Manual,Semi mekanis (molen)',
+      note: 'Manual / Semi mekanis (molen). Campuran 1 PC : 5 Pasir (Tipe O) sesuai spek TPT.',
     },
     {
       k: 'pls',

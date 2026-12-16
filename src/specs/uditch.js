@@ -202,7 +202,13 @@ module.exports = AH => {
       { k: 'urg', label: 'Urugan sisi (sirtu)', v: 'Ya', list: 'Ya,Tidak', note: 'Spek: urugan kedua sisi dengan sirtu, dipadatkan.' },
       { k: 'ul', label: 'Lebar urugan sisi', v: 0.3, unit: 'm', n: 'Bu', note: 'Juga menentukan lebar galian.' },
       { k: 'tu', label: 'Tinggi urugan sisi', f: '={Ho}', unit: 'm', n: 'Tu', note: 'Bawaan = tinggi luar U-Ditch. Boleh diganti angka.' },
-      { k: 'met', label: 'Metode beton lantai kerja', v: 'Manual', list: 'Manual,Molen', note: 'Manual / Molen. Galian dan sirtu manual.' },
+      {
+        k: 'met',
+        label: 'Metode beton lantai kerja',
+        v: 'Manual',
+        list: 'Manual,Semi mekanis (molen)',
+        note: 'Manual / Semi mekanis (molen). Galian dan sirtu manual.',
+      },
       { k: 'jb', label: 'Jarak bouwplank', v: 20, unit: 'm', n: 'Jb', note: 'Jumlah titik = dibulatkan ke atas (panjang / jarak) + 1.' },
     ],
     checks: [
@@ -219,7 +225,7 @@ module.exports = AH => {
       },
       {
         label: 'Mutu 7,5 MPa hanya cara manual',
-        f: '=IF(AND({mutu}="7.5 MPa",{met}="Molen"),"7,5 MPa HANYA CARA MANUAL","OK")',
+        f: '=IF(AND({mutu}="7.5 MPa",{met}<>"Manual"),"7,5 MPa HANYA CARA MANUAL","OK")',
         note: 'AHSP beton 7,5 MPa semi mekanis tidak tersedia; dipakai cara manual',
       },
     ],

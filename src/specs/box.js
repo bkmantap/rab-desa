@@ -199,8 +199,8 @@ module.exports = AH => {
         k: 'met',
         label: 'Metode beton lantai kerja',
         v: 'Manual',
-        list: 'Manual,Molen',
-        note: 'Manual / Molen. Galian dan timbunan manual.',
+        list: 'Manual,Semi mekanis (molen)',
+        note: 'Manual / Semi mekanis (molen). Galian dan timbunan manual.',
       },
       { k: 'ls', label: 'Lebar timbunan samping (tiap sisi)', v: 0.5, unit: 'm', n: 'Bs', note: 'Juga menentukan lebar galian.' },
       {
@@ -276,7 +276,7 @@ module.exports = AH => {
       },
       {
         label: 'Mutu 7,5 MPa hanya cara manual',
-        f: '=IF(AND({mutu}="7.5 MPa",{met}="Molen"),"7,5 MPa HANYA CARA MANUAL","OK")',
+        f: '=IF(AND({mutu}="7.5 MPa",{met}<>"Manual"),"7,5 MPa HANYA CARA MANUAL","OK")',
         note: 'AHSP beton 7,5 MPa semi mekanis tidak tersedia; dipakai cara manual',
       },
       {

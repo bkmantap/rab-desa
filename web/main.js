@@ -143,6 +143,15 @@ function makeField(i, saved) {
     c = el('select');
     o.forEach(t => c.append(el('option', { value: t, textContent: t })));
     c.value = String(saved[i.k] !== undefined ? saved[i.k] : i.v);
+    // pilihan lama "Molen" sudah diganti "Semi mekanis (...)"
+    if (
+      c.value !== String(saved[i.k] !== undefined ? saved[i.k] : i.v) ||
+      (saved[i.k] === 'Molen' && c.selectedIndex < 0) ||
+      c.selectedIndex < 0
+    ) {
+      const alt = o.find(t => t.startsWith('Semi mekanis'));
+      c.value = saved[i.k] === 'Molen' && alt ? alt : String(i.v);
+    }
   } else {
     c = el('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off' });
     if (i.f) {
@@ -745,8 +754,10 @@ function renderLangsir(P) {
         else o[key] = n;
         simpanLang();
       });
+      if (key === 'p') pin = i;
       return i;
     };
+    let pin = null;
     const sel = el('select');
     sel.setAttribute('aria-label', 'Acuan berat isi ' + h.disp);
     const def = String(P.ev.get(SH_HS + '!Q' + h.r) || '');
@@ -758,13 +769,19 @@ function renderLangsir(P) {
       simpanLang();
     });
     const out = el('td', { className: 'n' });
-    LGC[h.sk] = { out, h };
+    LGC[h.sk] = {
+      out,
+      h,
+      get pin() {
+        return pin;
+      },
+    };
     tb.append(
       el('tr', {}, [
         el('td', { textContent: h.disp }),
         el('td', { className: 'c', textContent: h.sat }),
         el('td', {}, num('j', LANG.g > 0 ? String(LANG.g) : '0')),
-        el('td', {}, num('p', 'bila perlu')),
+        el('td', {}, num('p', 'isi (kg)')),
         el('td', {}, sel),
         out,
       ]),
@@ -774,7 +791,9 @@ function renderLangsir(P) {
 }
 function tampilLangsir(P) {
   for (const sk of Object.keys(LGC)) {
-    const { out, h } = LGC[sk];
+    const { out, h, pin } = LGC[sk];
+    const pv = P.ev.get(SH_HS + '!P' + h.r);
+    if (pin) pin.placeholder = typeof pv === 'number' && pv > 0 ? 'otomatis ' + fmtMax(pv, 3) : 'isi (kg)';
     const t = P.ev.get(SH_HS + '!T' + h.r),
       v = P.ev.get(SH_HS + '!V' + h.r);
     out.textContent = '';
