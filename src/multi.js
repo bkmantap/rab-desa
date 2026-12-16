@@ -96,11 +96,14 @@ function build(parts, opts) {
   core.titleBv(
     wbv,
     'BACKUP VOLUME',
-    'Tabel I = rekap volume gabungan semua tipe. Tabel II.x = rincian per tipe (isi sel KUNING). Ukuran dalam meter.',
+    'Tabel I = rekap dan backup volume (format RAB) gabungan semua tipe. Tabel II = rincian per tipe (isi sel KUNING). Ukuran dalam meter.',
   );
   const rSum = core.hdrBlock(X, wbv, 'M');
   const rBody = rSum + 2 + uni.length;
-  let nextStart = rBody + 4;
+  const nl = u => parts.filter(p => fmtItems(p).some(x => x.label === u.label && x.unit === u.unit)).length;
+  const rFmt = rBody + 2; // judul tabel format RAB gabungan
+  const fmtRows = 4 + uni.reduce((a, u) => a + 2 + nl(u), 0);
+  let nextStart = rFmt + fmtRows + 3;
   parts.forEach((p, i) => {
     p.spec = Object.assign({}, p.spec, {
       bvTitle: 'II.' + (i + 1) + ' ' + p.spec.bvTitle + ' - TIPE ' + (i + 1) + (p.label ? ' (' + p.label + ')' : ''),
@@ -141,6 +144,56 @@ function build(parts, opts) {
       put2(wbv, C2(4 + parts.length) + r, '=' + cells.join('+'), { bold: true, fmt: '#,##0.000' });
     });
     grid2(wbv, rSum + 1, 1, rSum + 1 + uni.length, 4 + parts.length, true);
+    // tabel format RAB gabungan: tiap item, satu baris per tipe, lalu total
+    const { font: ft } = U2;
+    const a1 = wbv.getCell('A' + rFmt);
+    a1.value = 'I.b BACKUP VOLUME (FORMAT RAB) GABUNGAN SEMUA TIPE';
+    a1.font = ft({ bold: true, size: 12 });
+    const h = (rng, text, r) => {
+      const [a, b0] = rng.split(':');
+      const b = b0 || a;
+      for (let c = a.charCodeAt(0) - 64; c <= b.charCodeAt(0) - 64; c++)
+        put2(wbv, C2(c) + r, null, { bold: true, color: 'FFFFFF', fill: F2.hdr });
+      if (b !== a) wbv.mergeCells(`${a}${r}:${b}${r}`);
+      const cc = wbv.getCell(a + r);
+      cc.value = text;
+      cc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+    };
+    let rr = rFmt + 1;
+    [
+      ['A', 'NO'],
+      ['B', 'URAIAN'],
+      ['C:G', 'DIMENSI'],
+      ['H:K', 'Lain'],
+      ['L', 'VOLUME'],
+      ['M', 'SAT'],
+    ].forEach(([rg, t]) => h(rg, t, rr));
+    rr++;
+    ['', '', 'P', 'L', 'T', 'Jlh', 'Luas', 'Lain 1 (phi)', 'Lain 2', 'Lain 3', 'Lain 4', '', ''].forEach((t, i) =>
+      put2(wbv, C2(1 + i) + rr, t || null, { bold: true, color: 'FFFFFF', fill: F2.hdr, al: { horizontal: 'center' } }),
+    );
+    for (const col of ['A', 'B', 'L', 'M']) wbv.mergeCells(`${col}${rr - 1}:${col}${rr}`);
+    rr++;
+    const g0 = rr;
+    uni.forEach((u, k) => {
+      put2(wbv, 'A' + rr, k + 1, { al: { horizontal: 'center' } });
+      put2(wbv, 'B' + rr, u.label, { bold: true, al: { wrapText: true } });
+      rr++;
+      const first = rr;
+      parts.forEach((p, i) => {
+        const f = fmtItems(p).find(x => x.label === u.label && x.unit === u.unit);
+        if (!f || !p.st.VF[f.key]) return;
+        put2(wbv, 'B' + rr, 'Tipe ' + (i + 1) + (p.label ? ' - ' + p.label : ''), { al: { wrapText: true } });
+        put2(wbv, 'L' + rr, '=' + p.st.VF[f.key], { fmt: '#,##0.000' });
+        put2(wbv, 'M' + rr, u.unit);
+        rr++;
+      });
+      put2(wbv, 'K' + rr, 'total =', { bold: true, al: { horizontal: 'right' } });
+      put2(wbv, 'L' + rr, `=SUM(L${first}:L${rr - 1})`, { bold: true, fmt: '#,##0.000' });
+      put2(wbv, 'M' + rr, u.unit, { bold: true });
+      rr++;
+    });
+    grid2(wbv, rFmt + 1, 1, rr - 1, 13, true);
   }
   X.META.checks = checks;
   X.spec = U;
