@@ -3,7 +3,10 @@
 const WIL = ['tengah', 'selatan', 'utara', 'bawean'];
 
 const norm = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
-const huruf = s => String(s).toLowerCase().replace(/[^a-z]/g, '');
+const huruf = s =>
+  String(s)
+    .toLowerCase()
+    .replace(/[^a-z]/g, '');
 const wilayahDari = (peta, kec) => {
   const k = huruf(kec || '');
   if (!k) return null;
