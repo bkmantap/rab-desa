@@ -35,6 +35,8 @@ function setupHarga(X) {
     'Langsir (Rp/satuan)',
     'Harga + langsir (Rp)',
     'Keterangan langsir',
+    'Standar Harga Kab. (Rp)',
+    'Selisih terhadap standar',
   ]);
   const K = X.KEYS;
   const order = { tenaga: 0, bahan: 1, alat: 2 };
@@ -95,7 +97,30 @@ function setupHarga(X) {
   put(w, 'F' + r, X.test ? 200000 : null, { color: '0000FF', fill: FILL.yel, fmt: RP });
   X.LS = q(SH.hs) + '!$F$' + r;
   for (let rr = 5; rr <= lastH; rr++) ['G', 'H', 'I'].forEach(col => dvList(w, col + rr, 'Ya,Tidak'));
-  widths(w, [5, 9, 8, spec.hsWideD || 40, 8, 17, 10, 12, 11, 16, 16, 16, 20, 44, 12, 12, 30, 12, 14, 14, 16, 46]);
+  widths(w, [5, 9, 8, spec.hsWideD || 40, 8, 17, 10, 12, 11, 16, 16, 16, 20, 44, 12, 12, 30, 12, 14, 14, 16, 46, 16, 14]);
+  // Standar Harga Kabupaten: W diisi aplikasi web (bila ada), X = selisih. Merah > standar; oranye < -40%; kuning < -20%.
+  for (let rr = 5; rr <= lastH; rr++) {
+    put(w, 'W' + rr, null, { fmt: RP });
+    put(w, 'X' + rr, `=IF(AND(N(W${rr})>0,ISNUMBER(F${rr})),(F${rr}-W${rr})/W${rr},"")`, { fmt: '0.0%;-0.0%;0.0%' });
+  }
+  const fl = argb => ({ fill: { type: 'pattern', pattern: 'solid', bgColor: { argb } } });
+  for (const ref of [`D5:F${lastH}`, `W5:X${lastH}`]) {
+    const r0 = 5;
+    w.addConditionalFormatting({
+      ref,
+      rules: [
+        {
+          type: 'expression',
+          priority: 1,
+          stopIfTrue: true,
+          formulae: [`AND(ISNUMBER($X${r0}),$X${r0}>0.000000001)`],
+          style: fl('FFFFC7CE'),
+        },
+        { type: 'expression', priority: 2, stopIfTrue: true, formulae: [`AND(ISNUMBER($X${r0}),$X${r0}<-0.4)`], style: fl('FFF8CBAD') },
+        { type: 'expression', priority: 3, stopIfTrue: true, formulae: [`AND(ISNUMBER($X${r0}),$X${r0}<-0.2)`], style: fl('FFFFEB9C') },
+      ],
+    });
+  }
   w.getRow(4).height = 42;
   w.views = [{ state: 'frozen', ySplit: 4 }];
   setPrint(w);

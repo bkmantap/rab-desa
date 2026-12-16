@@ -31,6 +31,7 @@ for (const c of used) {
 }
 
 fs.mkdirSync('docs', { recursive: true });
+fs.copyFileSync('data/standar_harga.json', 'docs/standar.json');
 fs.writeFileSync(
   'docs/data.json',
   JSON.stringify({
@@ -65,7 +66,16 @@ esbuild.buildSync(
 // versi (hash isi) dipasang pada alamat file agar cache browser tidak menahan versi lama
 const crypto = require('crypto');
 const h = crypto.createHash('sha1');
-for (const f of ['docs/app.js', 'docs/engine.js', 'docs/peta.js', 'docs/peta.css', 'docs/data.json', 'web/style.css', 'web/index.html'])
+for (const f of [
+  'docs/app.js',
+  'docs/engine.js',
+  'docs/peta.js',
+  'docs/peta.css',
+  'docs/data.json',
+  'docs/standar.json',
+  'web/style.css',
+  'web/index.html',
+])
   h.update(fs.readFileSync(f));
 const VER = h.digest('hex').slice(0, 8);
 fs.writeFileSync('docs/index.html', fs.readFileSync('web/index.html', 'utf8').replace(/__VER__/g, VER));

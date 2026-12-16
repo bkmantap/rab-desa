@@ -36,7 +36,13 @@
   <section class="card">
     <h2>3. Harga satuan</h2>
     <p class="hint">Isi harga per satuan (tenaga per OH). Angka di samping nama adalah jumlah yang dibutuhkan pekerjaan ini. Harga tersimpan di perangkat ini dan dipakai lagi untuk jenis pekerjaan lain. Boleh dikosongkan lalu diisi di Excel.</p>
-    <div class="scroll"><table class="tbl harga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Kebutuhan</th><th>Harga (Rp)</th><th>PPN</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
+    <div id="stdBox" class="stdbox" hidden>
+      <h3>Standar Harga Kabupaten (Perbup Gresik 28/2026, HSPK 2027)</h3>
+      <p class="hint">Harga standar belum termasuk PPN, jadi dibandingkan langsung dengan kolom Harga. Wilayah mengikuti kecamatan lokasi, boleh diubah. <span class="lg-merah">Merah</span>: lebih mahal dari standar. <span class="lg-kuning">Kuning</span>: lebih murah dari standar lebih dari 20%. <span class="lg-oranye">Oranye</span>: lebih murah lebih dari 40%. Alat dihitung 7 jam per hari. Komponen yang tidak ada di standar tidak diberi warna.</p>
+      <div class="grid"><div class="field"><label for="wlB">Wilayah harga bahan</label><select id="wlB"></select></div><div class="field"><label for="wlU">Wilayah harga upah</label><select id="wlU"></select></div></div>
+      <div class="row"><button type="button" id="btnSama" class="sec">Samakan semua harga dengan standar</button><button type="button" id="btnSamaLepas" class="sec">Lepas semua centang</button></div>
+    </div>
+    <div class="scroll"><table class="tbl harga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Kebutuhan</th><th>Harga (Rp)</th><th>PPN</th><th>Standar Kab.</th><th>Selisih</th><th>Samakan</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
     <h3>Langsir material (opsional)</h3>
     <p class="hint">Bila material harus diangkut manual dari tempat bongkar ke lokasi, isi jaraknya. Biaya langsir dihitung otomatis dari koefisien angkutan (SE DJBK 47/2026 Lampiran VI butir 1.4.1) dan berat isi material (Permen PUPR 8/2023 butir U.3.6.d), lalu ditambahkan ke harga bahan. Perlu harga Pekerja dan Mandor di atas.</p>
     <div class="field"><label for="lgJarak">Jarak langsir untuk semua bahan (m)</label><input id="lgJarak" type="text" inputmode="numeric" placeholder="0 = tanpa langsir" autocomplete="off"></div>

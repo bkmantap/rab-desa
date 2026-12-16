@@ -58,7 +58,7 @@ body{padding-bottom:84px}
 @media(max-width:600px){
   .harga thead{display:none}
   .harga,.harga tbody{display:block}
-  .harga tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"nama kebutuhan sat" "harga harga ppn";gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .harga tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"nama kebutuhan sat" "harga harga ppn" "std sel sm";gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
   .harga tr.grp{display:block;padding:0;border:0}
   .harga tr.grp th{display:block;width:100%}
   .harga td{border:0;padding:0}
@@ -66,7 +66,12 @@ body{padding-bottom:84px}
   .harga .ch{grid-area:harga}.harga .ch input{width:100%;min-width:0}
   .harga .cp{grid-area:ppn;display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}
   .harga .cp::before{content:"PPN"}
+  .harga .cstd{grid-area:std;text-align:left}.harga .cstd::before{content:"Standar: "}.harga .csel{grid-area:sel;text-align:left}.harga .csm{grid-area:sm;display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}.harga .csm::before{content:"Samakan"}
 }
+.stdbox{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px;background:#f7fafd}.stdbox h3{margin:.2rem 0}
+.harga tr.sd-merah td{background:#ffc7ce}.harga tr.sd-kuning td{background:#ffeb9c}.harga tr.sd-oranye td{background:#f8cbad}
+.lg-merah{background:#ffc7ce;padding:0 4px}.lg-kuning{background:#ffeb9c;padding:0 4px}.lg-oranye{background:#f8cbad;padding:0 4px}
+.harga .cstd,.harga .csel{font-size:.85rem;white-space:nowrap}
 .wil{display:flex;flex-direction:column;gap:6px}
 
 .kode{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:#e8f0f8;color:var(--pri);font-size:.75rem;font-weight:700;vertical-align:1px}
