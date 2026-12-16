@@ -54,6 +54,10 @@ module.exports = AH => {
       '3.13.4',
     ],
     unitCode: { '3.13.4': "m'" },
+    rename: [
+      [/^pipa besi hitam 3/i, 'Pipa Besi Galvanis 3"'],
+      [/^pipa besi hitam 1/i, 'Pipa Besi Galvanis 1"'],
+    ],
     tables: [
       {
         id: 'BC',
@@ -129,8 +133,8 @@ module.exports = AH => {
         ['crane truck terpilih', 250000],
         ['sealant', 85000],
         ['stros', 350000],
-        ['pipa besi hitam 3', 80000],
-        ['pipa besi hitam 1', 30000],
+        ['pipa besi galvanis 3', 80000],
+        ['pipa besi galvanis 1', 30000],
         ['cat', 90000],
         ['kawat las', 30000],
         ['molen', 150000],

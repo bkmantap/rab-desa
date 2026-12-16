@@ -116,3 +116,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 ## v2.5 – standar U-Ditch dan box culvert
 - Standar harga U-Ditch (gandar 5 dan 10 ton) dan box culvert (gandar 5, 10, 20 ton) dari Perbup 28/2026, dipakai harga tertinggi. Selatan dan Utara sama dengan Tengah; Bawean memakai data sendiri (sekitar Tengah x 1,1).
 - Belum ada standar: tutup U-Ditch (pemetaan ukuran tutup ke U-Ditch di Perbup belum bisa dipastikan), U-Ditch 80x60, 150x100, 140x140, box culvert 300x300.
+
+## v2.6 – standar perkiraan precast dan lain-lain
+- Tutup U-Ditch (LD dari regresi harga tutup Perbup terhadap volume beton, HD = LD + 35%), U-Ditch 80x60, 150x100, 140x140 dan box culvert 300x300 (regresi/ekstrapolasi) memakai harga perkiraan. Ditandai pada kolom `src` di `data/standar_harga.json`.
+- Ijuk Rp 24.000/kg (internet 20.000 + 20%). Pasir filler = pasir beton. Crane Rp 100.000/jam.
+- Pipa besi hitam 1" dan 3" diganti nama menjadi Pipa Besi Galvanis (Perbup SCH-40 per batang 6 m dibagi 6).
+- Belum: perletakan elastomer, stros, sealant sambungan (akan dipecah menjadi bahan dan upah).
