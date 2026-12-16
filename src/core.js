@@ -288,4 +288,5 @@ function setupMaster(X) {
   w.views = [{ state: 'frozen', ySplit: 4 }];
   setPrint(w);
 }
-module.exports = { SH, q, bjOf, norm, satFinal, init, setupMDP, hdrBlock, setupCover, setupMaster };
+const titleBv = (w, t, sub) => title(w, t, sub);
+module.exports = { SH, q, bjOf, norm, satFinal, init, titleBv, setupMDP, hdrBlock, setupCover, setupMaster };

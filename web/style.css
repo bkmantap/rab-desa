@@ -94,3 +94,4 @@ body{padding-bottom:84px}
 #bagInfo { margin: .3rem 0 .6rem; }
 #bagLabelRow { margin-top: .6rem; align-items: center; gap: .5rem; }
 #bagLabelRow input { flex: 1; min-width: 12rem; }
+.lbl{display:block;font-weight:600;margin:.4rem 0 .2rem}
