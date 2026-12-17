@@ -1,6 +1,15 @@
 'use strict';
 const { norm } = require('../names.js');
 module.exports = AH => {
+  // analisa tambahan (bukan dari SE): komponen bahan dan upah dipecah agar kebutuhan dan harganya terlihat
+  AH['CK-SEAL'] = {
+    kode: 'CK-SEAL',
+    judul: "1 m' sealant sambungan (bahan + pasang)",
+    komponen: [
+      { jenis: 'bahan', kode: null, uraian: 'Sealant sambungan', satuan: "m'", koef: 1 },
+      { jenis: 'tenaga', kode: 'L.01', uraian: 'Pekerja', satuan: 'OH', koef: 0.05 },
+    ],
+  };
   const rows = [];
   for (let i = 1; i <= 8; i++) {
     const x = AH['8.3.1.' + i];
@@ -26,9 +35,7 @@ module.exports = AH => {
     ]);
   }
   const K_BX = 'bahan|box culvert terpilih',
-    K_CR = 'alat|crane truck terpilih',
-    K_SEAL = 'bahan|sealant sambungan antar segmen',
-    K_STR = 'bahan|stros (strauss pile) per m tiang';
+    K_CR = 'alat|crane truck terpilih';
   const MN = '{met}="Manual"';
   return {
     kind: 'box',
@@ -52,8 +59,11 @@ module.exports = AH => {
       '2.2.2.1.8',
       '2.2.2.1.9',
       '3.13.4',
+      '2.2.2.3.6',
+      '2.2.1.5.6',
+      'CK-SEAL',
     ],
-    unitCode: { '3.13.4': "m'" },
+    unitCode: { '3.13.4': "m'", '2.2.2.3.6': "m'", 'CK-SEAL': "m'" },
     rename: [
       [/^pipa besi hitam 3/i, 'Pipa Besi Galvanis 3"'],
       [/^pipa besi hitam 1/i, 'Pipa Besi Galvanis 1"'],
@@ -98,20 +108,6 @@ module.exports = AH => {
         sat: 'jam',
         note: 'Harga sewa per jam untuk crane sesuai ukuran box (3 ton atau 10 ton).',
       },
-      {
-        key: K_SEAL,
-        jenis: 'bahan',
-        disp: 'Sealant sambungan (bahan + upah, per m sambungan)',
-        sat: "m'",
-        note: 'Bukan AHSP SE: harga survey langsung.',
-      },
-      {
-        key: K_STR,
-        jenis: 'bahan',
-        disp: 'Stros / strauss pile (bahan + upah, per m tiang)',
-        sat: "m'",
-        note: 'Bukan AHSP SE: harga survey langsung.',
-      },
     ],
     ppnDefault: ['semen', 'kaso', 'paku', 'pipa besi', 'cat', 'kawat', 'box culvert', 'sealant', 'stros'],
     testPrice: n => {
@@ -132,7 +128,8 @@ module.exports = AH => {
         ['box culvert terpilih', 1200000],
         ['crane truck terpilih', 250000],
         ['sealant', 85000],
-        ['stros', 350000],
+        ['stang bor', 25000],
+        ['auger', 25000],
         ['pipa besi galvanis 3', 80000],
         ['pipa besi galvanis 1', 30000],
         ['cat', 90000],
@@ -243,9 +240,16 @@ module.exports = AH => {
         label: 'Pakai stros (strauss pile) di bawah bedding',
         v: 'Tidak',
         list: 'Ya,Tidak',
-        note: 'Opsional. Tidak ada AHSP di SE: dihitung per meter tiang dengan harga survey langsung.',
+        note: 'Opsional. Bor memakai AHSP 2.2.2.3.6 (phi 30 cm, tanah sedang), beton dihitung dari volume silinder.',
       },
-      { k: 'sd', label: 'Diameter stros (phi)', v: 0.3, unit: 'm', n: 'Ød' },
+      {
+        k: 'sd',
+        label: 'Diameter stros (phi)',
+        v: 0.3,
+        unit: 'm',
+        n: 'Ød',
+        note: 'AHSP bor hanya phi 30 cm: pakai 0,3 m. Isian ini dipakai untuk volume beton.',
+      },
       { k: 'sp', label: 'Panjang tiap tiang', v: 3.0, unit: 'm', n: 'Ps' },
       { k: 'sj', label: 'Jarak tiang searah aliran', v: 1.0, unit: 'm' },
       { k: 'sn', label: 'Jumlah tiang tiap baris melintang', v: 2, unit: 'buah' },
@@ -527,11 +531,14 @@ module.exports = AH => {
           [X.BXB.ps, [[null, '1.3.1.2']]],
         ]),
         X.simpleItem('Timbunan kembali sirtu (dipadatkan)', 'm3', V.tim, [[null, '1.3.2.2']]),
-        X.unitItem('Sealant sambungan antar segmen dan antar box', "m'", V.seal, K_SEAL),
+        X.simpleItem('Sealant sambungan antar segmen dan antar box', "m'", V.seal, [[null, 'CK-SEAL']]),
         X.simpleItem('Headwall pasangan batu belah 1 PC : 5 Ps', 'm3', V.hw, PB),
         X.simpleItem('Wingwall pasangan batu belah 1 PC : 5 Ps', 'm3', V.ww, PB),
         X.simpleItem('Railing besi pengaman tinggi 1,2 m', "m'", V.rl, [[null, '3.13.4']]),
-        X.unitItem('Stros (strauss pile) di bawah bedding', "m'", V.str, K_STR),
+        X.sumItem('Stros (strauss pile) di bawah bedding (bor + beton)', "m'", V.str, [
+          [null, [[null, '2.2.2.3.6']]],
+          ['PI()/4*{sd}^2', [[null, '2.2.1.5.6']]],
+        ]),
       ];
     },
   };
