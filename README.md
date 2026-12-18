@@ -1,7 +1,7 @@
 # Aplikasi RAB Desa (Kabupaten Gresik)
 
 Membuat satu file Excel berisi **Sampul, Master Data Pekerjaan, Master Koefisien AHSP, Harga Satuan, AHSP, RAB, RAB Swakelola, Backup Volume, Gambar, dan Rekap Kebutuhan** dari isian sederhana.
-Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026, Lampiran VI (Cipta Karya).
+Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026, Lampiran VI (Cipta Karya); langsir material juga memakai Tabel B.2 Permen PUPR 8/2023; analisa tambahan di luar SE (elastomer, sealant) ditandai di sheet AHSP.
 
 Jenis pekerjaan: drainase batu kali, drainase U-ditch, jalan paving, jalan cor beton, TPT/plengsengan, jembatan box culvert, jembatan cor beton.
 
