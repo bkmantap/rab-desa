@@ -128,3 +128,11 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Stros per m' tiang = pengeboran AHSP 2.2.2.3.6 (phi 30 cm, tanah sedang, manual) + beton silinder (pi/4 x phi^2 per m'), beton ready mix atau campuran semi mekanis 2.2.1.5.6. Panjang tiang diisi pengguna (`sp`).
 - Harga standar: elastomer Rp 400.000, sealant Rp 36.000.
 - Alat stang bor dan auger belum punya harga standar.
+
+## v2.8 - Sheet Jadwal (time schedule dan Kurva S)
+- Formulir web: "Buat sheet Jadwal" (Ya/Tidak) dan "Durasi pelaksanaan (hari kalender)". Jumlah kolom minggu = durasi / 7 dibulatkan ke atas (1-52).
+- Sheet Jadwal (src/jadwal.js) terpisah dari Rekap Kebutuhan, diletakkan setelah RAB. Daftar pekerjaan, volume, dan nilai memakai tabel I RAB (gabungan bila banyak tipe), bobot = nilai / jumlah nilai.
+- Minggu mulai dan selesai tiap pekerjaan (sel kuning) diberi usulan awal menurut jenis pekerjaan; boleh diubah, pekerjaan boleh berjalan bersamaan. Bobot dibagi rata pada minggu pelaksanaan.
+- Baris rencana per minggu, kumulatif, nilai per minggu (Rp ribu), sel cek jadwal, dan grafik Kurva S dari sel (ikut berubah bila jadwal diubah; ExcelJS tidak membuat grafik bawaan).
+- Pengujian: test_jadwal.js (masuk npm test).
+

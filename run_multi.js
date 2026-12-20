@@ -28,5 +28,12 @@ const parts = defs.map(d => {
   const images = process.env.NOIMG ? {} : makeImages(kind, spec, ov, createCanvas, nodePng);
   return { spec, images, label: '' };
 });
-const X = build(parts[0].spec, { AH: AHm, pages, logo, test: true, parts });
+const X = build(parts[0].spec, {
+  AH: AHm,
+  pages,
+  logo,
+  test: true,
+  parts,
+  jadwal: process.env.JADWAL ? { hari: +process.env.JADWAL } : null,
+});
 X.wb.xlsx.writeFile(outFile).then(() => console.log('tersimpan', outFile, X.wb.worksheets.map(s => s.name).join(' | ')));
