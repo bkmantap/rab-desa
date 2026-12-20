@@ -153,6 +153,7 @@ function setupJadwal(X) {
     { bold: true, border: false },
   );
   X.META.jadwalCek = q('Jadwal') + '!C' + ck;
+  X.META.jadwalInfo = { f0, hr, N, C0, n: items.length, order: w.orderNo };
   // warna bar
   condFmt(w, `${COLS(C0)}${f0}:${lastC}${tot - 1}`, `${COLS(C0)}${f0}>0`, BIRU);
   condFmt(w, `C${ck}`, `LEFT(C${ck},2)<>"OK"`, RED);

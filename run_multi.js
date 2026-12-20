@@ -34,6 +34,6 @@ const X = build(parts[0].spec, {
   logo,
   test: true,
   parts,
-  jadwal: process.env.JADWAL ? { hari: +process.env.JADWAL } : null,
+  jadwal: process.env.JADWAL ? { hari: +process.env.JADWAL, kebutuhan: !!process.env.KEB } : null,
 });
 X.wb.xlsx.writeFile(outFile).then(() => console.log('tersimpan', outFile, X.wb.worksheets.map(s => s.name).join(' | ')));

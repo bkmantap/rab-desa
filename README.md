@@ -136,3 +136,10 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Baris rencana per minggu, kumulatif, nilai per minggu (Rp ribu), sel cek jadwal, dan grafik Kurva S dari sel (ikut berubah bila jadwal diubah; ExcelJS tidak membuat grafik bawaan).
 - Pengujian: test_jadwal.js (masuk npm test).
 
+## v2.9 - Sheet Jadwal Kebutuhan (tenaga kerja, material, alat per minggu)
+- Formulir web: "Buat jadwal kebutuhan tenaga, material, dan alat per minggu" (Ya/Tidak). Hanya dibuat bila sheet Jadwal dibuat.
+- Sheet baru "Jadwal Kebutuhan" (src/jadwal_kebutuhan.js), diletakkan setelah Jadwal. Kebutuhan tiap komponen pada tiap pekerjaan (kolom Dibulatkan RAB Swakelola) dibagi rata pada minggu pelaksanaan pekerjaan itu (sheet Jadwal).
+- Tabel tenaga (OH, plus perkiraan jumlah pekerja per minggu = OH / hari kerja per minggu; minggu puncak diwarnai), material, dan alat. Kolom cek membandingkan total tiap komponen dengan Rekap Kebutuhan.
+- Hanya menambah sheet: sheet yang sudah ada tidak berubah (diuji: seluruh sel 7 jenis dan gabungan tipe identik dengan v2.8).
+- Pengujian: test_jadwal.js diperluas (cek total per komponen dan perbandingan sheet lama).
+
