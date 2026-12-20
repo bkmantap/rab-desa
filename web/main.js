@@ -505,6 +505,19 @@ function renderData(kind) {
   jh.dataset.jhari = '1';
   jh.value = saved.jhari || '60';
   jh.addEventListener('input', schedule);
+  const kb = el('select');
+  ['Ya', 'Tidak'].forEach(t => kb.append(el('option', { value: t, textContent: t })));
+  kb.value = saved.kebutuhan === 'Tidak' ? 'Tidak' : 'Ya';
+  kb.dataset.kebutuhan = '1';
+  kb.addEventListener('change', schedule);
+  box.append(
+    field(
+      'dt_kebutuhan',
+      'Buat jadwal kebutuhan tenaga, material, dan alat per minggu',
+      kb,
+      'Sheet tambahan "Jadwal Kebutuhan", dihitung dari RAB Swakelola dan sheet Jadwal. Hanya dibuat bila sheet Jadwal dibuat.',
+    ),
+  );
   box.append(
     field(
       'dt_jhari',
@@ -564,8 +577,9 @@ function collect(kind) {
   const k3n = document.querySelector('#formData [data-k3]').value.trim();
   const jadwal = document.querySelector('#formData [data-jadwal]').value;
   const jhari = document.querySelector('#formData [data-jhari]').value.trim();
-  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n, jadwal, jhari }));
-  return { spec, vals, data, bul, k3n, jadwal, jhari, errors };
+  const kebutuhan = document.querySelector('#formData [data-kebutuhan]').value;
+  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n, jadwal, jhari, kebutuhan }));
+  return { spec, vals, data, bul, k3n, jadwal, jhari, kebutuhan, errors };
 }
 
 // ---------- beberapa bagian (tipe) dalam satu kegiatan ----------
@@ -687,7 +701,7 @@ function selisihTeks(st) {
   return (p > 0 ? '+' : '') + p.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
 }
 function prepare(kind, withImages, extra) {
-  const { spec, vals, data, bul, k3n, jadwal, jhari, errors } = collect(kind);
+  const { spec, vals, data, bul, k3n, jadwal, jhari, kebutuhan, errors } = collect(kind);
   if (errors.length) return { errors };
   const E = ENGINE;
   const cc = (w, h) => el('canvas', { width: w, height: h });
@@ -720,7 +734,7 @@ function prepare(kind, withImages, extra) {
     test: false,
     images,
     parts,
-    jadwal: jadwal === 'Tidak' ? null : { hari: Math.min(364, Math.max(7, parseInt(jhari, 10) || 60)) },
+    jadwal: jadwal === 'Tidak' ? null : { hari: Math.min(364, Math.max(7, parseInt(jhari, 10) || 60)), kebutuhan: kebutuhan !== 'Tidak' },
   });
   const mdp = X.ws.mdp;
   DATA.forEach((t, i) => {

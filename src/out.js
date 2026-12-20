@@ -371,6 +371,7 @@ function swSection(X, w, sec, si, r, SL, TC) {
       ala = keys.filter(k => it.comps[k].jenis === 'alat');
     const nch = Math.max(1, Math.ceil(bah.length / 7), Math.ceil(ala.length / 2));
     it.swi = [];
+    it.nrefs = {};
     for (let ci = 0; ci < nch; ci++) {
       const slot = {};
       if (ci === 0)
@@ -417,6 +418,8 @@ function swSection(X, w, sec, si, r, SL, TC) {
         ['J', 'K', 'L'].forEach((hc, j) => put(w, sl + (r0 + 6 + j), `=${sl}${r0 + 4}*${X.HX(k, hc)}`, { fmt: RP }));
         (need[k] = need[k] || []).push(`${q(SH.sw)}!${sl}${r0 + 4}`);
         if (grp) (grp.need[k] = grp.need[k] || []).push(`${q(SH.sw)}!${sl}${r0 + 4}`);
+        // data tambahan per pekerjaan (hanya dibaca sheet Jadwal Kebutuhan; tidak mengubah isi sheet)
+        (it.nrefs[k] = it.nrefs[k] || []).push(`${q(SH.sw)}!${sl}${r0 + 4}`);
       }
       for (const off of [5, 6, 7, 8]) put(w, TC + (r0 + off), `=SUM(F${r0 + off}:S${r0 + off})`, { bold: true, fmt: RP });
       tot.push(TC + (r0 + 5));
@@ -579,7 +582,7 @@ function rabSection(X, w, sec, si, r) {
       `=IF(C${r}=0,${pr.pph2},${W(8)}/C${r})`,
       it.link,
     );
-    meta.push({ nm: it.nm, sat: it.sat, vol: 'RAB!C' + r, jumlah: 'RAB!J' + r });
+    meta.push({ nm: it.nm, sat: it.sat, vol: 'RAB!C' + r, jumlah: 'RAB!J' + r, src: it });
     r++;
   });
   if (grp) {

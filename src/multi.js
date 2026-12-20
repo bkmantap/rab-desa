@@ -256,6 +256,7 @@ function build(parts, opts) {
     gambar.setup(X);
   });
   jadwal.setupJadwal(X);
+  require('./jadwal_kebutuhan.js').setupKebutuhan(X);
   X.wb.calcProperties = { fullCalcOnLoad: true };
   return X;
 }
