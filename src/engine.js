@@ -2,7 +2,8 @@
 const core = require('./core.js'),
   core2 = require('./core2.js'),
   out = require('./out.js'),
-  gambar = require('./gambar.js');
+  gambar = require('./gambar.js'),
+  jadwal = require('./jadwal.js');
 function build(spec, opts) {
   if (opts.parts && opts.parts.length > 1) return require('./multi.js').build(opts.parts, opts);
   const X = core.init(spec, opts);
@@ -21,6 +22,7 @@ function build(spec, opts) {
   out.setupRAB(X);
   out.setupRekap(X);
   gambar.setup(X);
+  jadwal.setupJadwal(X);
   X.wb.calcProperties = { fullCalcOnLoad: true };
   return X;
 }

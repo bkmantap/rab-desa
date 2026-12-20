@@ -487,6 +487,32 @@ function renderData(kind) {
   sel.dataset.bul = '1';
   sel.addEventListener('change', schedule);
   box.append(field('dt_bul', 'Pembulatan total biaya', sel, 'Baris DIBULATKAN di RAB, RAB Swakelola, dan Rekap.'));
+  // jadwal pelaksanaan (sheet Jadwal: time schedule per minggu dan Kurva S)
+  const jd = el('select');
+  ['Ya', 'Tidak'].forEach(t => jd.append(el('option', { value: t, textContent: t })));
+  jd.value = saved.jadwal === 'Tidak' ? 'Tidak' : 'Ya';
+  jd.dataset.jadwal = '1';
+  jd.addEventListener('change', schedule);
+  box.append(
+    field(
+      'dt_jadwal',
+      'Buat sheet Jadwal (time schedule dan Kurva S)',
+      jd,
+      'Bobot diambil otomatis dari RAB. Minggu mulai dan selesai tiap pekerjaan bisa diubah di Excel (boleh berjalan bersamaan).',
+    ),
+  );
+  const jh = el('input', { type: 'number', min: '7', max: '364', step: '1', inputMode: 'numeric', placeholder: '60' });
+  jh.dataset.jhari = '1';
+  jh.value = saved.jhari || '60';
+  jh.addEventListener('input', schedule);
+  box.append(
+    field(
+      'dt_jhari',
+      'Durasi pelaksanaan (hari kalender)',
+      jh,
+      'Jumlah kolom minggu di sheet Jadwal = durasi dibagi 7 (dibulatkan ke atas), maksimal 52 minggu.',
+    ),
+  );
 }
 // errors: daftar isian yang tidak valid (tidak melempar, agar ringkasan tetap jalan)
 // nilai isian (teks) bagian yang sedang dibuka, dibaca dari formulir
@@ -536,8 +562,10 @@ function collect(kind) {
   BAG.parts[BAG.active].strs = save;
   bagSimpan();
   const k3n = document.querySelector('#formData [data-k3]').value.trim();
-  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n }));
-  return { spec, vals, data, bul, k3n, errors };
+  const jadwal = document.querySelector('#formData [data-jadwal]').value;
+  const jhari = document.querySelector('#formData [data-jhari]').value.trim();
+  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n, jadwal, jhari }));
+  return { spec, vals, data, bul, k3n, jadwal, jhari, errors };
 }
 
 // ---------- beberapa bagian (tipe) dalam satu kegiatan ----------
@@ -659,7 +687,7 @@ function selisihTeks(st) {
   return (p > 0 ? '+' : '') + p.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
 }
 function prepare(kind, withImages, extra) {
-  const { spec, vals, data, bul, k3n, errors } = collect(kind);
+  const { spec, vals, data, bul, k3n, jadwal, jhari, errors } = collect(kind);
   if (errors.length) return { errors };
   const E = ENGINE;
   const cc = (w, h) => el('canvas', { width: w, height: h });
@@ -685,7 +713,15 @@ function prepare(kind, withImages, extra) {
     if (withImages && images.peta) parts[0].images = Object.assign({}, parts[0].images, { peta: images.peta });
     else if (withImages && extra && extra.peta) parts[0].images.peta = extra.peta;
   }
-  const X = E.build(parts ? parts[0].spec : spec, { AH: AHm, pages: PAGES, logo: withImages ? LOGO : null, test: false, images, parts });
+  const X = E.build(parts ? parts[0].spec : spec, {
+    AH: AHm,
+    pages: PAGES,
+    logo: withImages ? LOGO : null,
+    test: false,
+    images,
+    parts,
+    jadwal: jadwal === 'Tidak' ? null : { hari: Math.min(364, Math.max(7, parseInt(jhari, 10) || 60)) },
+  });
   const mdp = X.ws.mdp;
   DATA.forEach((t, i) => {
     const v = data[i];

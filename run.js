@@ -25,5 +25,12 @@ for (const kv of process.argv.slice(5)) {
   }
 }
 const images = process.env.NOIMG ? {} : makeImages(specName, spec, ov, createCanvas, nodePng);
-const X = build(spec, { AH: AHm, pages, logo, test: mode === 'test', images });
+const X = build(spec, {
+  AH: AHm,
+  pages,
+  logo,
+  test: mode === 'test',
+  images,
+  jadwal: process.env.JADWAL ? { hari: +process.env.JADWAL } : null,
+});
 X.wb.xlsx.writeFile(outFile).then(() => console.log('tersimpan', outFile));

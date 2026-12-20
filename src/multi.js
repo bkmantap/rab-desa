@@ -5,6 +5,7 @@ const core = require('./core.js'),
   core2 = require('./core2.js'),
   out = require('./out.js'),
   gambar = require('./gambar.js'),
+  jadwal = require('./jadwal.js'),
   names = require('./names.js');
 
 // spesifikasi gabungan: hanya untuk sheet bersama (Master Koefisien, Harga Satuan, AHSP)
@@ -254,6 +255,7 @@ function build(parts, opts) {
     use(i);
     gambar.setup(X);
   });
+  jadwal.setupJadwal(X);
   X.wb.calcProperties = { fullCalcOnLoad: true };
   return X;
 }
