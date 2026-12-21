@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCO - Aplikasi RAB Desa</title>
+<meta name="description" content="Membuat Contract Change Order (CCO): perbandingan RAB awal dan RAB setelah perubahan ukuran, dengan pagu tetap.">
+<link rel="stylesheet" href="style.css?v=b588e84a">
+<script>window.__V="b588e84a";</script>
+<script src="cco.js?v=b588e84a" defer></script>
+</head>
+<body class="halaman-cco">
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo" aria-hidden="true">RAB</span><div><h1>Aplikasi RAB Desa</h1><p>Kabupaten Gresik &middot; Contract Change Order (CCO)</p></div></div>
+    <nav class="nav" aria-label="Menu utama"><a href="./">RAB</a><a href="cco.html" aria-current="page">CCO</a></nav>
+  </div>
+</header>
+<div class="notice" role="note"><b>Perhatian:</b> hasil aplikasi ini bahan bantu, bukan acuan resmi. Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait; kesalahan masih mungkin terjadi.</div>
+<main>
+  <section class="card">
+    <h2>1. Ambil data RAB awal</h2>
+    <p class="hint">CCO dibuat dari RAB awal yang sudah Anda susun di halaman RAB. Buka berkas proyek (hasil <b>Simpan proyek</b>), atau pakai isian terakhir di browser ini. Ukuran, harga, dan pilihan lain ikut terbawa; Anda hanya mengubah yang berubah.</p>
+    <div class="row">
+      <label class="sec btnlike" for="fileProyek">Buka berkas proyek</label><input type="file" id="fileProyek" accept=".json,application/json" hidden>
+      <button type="button" id="btnPakai" class="sec">Pakai isian terakhir di browser ini</button>
+    </div>
+    <p id="infoMuat" class="hint" role="status" aria-live="polite"></p>
+    <dl id="infoProyek" class="tot" hidden></dl>
+  </section>
+  <div id="isi" hidden>
+    <section class="card">
+      <h2>2. Pagu dan alasan perubahan</h2>
+      <div class="grid">
+        <div class="field"><label for="cPagu">Pagu anggaran (Rp)</label><input id="cPagu" type="text" inputmode="numeric" autocomplete="off"><p class="hint">Pagu dianggap tetap: sama untuk RAB awal dan RAB CCO.</p></div>
+        <div class="field full"><label for="cAlasan">Alasan perubahan (tercetak di sheet CCO)</label><input id="cAlasan" type="text" maxlength="300" autocomplete="off" placeholder="contoh: menyesuaikan kondisi lapangan"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>3. Ukuran setelah perubahan (CCO)</h2>
+      <p class="hint">Tiap isian menampilkan nilai <b>semula</b> dari RAB awal. Ubah hanya kotak yang berubah; kotak yang berubah diberi warna. Isian lain tetap sama dengan RAB awal.</p>
+      <div id="formCco"></div>
+      <div class="row"><button type="button" id="btnKembali" class="sec">Kembalikan semua ke ukuran awal</button></div>
+    </section>
+    <section class="card">
+      <h2>4. Hasil perbandingan</h2>
+      <p id="ringStatus" class="status" aria-live="polite"></p>
+      <div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div>
+    </section>
+    <section class="card"><button id="btnBuat" class="primary" type="button" disabled>Buat file Excel CCO</button><p id="status" class="status" aria-live="polite"></p>
+    <p class="hint">File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO) dan seluruh sheet RAB untuk ukuran setelah perubahan.</p></section>
+  </div>
+</main>
+<footer><p class="foot-warn">Hasil perhitungan bukan acuan resmi dan wajib diverifikasi oleh dinas terkait.</p>Data diproses di perangkat Anda dan tidak dikirim ke server.</footer>
+</body>
+</html>

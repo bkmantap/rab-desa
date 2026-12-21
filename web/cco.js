@@ -1,0 +1,383 @@
+'use strict';
+// Halaman CCO: membandingkan RAB awal (dari berkas proyek) dengan RAB setelah perubahan ukuran.
+const { groupsFor } = require('../src/layout.js');
+const PR = require('./proyek.js');
+const B = require('./bangun.js');
+const CC = require('../src/cco.js');
+const { parseKoord, renderPeta } = require('./peta-render.js');
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  for (const k of [].concat(kids)) if (k != null) e.append(k);
+  return e;
+};
+const fmt = (n, d = 0) =>
+  typeof n === 'number' && isFinite(n) ? n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) : '-';
+const fmtMax = (n, d = 3) => (typeof n === 'number' && isFinite(n) ? n.toLocaleString('id-ID', { maximumFractionDigits: d }) : '-');
+const rp = n => 'Rp ' + fmt(n, 0);
+
+let E = null,
+  A = null,
+  ST = null, // keadaan RAB awal
+  CCS = [], // bagian untuk CCO (salinan yang diubah)
+  AWAL = null; // { awal, info }
+let timer = 0;
+
+function loadEngine() {
+  return new Promise((res, rej) => {
+    if (window.RABEngine) return res(window.RABEngine);
+    window.addEventListener('rab-engine-ready', () => res(window.RABEngine), { once: true });
+    if (!document.querySelector('script[data-engine]')) {
+      const s = el('script', { src: 'engine.js' + (window.__V ? '?v=' + window.__V : '') });
+      s.dataset.engine = '1';
+      s.onerror = () => rej(new Error('engine.js tidak dapat dimuat'));
+      document.body.append(s);
+    }
+  });
+}
+
+// ---------- pemuatan data ----------
+async function muatData() {
+  if (A) return;
+  const V = window.__V ? '?v=' + window.__V : '';
+  const d = await (await fetch('data.json' + V)).json();
+  let STD = null;
+  try {
+    STD = await (await fetch('standar.json' + V)).json();
+  } catch (e) {
+    STD = null;
+  }
+  A = { AHm: d.ahsp, PAGES: d.pages, LOGO: d.logo, STD };
+  E = await loadEngine();
+}
+
+function pagu() {
+  return $('cPagu').value.trim();
+}
+
+function strAwal(inp, strs) {
+  const v = strs[inp.k];
+  if (v !== undefined) return String(v);
+  if (inp.f) return '';
+  return typeof inp.v === 'number' ? String(inp.v).replace('.', ',') : String(inp.v);
+}
+function sama(a, b) {
+  const x = B.parseNum(a),
+    y = B.parseNum(b);
+  if (!isNaN(x) && !isNaN(y)) return Math.abs(x - y) < 1e-9;
+  return String(a).trim() === String(b).trim();
+}
+
+// ---------- formulir ukuran ----------
+function renderForm() {
+  const box = $('formCco');
+  box.innerHTML = '';
+  CCS.forEach((p, pi) => {
+    const spec = B.getSpec(p.kind, A.AHm);
+    const L = groupsFor(p.kind, spec.inputs);
+    const byKey = Object.fromEntries(spec.inputs.map(i => [i.k, i]));
+    const awalStrs = ST.parts[pi].strs;
+    const wrap = el('details', { className: 'bagcco', open: pi === 0 });
+    const judul = (CCS.length > 1 ? 'Tipe ' + (pi + 1) + ': ' : '') + (p.label || B.NAMA[p.kind]);
+    wrap.append(el('summary', {}, [judul, el('span', { className: 'cnt', id: 'cnt' + pi })]));
+    const inner = el('div', { className: 'bagisi' });
+    L.groups.forEach(gr => {
+      const fs = el('fieldset', { className: 'grp' }, [el('legend', {}, gr.t)]);
+      const grid = el('div', { className: 'grid' });
+      gr.keys.forEach(k => {
+        const inp = byKey[k];
+        if (!inp) return;
+        const unit = inp.unit && inp.unit !== '%' ? ' (' + inp.unit + ')' : inp.unit === '%' ? ' (desimal)' : '';
+        const semula = strAwal(inp, awalStrs);
+        const o = B.optsOf(inp);
+        let c;
+        if (o) {
+          c = el('select');
+          o.forEach(t => c.append(el('option', { value: t, textContent: t })));
+          const cur = strAwal(inp, p.strs);
+          c.value = cur;
+          if (c.selectedIndex < 0) c.value = String(inp.v);
+        } else {
+          c = el('input', { type: 'text', inputMode: 'decimal', autocomplete: 'off' });
+          c.value = strAwal(inp, p.strs);
+          if (inp.f) c.placeholder = 'otomatis';
+        }
+        c.dataset.k = k;
+        c.dataset.p = String(pi);
+        c.id = 'cc_' + pi + '_' + k;
+        const f = el('div', { className: 'field' }, [
+          el('label', { htmlFor: c.id, textContent: inp.label + unit }),
+          c,
+          el('p', { className: 'hint semula', textContent: 'Semula: ' + (semula === '' ? 'otomatis' : semula) }),
+        ]);
+        f.dataset.fk = k;
+        const tandai = () => {
+          const ubah = !sama(c.value, semula);
+          f.classList.toggle('diubah', ubah);
+          c.classList.toggle('diubah', ubah);
+        };
+        const onChg = () => {
+          const v = c.value.trim();
+          CCS[pi].strs[k] = v;
+          tandai();
+          applyVis(wrap, L);
+          hitungJumlah();
+          jadwalkan();
+        };
+        c.addEventListener(o ? 'change' : 'input', onChg);
+        tandai();
+        grid.append(f);
+      });
+      fs.append(grid);
+      inner.append(fs);
+    });
+    wrap.append(inner);
+    wrap._L = L;
+    box.append(wrap);
+    applyVis(wrap, L);
+  });
+  hitungJumlah();
+}
+function applyVis(wrap, L) {
+  const g = k => {
+    const e = wrap.querySelector('[data-k="' + k + '"]');
+    return e ? e.value.trim() : '';
+  };
+  wrap.querySelectorAll('[data-fk]').forEach(f => {
+    const rule = L.vis[f.dataset.fk];
+    f.hidden = rule ? !rule(g) : false;
+  });
+  wrap.querySelectorAll('fieldset').forEach(fs => {
+    fs.hidden = ![...fs.querySelectorAll('[data-fk]')].some(f => !f.hidden);
+  });
+}
+function hitungJumlah() {
+  CCS.forEach((_, pi) => {
+    const n = document.querySelectorAll('#formCco [data-p="' + pi + '"].diubah').length;
+    const e = $('cnt' + pi);
+    if (e) e.textContent = n ? n + ' ukuran diubah' : '';
+  });
+}
+
+// ---------- perhitungan ----------
+function jadwalkan() {
+  clearTimeout(timer);
+  $('btnBuat').disabled = true;
+  timer = setTimeout(hitung, 350);
+}
+function hitung() {
+  if (!AWAL) return;
+  const out = $('ringkasan');
+  const st = $('ringStatus');
+  st.textContent = '';
+  st.className = 'status';
+  const P = B.bangun(E, A, ST, CCS, {
+    pagu: pagu(),
+    cco: info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim() }),
+  });
+  if (P.errors) {
+    st.className = 'status err';
+    st.textContent = 'Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.';
+    out.innerHTML = '';
+    return;
+  }
+  const M = P.X.META.cco;
+  if (!M) {
+    out.innerHTML = '<p class="hint">Sheet CCO tidak dapat dibuat untuk isian ini.</p>';
+    return;
+  }
+  const g = c => P.ev.get('CCO!' + c);
+  const nm = (c, r) => (typeof g(c + r) === 'number' ? g(c + r) : 0);
+  const cekA = g('G' + M.rC),
+    cekC = g('R' + M.rC);
+  const tambah = nm('I', M.rJ),
+    kurang = nm('K', M.rJ);
+  const dl = el('dl', { className: 'tot' });
+  const baris = (a, b, kuat) => {
+    dl.append(el('dt', { textContent: a }), el('dd', { className: kuat ? 'strong' : '', textContent: b }));
+  };
+  baris('Pagu anggaran', rp(nm('R', M.rP)));
+  baris('Total RAB awal (dibulatkan)', rp(nm('G', M.rB)));
+  baris('Total RAB CCO (dibulatkan)', rp(nm('R', M.rB)), true);
+  baris('Pekerjaan tambah', rp(tambah));
+  baris('Pekerjaan kurang', rp(kurang));
+  baris('Selisih CCO terhadap pagu', (nm('R', M.rS) > 0 ? '+' : '') + rp(nm('R', M.rS)));
+  const ok = cekC === 'OK';
+  const status = el('p', { className: ok ? 'okmsg' : 'warn', role: 'status' });
+  status.textContent =
+    'Cek pagu RAB CCO: ' +
+    cekC +
+    (cekC === 'MELEBIHI PAGU' ? '. Total CCO melebihi pagu; kurangi volume atau periksa kembali ukuran.' : '') +
+    (cekA !== 'OK' ? ' (RAB awal: ' + cekA + ')' : '');
+  // baris yang berubah
+  const rows = [];
+  for (let r = M.first; r <= M.last; r++) {
+    const ja = nm('G', r),
+      jc = nm('R', r),
+      va = nm('C', r),
+      vc = nm('N', r);
+    if (Math.abs(jc - ja) > 0.005 || Math.abs(vc - va) > 1e-7) rows.push({ nama: String(g('B' + r) || ''), sat: String(g('D' + r) || ''), va, vc, sel: jc - ja });
+  }
+  const tb = el('table', { className: 'tbl' }, [
+    el('thead', {}, [el('tr', {}, ['Pekerjaan', 'Sat.', 'Volume awal', 'Volume CCO', 'Selisih biaya (Rp)'].map(t => el('th', { textContent: t })))]),
+  ]);
+  const tbd = el('tbody');
+  rows.forEach(x => {
+    tbd.append(
+      el('tr', {}, [
+        el('td', { textContent: x.nama }),
+        el('td', { textContent: x.sat }),
+        el('td', { className: 'n', textContent: fmtMax(x.va, 3) }),
+        el('td', { className: 'n', textContent: fmtMax(x.vc, 3) }),
+        el('td', { className: 'n ' + (x.sel > 0 ? 'tmb' : 'krg'), textContent: (x.sel > 0 ? '+' : '') + fmt(x.sel, 0) }),
+      ]),
+    );
+  });
+  tb.append(tbd);
+  out.innerHTML = '';
+  out.append(dl, status);
+  if (rows.length) out.append(el('h3', { textContent: 'Pekerjaan yang berubah' }), el('div', { className: 'scroll' }, [tb]));
+  else out.append(el('p', { className: 'hint', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
+  $('btnBuat').disabled = false;
+}
+
+// ---------- sumber data ----------
+async function mulai(snap) {
+  const m = $('infoMuat');
+  m.className = 'hint';
+  m.textContent = 'Memuat mesin perhitungan...';
+  try {
+    await muatData();
+    ST = B.keadaanDari(snap);
+    CCS = ST.parts.map(p => ({ kind: p.kind, label: p.label, strs: Object.assign({}, p.strs) }));
+    $('cPagu').value = ST.data['2'] || '';
+    $('cAlasan').value = '';
+    const Pa = B.bangun(E, A, ST, ST.parts, { pagu: pagu() });
+    if (Pa.errors) throw new Error('Isian RAB awal tidak terbaca: ' + Pa.errors.join(', '));
+    AWAL = { awal: CC.ambilAwal(Pa.X, Pa.ev), info: Pa.info };
+    const d = ST.data;
+    const il = $('infoProyek');
+    il.innerHTML = '';
+    [
+      ['Pekerjaan', d['0']],
+      ['Lokasi', [d['4'], d['3'], d['5']].filter(Boolean).join(', ')],
+      ['RAB awal (dibulatkan)', rp(AWAL.awal.total)],
+    ].forEach(([a, b]) => il.append(el('dt', { textContent: a }), el('dd', { textContent: b || '-' })));
+    il.hidden = false;
+    m.className = 'okmsg';
+    m.textContent = 'Data RAB awal terbaca (' + ST.parts.length + ' tipe).';
+    $('isi').hidden = false;
+    renderForm();
+    hitung();
+  } catch (e) {
+    console.error(e);
+    m.className = 'warn';
+    m.textContent = 'Gagal: ' + e.message;
+  }
+}
+function dariBerkas(file) {
+  const m = $('infoMuat');
+  const rd = new FileReader();
+  rd.onerror = () => {
+    m.className = 'warn';
+    m.textContent = 'Berkas tidak dapat dibaca.';
+  };
+  rd.onload = () => {
+    const r = PR.periksa(String(rd.result));
+    if (!r.ok) {
+      m.className = 'warn';
+      m.textContent = r.pesan;
+      return;
+    }
+    mulai(r.snap);
+  };
+  rd.readAsText(file);
+}
+function dariBrowser() {
+  let snap;
+  try {
+    snap = PR.buat(localStorage, window.__V || '');
+  } catch (e) {
+    snap = null;
+  }
+  const m = $('infoMuat');
+  if (!snap || !snap.data.rab_data) {
+    m.className = 'warn';
+    m.textContent = 'Belum ada isian RAB di browser ini. Susun RAB di halaman RAB lebih dulu, atau buka berkas proyek.';
+    return;
+  }
+  mulai(snap);
+}
+
+// ---------- unduh ----------
+function setBusy(b) {
+  $('btnBuat').disabled = b;
+}
+async function buat() {
+  const st = $('status');
+  st.className = 'status';
+  st.textContent = 'Menyusun file Excel...';
+  setBusy(true);
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const d = ST.data;
+    const ka = parseKoord(d['10'] || ''),
+      kb = parseKoord(d['11'] || '');
+    let peta = null,
+      petaMsg = '';
+    if (ka || kb) {
+      st.textContent = 'Mengambil peta dari OpenStreetMap...';
+      try {
+        peta = await renderPeta(ka || kb, ka && kb ? kb : null);
+      } catch (e) {
+        petaMsg = ' Peta tidak dapat diambil (periksa koneksi internet), jadi halaman Peta Lokasi dibiarkan kosong.';
+      }
+      st.textContent = 'Menyusun file Excel...';
+    }
+    const P = B.bangun(E, A, ST, CCS, {
+      pagu: pagu(),
+      canvas: (w, h) => el('canvas', { width: w, height: h }),
+      peta,
+      cco: info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim() }),
+    });
+    if (P.errors) throw new Error('Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.');
+    const buf = await P.X.wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const nama = 'CCO_' + (CCS.length > 1 ? 'Kegiatan_' + CCS.length + '_Tipe' : CCS[0].kind) + '.xlsx';
+    const a = el('a', { href: url, download: nama });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    st.textContent = 'Selesai. File ' + nama + ' sudah diunduh.' + petaMsg;
+  } catch (e) {
+    st.className = 'status err';
+    st.textContent = 'Gagal: ' + e.message;
+    console.error(e);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function start() {
+  $('fileProyek').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) dariBerkas(f);
+    e.target.value = '';
+  });
+  $('btnPakai').addEventListener('click', dariBrowser);
+  $('cPagu').addEventListener('input', jadwalkan);
+  $('cAlasan').addEventListener('input', jadwalkan);
+  $('btnBuat').addEventListener('click', buat);
+  $('btnKembali').addEventListener('click', () => {
+    if (!ST) return;
+    CCS = ST.parts.map(p => ({ kind: p.kind, label: p.label, strs: Object.assign({}, p.strs) }));
+    renderForm();
+    hitung();
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();

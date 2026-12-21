@@ -154,3 +154,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Tampilan web dirapikan: header dengan menu, kartu dan isian lebih lega, tombol dan fokus lebih jelas, tampilan ponsel diperbaiki. Logika dan id elemen tidak berubah.
 - Excel: properti file (pembuat dan terakhir diubah oleh) berisi "Claude" dan tautan https://bkmantap.github.io/rab-desa/; footer cetak semua sheet memuat tautan situs dan nomor halaman.
 - Kotak "PERHATIAN" di akhir sheet RAB, RAB Swakelola, dan Rekap Kebutuhan: hasil bukan acuan resmi, wajib diverifikasi dinas terkait, kesalahan masih mungkin terjadi.
+
+## v2.12 - Halaman CCO (Contract Change Order)
+- Menu baru **CCO** (`cco.html`), terpisah dari halaman RAB. Buka berkas proyek (atau pakai isian terakhir di browser), ubah hanya ukuran yang berubah (nilai semula ditampilkan, kotak yang berubah diberi warna), lihat ringkasan, lalu unduh Excel.
+- Pagu dianggap tetap. Ringkasan dan sheet CCO memuat cek pagu: OK bila total dibulatkan tidak melebihi pagu lebih dari 0,01% dan tidak kurang lebih dari 1%.
+- Excel: sheet **CCO** (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO, daftar ukuran yang berubah, alasan perubahan, tanda tangan, peringatan) ditambah semua sheet RAB untuk ukuran setelah perubahan. Kolom awal berisi nilai tetap dari RAB awal; kolom CCO berupa rumus ke sheet RAB.
+- Sheet lain tidak berubah (diuji sel demi sel). Uji: `test_cco.js` dan `test_cco_web.js`.
