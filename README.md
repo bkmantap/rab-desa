@@ -143,3 +143,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Hanya menambah sheet: sheet yang sudah ada tidak berubah (diuji: seluruh sel 7 jenis dan gabungan tipe identik dengan v2.8).
 - Pengujian: test_jadwal.js diperluas (cek total per komponen dan perbandingan sheet lama).
 
+## v2.10 - Simpan/Buka proyek dan uji otomatis
+- Kartu "Proyek" di bagian atas halaman: **Simpan proyek (berkas)** menulis semua isian dan harga (kunci `rab_*` di penyimpanan browser) ke satu berkas `.rabdesa.json`; **Buka proyek** memulihkannya (mengganti isian yang ada, setelah konfirmasi). Berkas yang salah ditolak tanpa mengubah apa pun. Kode: `web/proyek.js`.
+- Berguna untuk pindah perangkat atau browser, menyimpan beberapa kegiatan, dan memindahkan data setelah alamat situs berganti (penyimpanan browser terikat pada alamat situs).
+- Uji: `test_proyek.js` (logika) dan `test_proyek_web.js` (jsdom: simpan, buka, muat ulang), masuk `npm test`.
+- GitHub Actions (`.github/workflows/test.yml`): `npm ci`, `npm run build`, pemeriksaan bahwa `docs/` sama dengan hasil build, lalu `npm test` pada setiap push ke main dan pull request.
+
