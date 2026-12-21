@@ -1,10 +1,10 @@
 {
   "name": "rab-desa",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "Aplikasi RAB Desa (Kabupaten Gresik): mesin pembuat Excel RAB berbasis spesifikasi, berjalan di browser",
   "scripts": {
     "build": "node build_web.js",
-    "test": "node test_layout.js && node test_jadwal.js && node test_all.js",
+    "test": "node test_layout.js && node test_jadwal.js && node test_proyek.js && node test_all.js && node test_proyek_web.js",
     "format": "prettier --write src web/main.js web/engine-entry.js build_web.js run.js web_test.js test_all.js test_jadwal.js src/jadwal.js"
   },
   "dependencies": {

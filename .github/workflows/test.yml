@@ -1,0 +1,24 @@
+name: Uji otomatis
+
+# Menjalankan seluruh uji (npm test) setiap ada push ke main atau pull request,
+# dan memastikan folder docs/ sama dengan hasil build dari kode terbaru.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: docs/ harus sama dengan hasil build
+        run: git diff --exit-code -- docs || (echo "Jalankan 'npm run build' lalu commit folder docs/." && exit 1)
+      - run: npm test

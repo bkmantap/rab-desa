@@ -12,6 +12,15 @@
 <body>
 <header><h1>Aplikasi RAB Desa</h1><p>Membuat RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></header>
 <main>
+  <section class="card" id="cardProyek">
+    <h2>Proyek</h2>
+    <p class="hint">Isian tersimpan otomatis di browser ini saja. Pakai <b>Simpan proyek</b> untuk menyimpan ke berkas (pindah perangkat atau browser, atau menyimpan beberapa kegiatan), lalu <b>Buka proyek</b> untuk memulihkannya.</p>
+    <div class="row">
+      <button type="button" id="btnSimpanProyek" class="sec">Simpan proyek (berkas)</button>
+      <label class="sec btnlike" for="fileProyek">Buka proyek</label><input type="file" id="fileProyek" accept=".json,application/json" hidden>
+    </div>
+    <p id="infoProyek" class="hint" role="status"></p>
+  </section>
     <section class="card"><h2>1. Data kegiatan</h2><div id="formData" class="grid"></div></section>
   <section class="card">
     <h2 id="judulUkuran">2. Jenis, tipe, dan ukuran</h2>

@@ -6,6 +6,7 @@ const { groupsFor } = require('../src/layout.js');
 const { parseKoord, renderPeta } = require('./peta-render.js');
 const LG = require('../src/langsir.js');
 const SD = require('../src/standar.js');
+const PR = require('./proyek.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
   uditch: require('../src/specs/uditch.js'),
@@ -1377,6 +1378,52 @@ async function start() {
     schedule(true);
   });
   $('btnEkspor').addEventListener('click', eksporHarga);
+  $('btnSimpanProyek').addEventListener('click', () => {
+    const info = $('infoProyek');
+    try {
+      collect($('jenis').value); // pastikan isian terakhir ikut tersimpan
+    } catch (e) {
+      /* isian belum lengkap: tetap simpan apa yang ada */
+    }
+    try {
+      const snap = PR.buat(localStorage, window.__V);
+      const blob = new Blob([JSON.stringify(snap)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = PR.namaBerkas(snap);
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+      info.textContent = 'Proyek disimpan ke berkas ' + a.download + '. Simpan berkas ini di tempat yang aman.';
+    } catch (e) {
+      info.textContent = 'Proyek gagal disimpan: ' + e.message;
+    }
+  });
+  $('fileProyek').addEventListener('change', e => {
+    const info = $('infoProyek');
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const r = PR.periksa(String(rd.result));
+      if (!r.ok) {
+        info.textContent = r.pesan;
+        return;
+      }
+      if (!confirm('Membuka proyek akan MENGGANTI semua isian dan harga yang sekarang tersimpan di browser ini. Lanjutkan?')) return;
+      PR.pulihkan(localStorage, r.snap);
+      info.textContent = 'Proyek dibuka. Memuat ulang halaman...';
+      location.reload();
+    };
+    rd.onerror = () => {
+      info.textContent = 'Berkas tidak bisa dibaca.';
+    };
+    rd.readAsText(f);
+  });
   $('fileImpor').addEventListener('change', e => {
     if (e.target.files[0]) imporHarga(e.target.files[0]);
     e.target.value = '';
