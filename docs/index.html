@@ -4,13 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aplikasi RAB Desa - Kabupaten Gresik</title>
 <meta name="description" content="Membuat RAB, AHSP, Backup Volume, dan Gambar pekerjaan infrastruktur desa dalam satu file Excel.">
-<link rel="stylesheet" href="style.css?v=a7327a48">
-<link rel="preload" href="data.json?v=a7327a48" as="fetch" crossorigin>
-<script>window.__V="a7327a48";</script>
-<script src="app.js?v=a7327a48" defer></script>
+<link rel="stylesheet" href="style.css?v=980f3fe5">
+<link rel="preload" href="data.json?v=980f3fe5" as="fetch" crossorigin>
+<script>window.__V="980f3fe5";</script>
+<script src="app.js?v=980f3fe5" defer></script>
 </head>
 <body>
-<header><h1>Aplikasi RAB Desa</h1><p>Membuat RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></header>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo" aria-hidden="true">RAB</span><div><h1>Aplikasi RAB Desa</h1><p>Kabupaten Gresik &middot; RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></div></div>
+    <nav class="nav" aria-label="Menu utama"><a href="./" aria-current="page">RAB</a><a href="#cardProyek">Proyek</a></nav>
+  </div>
+</header>
+<div class="notice" role="note"><b>Perhatian:</b> hasil aplikasi ini bahan bantu, bukan acuan resmi. Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait; kesalahan masih mungkin terjadi.</div>
 <main>
   <section class="card" id="cardProyek">
     <h2>Proyek</h2>
@@ -75,6 +81,6 @@
   <div class="barinfo"><strong id="barTotal">Total -</strong><span id="barHarga">Memuat...</span><span class="prog" aria-hidden="true"><i id="barFill"></i></span></div>
   <button id="btnBar" class="primary" type="button">Buat Excel</button>
 </div>
-<footer>Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026 Lampiran VI (Cipta Karya); langsir material juga memakai Tabel B.2 Permen PUPR 8/2023; analisa tambahan di luar SE ditandai di sheet AHSP. Data tersimpan hanya di perangkat Anda.</footer>
+<footer><p class="foot-warn">Hasil perhitungan bukan acuan resmi dan wajib diverifikasi oleh dinas terkait.</p>Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026 Lampiran VI (Cipta Karya); langsir material juga memakai Tabel B.2 Permen PUPR 8/2023; analisa tambahan di luar SE ditandai di sheet AHSP. Data tersimpan hanya di perangkat Anda.</footer>
 </body>
 </html>
