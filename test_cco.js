@@ -96,6 +96,23 @@ uji(
 // 3. jenis lain
 uji('drainase', [bagian('drainase', {})], [bagian('drainase', { L: 150 })]);
 uji('tpt', [bagian('tpt', {})], [bagian('tpt', { L: 80 })]);
+// 3b. semua jenis: ubah dua isian angka pertama (x1,2 dan x0,9)
+for (const k of ['uditch', 'cor', 'box', 'jembatan']) {
+  const sp = spec(k);
+  const num = sp.inputs.filter(i => typeof i.v === 'number' && !i.f).slice(0, 2);
+  const ov = {};
+  num.forEach((i, n) => (ov[i.k] = +(i.v * (n ? 0.9 : 1.2)).toFixed(3)));
+  uji(k, [bagian(k, {})], [bagian(k, ov)]);
+}
+// 3c. pekerjaan hanya ada di satu sisi: plesteran drainase Ya -> Tidak (baris hilang = kurang), Tidak -> Ya (baris baru = tambah)
+for (const [dari, ke, arah] of [['Ya', 'Tidak', 'K'], ['Tidak', 'Ya', 'I']]) {
+  const r = uji('item satu sisi ' + dari + '>' + ke, [bagian('drainase', { pls: dari })], [bagian('drainase', { pls: ke })]);
+  if (r) {
+    let n = 0;
+    for (let row = r.M.first; row <= r.M.last; row++) if (typeof r.ev.get('CCO!' + arah + row) === 'number') n++;
+    lapor(n > 0, 'item satu sisi ' + dari + '>' + ke + ': ada baris ' + (arah === 'K' ? 'kurang' : 'tambah') + ' (' + n + ')');
+  }
+}
 // 4. dua tipe
 uji(
   'dua tipe',
