@@ -29,7 +29,14 @@ const { SH, q, bjOf, norm, satFinal } = require('./names.js');
 
 function init(spec, opts) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'RAB Desa';
+  wb.creator = 'Claude';
+  wb.lastModifiedBy = 'Claude';
+  wb.company = 'Aplikasi RAB Desa';
+  wb.title = 'RAB ' + (spec.pekerjaan || '');
+  wb.subject = 'Rencana Anggaran Biaya - Aplikasi RAB Desa';
+  wb.description = 'Dibuat dengan Aplikasi RAB Desa ' + U.SITUS + '. Bukan acuan resmi; wajib diverifikasi oleh dinas terkait.';
+  wb.created = new Date();
+  wb.modified = wb.created;
   const ws = {};
   for (const k of Object.keys(SH)) ws[k] = wb.addWorksheet(SH[k]);
   const AH = Object.create(opts.AH);

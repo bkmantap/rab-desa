@@ -79,7 +79,29 @@ function widths(ws, arr, start = 1) {
     ws.getColumn(start + i).width = w;
   });
 }
+const SITUS = 'https://bkmantap.github.io/rab-desa/';
+const PERINGATAN =
+  'Dokumen ini dibuat otomatis oleh Aplikasi RAB Desa (' +
+  SITUS +
+  ') dan hanya merupakan bahan bantu penyusunan, bukan acuan resmi. Harga, koefisien, volume, dan perhitungan wajib diverifikasi oleh dinas atau instansi terkait dan pelaksana kegiatan sebelum dipakai. Kesalahan masih mungkin terjadi, dan pengguna bertanggung jawab atas isian serta penggunaan hasilnya.';
+// kotak peringatan di akhir sheet (dua baris: judul dan isi). Mengembalikan baris terakhir yang dipakai.
+function peringatan(ws, row, lastCol) {
+  ws.mergeCells(`A${row}:${lastCol}${row}`);
+  const h = ws.getCell('A' + row);
+  h.value = 'PERHATIAN';
+  h.font = font({ bold: true, color: '9C0006' });
+  h.fill = fillOf('FDE4E7');
+  ws.mergeCells(`A${row + 1}:${lastCol}${row + 1}`);
+  const t = ws.getCell('A' + (row + 1));
+  t.value = PERINGATAN;
+  t.font = font({ size: 10, italic: true, color: '9C0006' });
+  t.fill = fillOf('FDE4E7');
+  t.alignment = { wrapText: true, vertical: 'top' };
+  ws.getRow(row + 1).height = 48;
+  return row + 1;
+}
 function setPrint(ws, o = {}) {
+  ws.headerFooter = { oddFooter: '&L&8Dibuat dengan Aplikasi RAB Desa - ' + SITUS.replace('https://', '') + '&R&8Halaman &P dari &N' };
   ws.pageSetup = Object.assign({ paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, o);
 }
 function dvList(ws, addr, opts) {
@@ -100,7 +122,7 @@ const AMB = {
   fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFE699' } },
   font: { bold: true, color: { argb: 'FF7F6000' } },
 };
-module.exports = {
+module.exports = { SITUS, PERINGATAN, peringatan,
   COLS,
   COLN,
   argb,

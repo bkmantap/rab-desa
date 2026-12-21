@@ -149,3 +149,8 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Uji: `test_proyek.js` (logika) dan `test_proyek_web.js` (jsdom: simpan, buka, muat ulang), masuk `npm test`.
 - GitHub Actions (`.github/workflows/test.yml`): `npm ci`, `npm run build`, pemeriksaan bahwa `docs/` sama dengan hasil build, lalu `npm test` pada setiap push ke main dan pull request.
 
+
+## v2.11 - Tampilan baru, penanda situs, dan peringatan
+- Tampilan web dirapikan: header dengan menu, kartu dan isian lebih lega, tombol dan fokus lebih jelas, tampilan ponsel diperbaiki. Logika dan id elemen tidak berubah.
+- Excel: properti file (pembuat dan terakhir diubah oleh) berisi "Claude" dan tautan https://bkmantap.github.io/rab-desa/; footer cetak semua sheet memuat tautan situs dan nomor halaman.
+- Kotak "PERHATIAN" di akhir sheet RAB, RAB Swakelola, dan Rekap Kebutuhan: hasil bukan acuan resmi, wajib diverifikasi dinas terkait, kesalahan masih mungkin terjadi.
