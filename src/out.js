@@ -489,7 +489,8 @@ function setupSwakelola(X) {
   r -= 3;
   widths(w, [5, 40, 11, 8, 12].concat(Array(15).fill(14), [18]));
   w.views = [{ state: 'frozen', ySplit: X.SECS.length > 1 ? 0 : t0, xSplit: 2 }];
-  setPrint(w, { printArea: `A1:${TC}${r}` });
+  const pe = U.peringatan(w, r + 3, TC);
+  setPrint(w, { printArea: `A1:${TC}${pe}` });
   X.need = X.SECS[0].need;
   X.SW = X.SECS[0].SW;
   X.TC = TC;
@@ -649,7 +650,8 @@ function setupRAB(X) {
   nt.font = font({ size: 9, italic: true, color: '555555' });
   widths(w, [5, 50, 11, 8, 17, 13, 13, 13, 18, 20, 16, 16, 16, 12]);
   w.views = [{ state: 'frozen', ySplit: multi ? 0 : X.SECS[0].rabHead || 0, xSplit: 2 }];
-  setPrint(w, { printArea: `A1:J${r + 2}` });
+  const pe = U.peringatan(w, r + 4, 'J');
+  setPrint(w, { printArea: `A1:J${pe}` });
   X.RABJ = X.SECS[0].RABJ;
 }
 // ---------- Rekap ----------
@@ -790,6 +792,7 @@ function setupRekap(X) {
   });
   r -= 3;
   widths(w, [5, 44, 9, 14, 20, 16, 16, 16, 22]);
-  setPrint(w, { printArea: `A1:I${r}` });
+  const pe = U.peringatan(w, r + 3, 'I');
+  setPrint(w, { printArea: `A1:I${pe}` });
 }
 module.exports = { setupAHSP, makeItems, setupTerbilang, setupSwakelola, setupRAB, setupRekap, LINK };
