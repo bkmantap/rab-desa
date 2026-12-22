@@ -177,7 +177,6 @@ function setupJadwal(X) {
   grid(w, hr, 1, nil, C0 + N - 1, true);
   widths(w, [5, 46, 11, 7, 16, 9, 10, 10, 9]);
   for (let k = 0; k < N; k++) w.getColumn(C0 + k).width = 8;
-  w.views = [{ state: 'frozen', xSplit: 2, ySplit: hr }];
   setPrint(w, { printArea: `A1:${lastC}${g}`, fitToHeight: 1 });
 }
 module.exports = { setupJadwal, usulan, mingguDari, faseDari };

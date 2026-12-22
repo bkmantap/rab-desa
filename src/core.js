@@ -292,7 +292,6 @@ function setupMaster(X) {
     X.T[t.id] = { r1, r2: r - 1, ref: col => q(SH.mka) + '!$' + col + '$' + r1 + ':$' + col + '$' + (r - 1) };
     if (t.widths) widths(w, t.widths);
   }
-  w.views = [{ state: 'frozen', ySplit: 4 }];
   setPrint(w);
 }
 const titleBv = (w, t, sub) => title(w, t, sub);
