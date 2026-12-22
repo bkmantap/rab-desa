@@ -169,3 +169,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 
 ## v2.14 - Backup Volume lebih ringkas
 - Sheet Backup Volume (RAB maupun CCO) kini menampilkan hanya data kegiatan, rekap volume gabungan (bila 2 tipe atau lebih), cek spesifikasi, dan backup volume format RAB untuk tiap tipe. Blok **Data Input** dan **Rincian Perhitungan Volume** disembunyikan otomatis (dikelompokkan; klik tanda + di tepi kiri lembar untuk membuka). Isi sel dan rumus tidak berubah.
+
+## v2.14.1 - Perbaikan berkas Excel (sheet Backup Volume)
+- Perbaikan: pada v2.14 pengaturan baris tersembunyi menghasilkan elemen `outlinePr` dengan urutan yang ditolak Excel, sehingga Excel "memperbaiki" berkas dengan mengosongkan sheet Backup Volume (rumus lain menjadi #VALUE!). Pengaturan itu dihapus; tombol +/- tetap tersedia lewat `outlineLevelRow`.
+- Uji baru: urutan elemen `sheetPr` dan `outlineLevelRow` diperiksa langsung pada XML hasil unduhan (satu tipe dan dua tipe).
