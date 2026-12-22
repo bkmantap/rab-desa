@@ -145,7 +145,6 @@ function setupKebutuhan(X) {
   grid(w, P0 - 1, 1, pe, W0 + N - 1, true);
   widths(w, [5, 44, 8, 14, 12]);
   for (let k = 0; k < N; k++) w.getColumn(W0 + k).width = 9;
-  w.views = [{ state: 'frozen', xSplit: 2, ySplit: 0 }];
   setPrint(w, { printArea: `A1:${lastC}${pe}`, fitToHeight: 0 });
   void jd;
 }

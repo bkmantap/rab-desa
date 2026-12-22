@@ -178,3 +178,6 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Tabel **I.b Backup Volume (format RAB) gabungan** kini menampilkan dimensi (P, L, T, Jlh, Luas, Lain) tiap baris rincian per tipe, merujuk ke tabel per tipe; total per item tetap sama.
 - Baris Data Input dan Rincian Perhitungan tetap tersembunyi, tetapi tanpa pengelompokan baris, jadi tombol "1 2 +" di tepi kiri lembar hilang. Untuk membuka: pilih baris di atas dan di bawahnya, klik kanan, Unhide.
 - Sheet CCO tidak lagi memakai freeze panes.
+
+## v2.15.1 - Tanpa freeze panes
+- Semua sheet Excel (RAB, RAB Swakelola, AHSP, Backup Volume, Rekap, Jadwal, Jadwal Kebutuhan, CCO) tidak lagi memakai freeze panes; tampilan dibiarkan bebas.

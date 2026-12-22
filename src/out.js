@@ -488,7 +488,6 @@ function setupSwakelola(X) {
   });
   r -= 3;
   widths(w, [5, 40, 11, 8, 12].concat(Array(15).fill(14), [18]));
-  w.views = [{ state: 'frozen', ySplit: X.SECS.length > 1 ? 0 : t0, xSplit: 2 }];
   const pe = U.peringatan(w, r + 3, TC);
   setPrint(w, { printArea: `A1:${TC}${pe}` });
   X.need = X.SECS[0].need;
@@ -649,7 +648,6 @@ function setupRAB(X) {
     (multi ? ' K3, pembersihan lokasi, dan pembulatan hanya satu per tabel (tabel I dan tabel II masing-masing satu total kegiatan).' : '');
   nt.font = font({ size: 9, italic: true, color: '555555' });
   widths(w, [5, 50, 11, 8, 17, 13, 13, 13, 18, 20, 16, 16, 16, 12]);
-  w.views = [{ state: 'frozen', ySplit: multi ? 0 : X.SECS[0].rabHead || 0, xSplit: 2 }];
   const pe = U.peringatan(w, r + 4, 'J');
   setPrint(w, { printArea: `A1:J${pe}` });
   X.RABJ = X.SECS[0].RABJ;

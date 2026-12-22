@@ -122,7 +122,6 @@ function setupHarga(X) {
     });
   }
   w.getRow(4).height = 42;
-  w.views = [{ state: 'frozen', ySplit: 4 }];
   setPrint(w);
   langsirTabel(X, w, r + 3, rowsLg, K);
   X.HP = k => q(SH.hs) + '!$U$' + X.hrow[k];
