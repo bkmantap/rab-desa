@@ -93,6 +93,27 @@ const uji = (nama, awalP, ccoP) => {
   console.log('   cek pagu awal/cco: ' + g('G' + M.rC) + ' / ' + g('R' + M.rC) + ', selisih ' + Math.round(g('G' + M.rS)) + ' / ' + Math.round(g('R' + M.rS)));
   return { Xc, ev, M };
 };
+// 0. struktur XML: urutan elemen sheetPr sesuai skema (Excel menolak outlinePr setelah pageSetUpPr), outlineLevelRow terisi
+async function ujiXml() {
+  const JSZip = require('jszip');
+  for (const [nama, P] of [
+    ['satu tipe', [bagian('paving', {})]],
+    ['dua tipe', [bagian('paving', {}), bagian('drainase', {})]],
+  ]) {
+    const X = bangun(P, null);
+    const zip = await JSZip.loadAsync(await X.wb.xlsx.writeBuffer());
+    let salah = 0,
+      adaOutline = false;
+    for (const f of Object.keys(zip.files).filter(f => /^xl\/worksheets\/sheet\d+\.xml$/.test(f))) {
+      const x = await zip.file(f).async('string');
+      const sp = /<sheetPr>(.*?)<\/sheetPr>/.exec(x);
+      if (sp && /<pageSetUpPr[^>]*\/><outlinePr/.test(sp[1])) salah++;
+      if (/<row [^>]*outlineLevel="1"/.test(x)) adaOutline = /outlineLevelRow="1"/.test(x);
+    }
+    lapor(salah === 0, nama + ': urutan elemen sheetPr sesuai skema (' + salah + ' salah)');
+    lapor(adaOutline, nama + ': sheetFormatPr outlineLevelRow=1 untuk baris yang dikelompokkan');
+  }
+}
 // 1. paving seperti contoh: 151,45 x 3,5 menjadi 170,5 x 3, tebal 6 cm
 uji(
   'paving',
@@ -130,5 +151,7 @@ uji(
   [bagian('paving', { L: 100 }), bagian('drainase', {})],
   [bagian('paving', { L: 120 }), bagian('drainase', { L: 90 })],
 );
-console.log(gagal ? 'GAGAL ' + gagal : 'SEMUA LULUS');
-process.exit(gagal ? 1 : 0);
+ujiXml().then(() => {
+  console.log(gagal ? 'GAGAL ' + gagal : 'SEMUA LULUS');
+  process.exit(gagal ? 1 : 0);
+});

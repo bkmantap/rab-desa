@@ -241,7 +241,7 @@ function setupBackup(X) {
     title(
       w,
       spec.bvTitle,
-      spec.bvSub || 'Data input dan rincian perhitungan disembunyikan; klik tanda + di tepi kiri lembar untuk membuka. Ukuran dalam meter. Notasi lihat gambar.',
+      spec.bvSub || 'Data input dan rincian perhitungan disembunyikan; klik tanda + di tepi kiri lembar (di bawah blok yang disembunyikan) untuk membuka. Ukuran dalam meter. Notasi lihat gambar.',
     );
     t0 = hdrBlock(X, w, 'M');
   }
@@ -378,7 +378,8 @@ function setupBackup(X) {
   }
   grid(w, r_calc, 1, rr - 1, 13, true);
   // Data Input dan Rincian Perhitungan disembunyikan (dikelompokkan, bisa dibuka lewat tanda + di tepi kiri)
-  w.properties.outlineProperties = { summaryBelow: false };
+  // jangan set outlineProperties: ExcelJS menulis <outlinePr> setelah <pageSetUpPr> (urutan skema salah) sehingga Excel memperbaiki berkas
+  w.properties.outlineLevelRow = 1;
   for (const [a, b] of [
     [t0, rAfter],
     [r_calc, rr - 1],
