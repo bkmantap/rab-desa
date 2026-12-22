@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 :root{--bg:#f3f6fa;--ink:#1b2733;--pri:#1f4e78;--line:#d0d9e3;--muted:#55677a;--ok:#1e7b34;--okbg:#e3f3e6;--bad:#a4001d;--badbg:#fde4e7;--amb:#7f6000;--ambbg:#fff2cc}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
@@ -161,3 +162,33 @@ input.diubah,select.diubah{background:#fff2cc;border-color:#e0a800}
 .hargascroll{max-height:340px;overflow:auto;margin:8px 0}
 .hargascroll td input{min-height:36px;padding:6px 10px;width:100%;min-width:120px;text-align:right}
 .hargascroll .tbl td.n{text-align:right;white-space:nowrap}
+
+/* ===== Tema BK Mantap (selaras dengan aplikasi BK Mantap) ===== */
+:root{--bg:#FAFAFA;--ink:#18181B;--pri:#2563EB;--pri2:#1D4ED8;--soft:#EFF6FF;--line:#E4E4E7;--muted:#52525B;--ok:#16A34A;--okbg:#F0FDF4;--bad:#DC2626;--badbg:#FEF2F2;--amb:#A16207;--ambbg:#FFF7ED;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px rgba(0,0,0,.06)}
+body{font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.top h1,.card h2,.card h3,fieldset.grp legend,.bagcco>summary{font-family:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif}
+.top{background:linear-gradient(135deg,#1D4ED8,#2563EB)}
+.brand .logo{color:#2563EB}
+.notice{background:#FFF7ED;color:#92400E;border-bottom:1px solid #FED7AA}
+.card h2{border-bottom:2px solid var(--soft);color:var(--ink)}
+.card h3{color:var(--ink)}
+label{color:#3F3F46}
+input,select{background:#fff;border-color:var(--line)}
+input:hover,select:hover{border-color:#A1A1AA}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.22)}
+button:focus-visible,.btnlike:focus-within{outline:3px solid rgba(37,99,235,.4)}
+button.primary{background:linear-gradient(135deg,#2563EB,#1D4ED8);box-shadow:0 3px 10px rgba(37,99,235,.3)}
+button.primary:hover:not(:disabled){box-shadow:0 5px 14px rgba(37,99,235,.4)}
+.sec{border-color:var(--pri);color:var(--pri)}.sec:hover{background:var(--soft)}
+.tabs button,.petabar button{color:var(--pri)}.tabs button:hover:not(.on){background:var(--soft)}
+.tbl thead th{background:#2563EB}
+.tbl tr.grp th{background:#EFF6FF;color:#1D4ED8}
+.tbl tbody tr:hover td{background:#F8FAFF}
+.stdbox{background:var(--soft);border-color:#BFDBFE}
+fieldset.grp{background:#fff}
+.kode{background:#EFF6FF;color:#1D4ED8}
+#bar{border-top:2px solid var(--pri);box-shadow:0 -6px 20px rgba(0,0,0,.10)}
+.pin.a{background:#2563EB}
+.read{color:#1D4ED8}.hint.strong{color:#1D4ED8}
+.bagcco>summary{color:var(--ink)}
+.foot-warn{color:#B91C1C}
