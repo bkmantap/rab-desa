@@ -300,7 +300,6 @@ function setupCCO(X) {
   sg('G', 'K', ['Mengetahui,', 'Kepala Desa'], 13);
   sg('N', 'R', ['Dibuat oleh,', 'Pelaksana Kegiatan'], 11);
   const pe = U.peringatan(w, r + 8, 'R');
-  w.views = [{ state: 'frozen', ySplit: nm, xSplit: 2 }];
   setPrint(w, { printArea: `A1:R${pe}`, fitToHeight: 0 });
   X.META.cco = { first, last, rJ, rB, rP, rS, rC, n: dipakai.length };
 }

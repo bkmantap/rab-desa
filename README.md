@@ -173,3 +173,8 @@ lalu unggah ulang folder `docs/` ke GitHub.
 ## v2.14.1 - Perbaikan berkas Excel (sheet Backup Volume)
 - Perbaikan: pada v2.14 pengaturan baris tersembunyi menghasilkan elemen `outlinePr` dengan urutan yang ditolak Excel, sehingga Excel "memperbaiki" berkas dengan mengosongkan sheet Backup Volume (rumus lain menjadi #VALUE!). Pengaturan itu dihapus; tombol +/- tetap tersedia lewat `outlineLevelRow`.
 - Uji baru: urutan elemen `sheetPr` dan `outlineLevelRow` diperiksa langsung pada XML hasil unduhan (satu tipe dan dua tipe).
+
+## v2.15 - Backup Volume gabungan, tanpa tombol pengelompokan, CCO tanpa freeze
+- Tabel **I.b Backup Volume (format RAB) gabungan** kini menampilkan dimensi (P, L, T, Jlh, Luas, Lain) tiap baris rincian per tipe, merujuk ke tabel per tipe; total per item tetap sama.
+- Baris Data Input dan Rincian Perhitungan tetap tersembunyi, tetapi tanpa pengelompokan baris, jadi tombol "1 2 +" di tepi kiri lembar hilang. Untuk membuka: pilih baris di atas dan di bawahnya, klik kanan, Unhide.
+- Sheet CCO tidak lagi memakai freeze panes.

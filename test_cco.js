@@ -108,10 +108,10 @@ async function ujiXml() {
       const x = await zip.file(f).async('string');
       const sp = /<sheetPr>(.*?)<\/sheetPr>/.exec(x);
       if (sp && /<pageSetUpPr[^>]*\/><outlinePr/.test(sp[1])) salah++;
-      if (/<row [^>]*outlineLevel="1"/.test(x)) adaOutline = /outlineLevelRow="1"/.test(x);
+      if (/outlineLevel="[1-7]"/.test(x) || /outlineLevelRow="[1-7]"/.test(x)) adaOutline = true;
     }
     lapor(salah === 0, nama + ': urutan elemen sheetPr sesuai skema (' + salah + ' salah)');
-    lapor(adaOutline, nama + ': sheetFormatPr outlineLevelRow=1 untuk baris yang dikelompokkan');
+    lapor(!adaOutline, nama + ': tidak ada pengelompokan baris (tanpa tombol 1 2 + di tepi kiri)');
   }
 }
 // 1. paving seperti contoh: 151,45 x 3,5 menjadi 170,5 x 3, tebal 6 cm
