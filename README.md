@@ -152,7 +152,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 
 ## v2.11 - Tampilan baru, penanda situs, dan peringatan
 - Tampilan web dirapikan: header dengan menu, kartu dan isian lebih lega, tombol dan fokus lebih jelas, tampilan ponsel diperbaiki. Logika dan id elemen tidak berubah.
-- Excel: properti file (pembuat dan terakhir diubah oleh) berisi "Claude" dan tautan https://bkmantap.github.io/rab-desa/; footer cetak semua sheet memuat tautan situs dan nomor halaman.
+- Excel: properti file (pembuat dan terakhir diubah oleh) berisi nama instansi (sejak v2.13: DCKPKP Kab. Gresik) dan tautan https://bkmantap.github.io/rab-desa/; footer cetak semua sheet memuat tautan situs dan nomor halaman.
 - Kotak "PERHATIAN" di akhir sheet RAB, RAB Swakelola, dan Rekap Kebutuhan: hasil bukan acuan resmi, wajib diverifikasi dinas terkait, kesalahan masih mungkin terjadi.
 
 ## v2.12 - Halaman CCO (Contract Change Order)
@@ -160,3 +160,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Pagu dianggap tetap. Ringkasan dan sheet CCO memuat cek pagu: OK bila total dibulatkan tidak melebihi pagu lebih dari 0,01% dan tidak kurang lebih dari 1%.
 - Excel: sheet **CCO** (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO, daftar ukuran yang berubah, alasan perubahan, tanda tangan, peringatan) ditambah semua sheet RAB untuk ukuran setelah perubahan. Kolom awal berisi nilai tetap dari RAB awal; kolom CCO berupa rumus ke sheet RAB.
 - Sheet lain tidak berubah (diuji sel demi sel). Uji: `test_cco.js` dan `test_cco_web.js`.
+
+## v2.13 - Revisi CCO dan author
+- CCO: kartu **Ubah harga satuan (opsional)** (ringkas, tertutup secara bawaan) untuk mengganti harga bahan, upah, atau alat; perubahan harga ikut dihitung sebagai pekerjaan tambah atau kurang dan dicatat di tabel "Perubahan harga satuan" pada sheet CCO.
+- CCO: bilah total di bagian bawah halaman (selalu terlihat) berisi total RAB CCO, total RAB awal, dan selisihnya; tombol Buat Excel CCO dipindah ke bilah itu.
+- CCO: teks status diganti menjadi "Selisih RAB awal dan RAB CCO". Peringatan pagu hanya muncul bila total CCO melebihi pagu.
+- Excel: properti pembuat dan terakhir diubah oleh kini "DCKPKP Kab. Gresik" (sebelumnya "Claude").

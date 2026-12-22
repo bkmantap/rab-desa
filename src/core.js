@@ -29,8 +29,8 @@ const { SH, q, bjOf, norm, satFinal } = require('./names.js');
 
 function init(spec, opts) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Claude';
-  wb.lastModifiedBy = 'Claude';
+  wb.creator = 'DCKPKP Kab. Gresik';
+  wb.lastModifiedBy = 'DCKPKP Kab. Gresik';
   wb.company = 'Aplikasi RAB Desa';
   wb.title = 'RAB ' + (spec.pekerjaan || '');
   wb.subject = 'Rencana Anggaran Biaya - Aplikasi RAB Desa';

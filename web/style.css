@@ -157,3 +157,7 @@ input.diubah,select.diubah{background:#fff2cc;border-color:#e0a800}
 .tbl td.tmb{color:#1e7b34;font-weight:600}.tbl td.krg{color:#a4001d;font-weight:600}
 .nav a[aria-current=page]{pointer-events:none}
 .bagisi{counter-reset:g}
+.halaman-cco{padding-bottom:84px}
+.hargascroll{max-height:340px;overflow:auto;margin:8px 0}
+.hargascroll td input{min-height:36px;padding:6px 10px;width:100%;min-width:120px;text-align:right}
+.hargascroll .tbl td.n{text-align:right;white-space:nowrap}

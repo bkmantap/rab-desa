@@ -172,6 +172,15 @@ function bangun(E, A, st, parts, o = {}) {
     if (std != null) hs.getCell('W' + h.r).value = std;
     if (SAMA[h.sk] && std != null) HARGA[h.sk] = std;
   }
+  // harga semula (sebelum diganti) lalu penggantian harga satuan (opsional, dipakai CCO)
+  const harga = rows.map(h => ({ sk: h.sk, disp: h.disp, sat: h.sat, jenis: h.jenis, asli: HARGA[h.sk] != null ? HARGA[h.sk] : null }));
+  if (o.harga)
+    for (const h of rows) {
+      const v = o.harga[h.sk];
+      if (v === undefined || v === null || String(v).trim() === '') continue;
+      const n = parseRupiah(v);
+      if (!isNaN(n) && n >= 0) HARGA[h.sk] = n;
+    }
   for (const h of rows) {
     if (HARGA[h.sk] != null) hs.getCell('F' + h.r).value = HARGA[h.sk];
     if (PPN[h.sk]) hs.getCell('G' + h.r).value = PPN[h.sk];
@@ -186,7 +195,7 @@ function bangun(E, A, st, parts, o = {}) {
   }
   if (HARGA.ls != null) hs.getCell(cellOf(X.LS)).value = HARGA.ls;
   ev.reset();
-  return { X, ev, info };
+  return { X, ev, info, harga };
 }
 
 module.exports = { SPECS, NAMA, getSpec, valsFrom, optsOf, parseNum, parseRupiah, keadaanDari, bangun };

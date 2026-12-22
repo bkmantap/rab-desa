@@ -60,8 +60,14 @@ const fire = (w, e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
   dset(0, 'Pavingisasi Jalan Dusun');
   dset(2, '100.000.000');
   await sleep(300);
-  const sama = D1.getElementById('btnSama');
-  if (sama) sama.click();
+  // isi harga: setiap baris harga diberi nilai (Rp 10.000 + 1.000 x nomor baris)
+  [...D1.querySelectorAll('#hargaBody tr')]
+    .filter(tr => tr.querySelector('input[type=text]'))
+    .forEach((tr, i) => {
+      const x = tr.querySelector('input[type=text]');
+      x.value = String(10000 + 1000 * i);
+      fire(w1, x, 'input');
+    });
   await sleep(300);
   D1.getElementById('btnSimpanProyek').click();
   const teks = String(cap1.parts[0]);
@@ -89,6 +95,16 @@ const fire = (w, e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
   cek('ringkasan memuat total CCO dan pekerjaan yang berubah', /Total RAB CCO/.test(ring) && /Pekerjaan yang berubah/.test(ring));
   cek('kotak yang diubah diberi tanda', c('L').classList.contains('diubah') && c('Bj').classList.contains('diubah'));
   cek('tombol Buat aktif', !D2.getElementById('btnBuat').disabled);
+  cek('bilah bawah menampilkan total CCO', /RAB CCO Rp [\d.]+/.test(D2.getElementById('barTotal').textContent) && /selisih/.test(D2.getElementById('barHarga').textContent), D2.getElementById('barTotal').textContent + ' | ' + D2.getElementById('barHarga').textContent);
+  cek('teks status: selisih RAB awal dan RAB CCO', /Selisih RAB awal dan RAB CCO/.test(ring) && !/Cek pagu RAB CCO/.test(ring));
+  const hin = [...D2.querySelectorAll('#tblHarga tbody tr')].find(tr => /paving/i.test(tr.dataset.cari)).querySelector('input');
+  cek('daftar harga satuan tersedia', !!hin && D2.querySelectorAll('#tblHarga tbody tr').length > 5, D2.querySelectorAll('#tblHarga tbody tr').length + ' baris');
+  const totalSebelum = D2.getElementById('barTotal').textContent;
+  hin.value = '999.999';
+  fire(w2, hin, 'input');
+  await sleep(900);
+  cek('harga diubah: penanda dan jumlah muncul', /1 harga diubah/.test(D2.getElementById('cntHarga').textContent), D2.getElementById('cntHarga').textContent);
+  cek('harga diubah: total CCO berubah', D2.getElementById('barTotal').textContent !== totalSebelum, totalSebelum + ' -> ' + D2.getElementById('barTotal').textContent);
   D2.getElementById('cAlasan').value = 'Menyesuaikan kondisi lapangan';
   fire(w2, D2.getElementById('cAlasan'), 'input');
   await sleep(700);
@@ -103,7 +119,10 @@ const fire = (w, e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
   let alasan = false;
   ws.eachRow(r => r.eachCell(cl => (alasan = alasan || cl.value === 'Menyesuaikan kondisi lapangan')));
   cek('alasan perubahan tercetak di sheet CCO', alasan);
-  cek('author Claude', wb.creator === 'Claude');
+  let judulHarga = false;
+  ws.eachRow(r => r.eachCell(cl => (judulHarga = judulHarga || cl.value === 'PERUBAHAN HARGA SATUAN')));
+  cek('tabel perubahan harga tercetak di sheet CCO', judulHarga);
+  cek('author DCKPKP Kab. Gresik', wb.creator === 'DCKPKP Kab. Gresik' && wb.lastModifiedBy === 'DCKPKP Kab. Gresik');
   // berkas rusak ditolak
   const bad = new w2.File(['{"bukan":"proyek"}'], 'x.json');
   Object.defineProperty(inp, 'files', { value: [bad], configurable: true });

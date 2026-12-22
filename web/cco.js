@@ -24,6 +24,9 @@ let E = null,
   CCS = [], // bagian untuk CCO (salinan yang diubah)
   AWAL = null; // { awal, info }
 let timer = 0;
+let HOV = {}; // penggantian harga: kunci harga -> teks
+const KAM = new Map(); // kunci harga -> {disp, sat, asli}
+let HSIG = '';
 
 function loadEngine() {
   return new Promise((res, rej) => {
@@ -162,6 +165,76 @@ function hitungJumlah() {
 }
 
 // ---------- perhitungan ----------
+function hargaUbah() {
+  const out = [];
+  for (const sk of Object.keys(HOV)) {
+    const n = B.parseRupiah(HOV[sk]);
+    const k = KAM.get(sk);
+    if (isNaN(n) || !k) continue;
+    if (k.asli != null && Math.abs(k.asli - n) < 0.005) continue;
+    out.push({ label: k.disp + (k.sat ? ' (' + k.sat + ')' : ''), awal: k.asli, cco: n });
+  }
+  return out;
+}
+const ccoOpts = info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim(), harga: hargaUbah() });
+function hargaTabel(rows) {
+  rows.forEach(h => KAM.set(h.sk, { disp: h.disp, sat: h.sat, asli: h.asli }));
+  const urut = { bahan: 0, upah: 1, alat: 2 };
+  const sorted = rows.slice().sort((a, b) => (urut[a.jenis] ?? 3) - (urut[b.jenis] ?? 3) || a.disp.localeCompare(b.disp, 'id'));
+  const sig = sorted.map(h => h.sk).join('|');
+  if (sig === HSIG) return;
+  HSIG = sig;
+  const tb = $('tblHarga').querySelector('tbody');
+  tb.innerHTML = '';
+  sorted.forEach(h => {
+    const c = el('input', { type: 'text', inputMode: 'numeric', autocomplete: 'off', value: HOV[h.sk] || '', placeholder: 'tetap' });
+    c.setAttribute('aria-label', 'Harga menjadi: ' + h.disp);
+    const tr = el('tr', {}, [
+      el('td', { textContent: h.disp }),
+      el('td', { textContent: h.sat || '' }),
+      el('td', { className: 'n', textContent: h.asli == null ? '-' : fmt(h.asli, 0) }),
+      el('td', {}, [c]),
+    ]);
+    tr.dataset.cari = h.disp.toLowerCase();
+    const tandai = () => {
+      const v = c.value.trim();
+      const n = B.parseRupiah(v);
+      c.classList.toggle('diubah', v !== '' && !isNaN(n) && (h.asli == null || Math.abs(h.asli - n) > 0.005));
+    };
+    c.addEventListener('input', () => {
+      const v = c.value.trim();
+      if (v === '') delete HOV[h.sk];
+      else HOV[h.sk] = v;
+      tandai();
+      hitungHarga();
+      jadwalkan();
+    });
+    tandai();
+    tb.append(tr);
+  });
+  cariHarga();
+  hitungHarga();
+}
+function hitungHarga() {
+  const n = document.querySelectorAll('#tblHarga input.diubah').length;
+  $('cntHarga').textContent = n ? n + ' harga diubah' : '';
+}
+function cariHarga() {
+  const q = $('cariHarga').value.trim().toLowerCase();
+  $('tblHarga')
+    .querySelectorAll('tbody tr')
+    .forEach(tr => (tr.hidden = q !== '' && !tr.dataset.cari.includes(q)));
+}
+function isiBar(total, awal) {
+  if (total == null) {
+    $('barTotal').textContent = 'RAB CCO -';
+    $('barHarga').textContent = 'Periksa isian';
+    return;
+  }
+  const sel = total - awal;
+  $('barTotal').textContent = 'RAB CCO ' + rp(total);
+  $('barHarga').textContent = 'RAB awal ' + rp(awal) + ' \u00b7 selisih ' + (sel > 0 ? '+' : sel < 0 ? '-' : '') + rp(Math.abs(sel));
+}
 function jadwalkan() {
   clearTimeout(timer);
   $('btnBuat').disabled = true;
@@ -175,14 +248,17 @@ function hitung() {
   st.className = 'status';
   const P = B.bangun(E, A, ST, CCS, {
     pagu: pagu(),
-    cco: info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim() }),
+    harga: HOV,
+    cco: ccoOpts,
   });
   if (P.errors) {
+    isiBar(null);
     st.className = 'status err';
     st.textContent = 'Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.';
     out.innerHTML = '';
     return;
   }
+  hargaTabel(P.harga);
   const M = P.X.META.cco;
   if (!M) {
     out.innerHTML = '<p class="hint">Sheet CCO tidak dapat dibuat untuk isian ini.</p>';
@@ -204,13 +280,12 @@ function hitung() {
   baris('Pekerjaan tambah', rp(tambah));
   baris('Pekerjaan kurang', rp(kurang));
   baris('Selisih CCO terhadap pagu', (nm('R', M.rS) > 0 ? '+' : '') + rp(nm('R', M.rS)));
-  const ok = cekC === 'OK';
-  const status = el('p', { className: ok ? 'okmsg' : 'warn', role: 'status' });
+  const selAC = nm('R', M.rB) - nm('G', M.rB);
+  isiBar(nm('R', M.rB), nm('G', M.rB));
+  const status = el('p', { className: 'okmsg', role: 'status' });
   status.textContent =
-    'Cek pagu RAB CCO: ' +
-    cekC +
-    (cekC === 'MELEBIHI PAGU' ? '. Total CCO melebihi pagu; kurangi volume atau periksa kembali ukuran.' : '') +
-    (cekA !== 'OK' ? ' (RAB awal: ' + cekA + ')' : '');
+    'Selisih RAB awal dan RAB CCO: ' + (selAC > 0 ? 'naik ' : selAC < 0 ? 'turun ' : '') + rp(Math.abs(selAC)) + (selAC === 0 ? ' (tidak ada selisih).' : '.');
+  const pagu2 = cekC === 'MELEBIHI PAGU' ? el('p', { className: 'warn', role: 'alert', textContent: 'Perhatian: total RAB CCO melebihi pagu. Kurangi volume atau periksa kembali ukuran dan harga.' }) : null;
   // baris yang berubah
   const rows = [];
   for (let r = M.first; r <= M.last; r++) {
@@ -238,6 +313,7 @@ function hitung() {
   tb.append(tbd);
   out.innerHTML = '';
   out.append(dl, status);
+  if (pagu2) out.append(pagu2);
   if (rows.length) out.append(el('h3', { textContent: 'Pekerjaan yang berubah' }), el('div', { className: 'scroll' }, [tb]));
   else out.append(el('p', { className: 'hint', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
   $('btnBuat').disabled = false;
@@ -252,11 +328,15 @@ async function mulai(snap) {
     await muatData();
     ST = B.keadaanDari(snap);
     CCS = ST.parts.map(p => ({ kind: p.kind, label: p.label, strs: Object.assign({}, p.strs) }));
+    HOV = {};
+    HSIG = '';
+    KAM.clear();
     $('cPagu').value = ST.data['2'] || '';
     $('cAlasan').value = '';
     const Pa = B.bangun(E, A, ST, ST.parts, { pagu: pagu() });
     if (Pa.errors) throw new Error('Isian RAB awal tidak terbaca: ' + Pa.errors.join(', '));
     AWAL = { awal: CC.ambilAwal(Pa.X, Pa.ev), info: Pa.info };
+    Pa.harga.forEach(h => KAM.set(h.sk, { disp: h.disp, sat: h.sat, asli: h.asli }));
     const d = ST.data;
     const il = $('infoProyek');
     il.innerHTML = '';
@@ -340,7 +420,8 @@ async function buat() {
       pagu: pagu(),
       canvas: (w, h) => el('canvas', { width: w, height: h }),
       peta,
-      cco: info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim() }),
+      harga: HOV,
+      cco: ccoOpts,
     });
     if (P.errors) throw new Error('Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.');
     const buf = await P.X.wb.xlsx.writeBuffer();
@@ -372,6 +453,12 @@ function start() {
   $('cPagu').addEventListener('input', jadwalkan);
   $('cAlasan').addEventListener('input', jadwalkan);
   $('btnBuat').addEventListener('click', buat);
+  $('cariHarga').addEventListener('input', cariHarga);
+  $('btnHargaKembali').addEventListener('click', () => {
+    HOV = {};
+    HSIG = '';
+    hitung();
+  });
   $('btnKembali').addEventListener('click', () => {
     if (!ST) return;
     CCS = ST.parts.map(p => ({ kind: p.kind, label: p.label, strs: Object.assign({}, p.strs) }));
