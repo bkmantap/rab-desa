@@ -89,7 +89,7 @@ function build(parts, opts) {
   const checks = [];
   // sheet Backup Volume: rekap gabungan volume di atas, lalu satu tabel lengkap per tipe
   const wbv = ws.bv;
-  const fmtItems = p => (p.spec.format || []).filter(f => f.item).map(f => ({ label: f.label, unit: f.unit, key: f.key }));
+  const fmtItems = p => (p.spec.format || []).filter(f => f.item).map(f => ({ label: f.label, unit: f.unit, key: f.key, lines: f.lines || [] }));
   const uni = [];
   parts.forEach(p =>
     fmtItems(p).forEach(f => uni.some(u => u.label === f.label && u.unit === f.unit) || uni.push({ label: f.label, unit: f.unit })),
@@ -184,10 +184,28 @@ function build(parts, opts) {
       parts.forEach((p, i) => {
         const f = fmtItems(p).find(x => x.label === u.label && x.unit === u.unit);
         if (!f || !p.st.VF[f.key]) return;
-        put2(wbv, 'B' + rr, 'Tipe ' + (i + 1) + (p.label ? ' - ' + p.label : ''), { al: { wrapText: true } });
-        put2(wbv, 'L' + rr, '=' + p.st.VF[f.key], { fmt: '#,##0.000' });
-        put2(wbv, 'M' + rr, u.unit);
-        rr++;
+        // salin tiap baris rincian tipe ini (dimensi P, L, T, Jlh, Luas, Lain) dengan merujuk ke tabel per tipe
+        const ref = p.st.VF[f.key];
+        const pre = ref.slice(0, ref.lastIndexOf('!') + 1);
+        const tot = parseInt(/\$L\$(\d+)$/.exec(ref)[1], 10);
+        const n0 = f.lines.length;
+        const tp = 'Tipe ' + (i + 1) + (p.label ? ' - ' + p.label : '');
+        if (!n0) {
+          put2(wbv, 'B' + rr, tp, { al: { wrapText: true } });
+          put2(wbv, 'L' + rr, '=' + ref, { fmt: '#,##0.000' });
+          put2(wbv, 'M' + rr, u.unit);
+          rr++;
+          return;
+        }
+        f.lines.forEach((l, k) => {
+          const src = tot - n0 + k;
+          put2(wbv, 'B' + rr, tp + (l.sub ? ': ' + l.sub : ''), { al: { wrapText: true } });
+          for (const col of 'CDEFGHIJK')
+            put2(wbv, col + rr, l.dims && l.dims[col] ? `=${pre}${col}${src}` : null, { fmt: '#,##0.000' });
+          put2(wbv, 'L' + rr, `=IF(COUNT(C${rr}:K${rr})=0,0,PRODUCT(C${rr}:G${rr},I${rr}:K${rr})*IF(H${rr}="",1,PI()/4*H${rr}^2))`, { fmt: '#,##0.000' });
+          put2(wbv, 'M' + rr, u.unit);
+          rr++;
+        });
       });
       put2(wbv, 'K' + rr, 'total =', { bold: true, al: { horizontal: 'right' } });
       put2(wbv, 'L' + rr, `=SUM(L${first}:L${rr - 1})`, { bold: true, fmt: '#,##0.000' });

@@ -16,7 +16,7 @@ module.exports = AH => {
     pekerjaan: 'Jembatan Cor Beton',
     bvTitle: 'BACKUP VOLUME - JEMBATAN COR BETON',
     bvSub:
-      'Data input dan rincian perhitungan disembunyikan; klik tanda + di tepi kiri lembar (di bawah blok yang disembunyikan) untuk membuka. Dimensi dan tulangan WAJIB mengikuti hitungan struktur. Ukuran dalam meter.',
+      'Data input dan rincian perhitungan disembunyikan; pilih baris di atas dan di bawahnya, klik kanan, Unhide untuk membuka. Dimensi dan tulangan WAJIB mengikuti hitungan struktur. Ukuran dalam meter.',
     gbLabel: 'BENTANG JEMBATAN',
     gbLenKey: 'Lb',
     detailTitle: 'DETAIL PERLETAKAN ELASTOMER',
