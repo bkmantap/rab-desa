@@ -140,6 +140,24 @@ function setupCCO(X) {
     r++;
   }
   r++;
+  const hg = opt.harga || [];
+  if (hg.length) {
+    put(w, 'A' + r, 'PERUBAHAN HARGA SATUAN', { bold: true, border: false });
+    r++;
+    hd('B' + r, 'Bahan / upah / alat');
+    hd('C' + r, 'Semula (Rp)');
+    w.mergeCells(`C${r}:D${r}`);
+    hd('E' + r, 'Menjadi (Rp)');
+    r++;
+    for (const d of hg) {
+      put(w, 'B' + r, d.label, { al: WRAP });
+      w.mergeCells(`C${r}:D${r}`);
+      put(w, 'C' + r, d.awal, { fill: FILL.gry, fmt: RP2 });
+      put(w, 'E' + r, d.cco, { fmt: RP2 });
+      r++;
+    }
+    r++;
+  }
   put(w, 'A' + r, 'Alasan perubahan', { bold: true, border: false });
   w.mergeCells(`A${r}:B${r}`);
   w.mergeCells(`C${r}:L${r}`);

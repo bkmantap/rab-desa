@@ -40,14 +40,27 @@
       <p class="hint">Tiap isian menampilkan nilai <b>semula</b> dari RAB awal. Ubah hanya kotak yang berubah; kotak yang berubah diberi warna. Isian lain tetap sama dengan RAB awal.</p>
       <div id="formCco"></div>
       <div class="row"><button type="button" id="btnKembali" class="sec">Kembalikan semua ke ukuran awal</button></div>
+      <details class="bagcco" id="hargaBox">
+        <summary>Ubah harga satuan (opsional)<span class="cnt" id="cntHarga"></span></summary>
+        <div class="bagisi">
+          <p class="hint">Isi hanya harga yang berubah (bahan, upah, atau alat). Kolom kosong berarti harga tetap sama dengan RAB awal. Perubahan harga ikut dihitung sebagai pekerjaan tambah atau kurang.</p>
+          <div class="field"><label for="cariHarga">Cari</label><input id="cariHarga" type="search" autocomplete="off" placeholder="Ketik nama bahan, upah, atau alat"></div>
+          <div class="scroll hargascroll"><table class="tbl" id="tblHarga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Harga semula (Rp)</th><th>Harga menjadi (Rp)</th></tr></thead><tbody></tbody></table></div>
+          <div class="row"><button type="button" id="btnHargaKembali" class="sec">Kembalikan semua harga ke semula</button></div>
+        </div>
+      </details>
     </section>
     <section class="card">
       <h2>4. Hasil perbandingan</h2>
       <p id="ringStatus" class="status" aria-live="polite"></p>
       <div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div>
     </section>
-    <section class="card"><button id="btnBuat" class="primary" type="button" disabled>Buat file Excel CCO</button><p id="status" class="status" aria-live="polite"></p>
-    <p class="hint">File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO) dan seluruh sheet RAB untuk ukuran setelah perubahan.</p></section>
+    <section class="card"><p id="status" class="status" aria-live="polite"></p>
+    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO) dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
+    <div id="bar" role="region" aria-label="Ringkasan total CCO">
+      <div class="barinfo"><strong id="barTotal">RAB CCO -</strong><span id="barHarga">Memuat...</span></div>
+      <button id="btnBuat" class="primary" type="button" disabled>Buat Excel CCO</button>
+    </div>
   </div>
 </main>
 <footer><p class="foot-warn">Hasil perhitungan bukan acuan resmi dan wajib diverifikasi oleh dinas terkait.</p>Data diproses di perangkat Anda dan tidak dikirim ke server.</footer>
