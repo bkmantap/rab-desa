@@ -241,7 +241,7 @@ function setupBackup(X) {
     title(
       w,
       spec.bvTitle,
-      spec.bvSub || 'Isi sel KUNING. Contoh isian; ganti sesuai gambar rencana. Ukuran dalam meter. Notasi lihat gambar di kanan.',
+      spec.bvSub || 'Data input dan rincian perhitungan disembunyikan; klik tanda + di tepi kiri lembar untuk membuka. Ukuran dalam meter. Notasi lihat gambar.',
     );
     t0 = hdrBlock(X, w, 'M');
   }
@@ -377,6 +377,17 @@ function setupBackup(X) {
     rr++;
   }
   grid(w, r_calc, 1, rr - 1, 13, true);
+  // Data Input dan Rincian Perhitungan disembunyikan (dikelompokkan, bisa dibuka lewat tanda + di tepi kiri)
+  w.properties.outlineProperties = { summaryBelow: false };
+  for (const [a, b] of [
+    [t0, rAfter],
+    [r_calc, rr - 1],
+  ])
+    for (let r = a; r <= b; r++) {
+      const row = w.getRow(r);
+      row.outlineLevel = 1;
+      row.hidden = true;
+    }
   // format RAB
   rr++;
   const r_fmt = rr;

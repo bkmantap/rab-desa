@@ -59,6 +59,17 @@ const uji = (nama, awalP, ccoP) => {
     b = dump(Xn, 'CCO');
   const kk = Object.keys(a).filter(k => a[k] !== b[k]).concat(Object.keys(b).filter(k => !(k in a)));
   lapor(kk.length === 0, nama + ': sheet lain tidak berubah (' + Object.keys(a).length + ' sel, beda ' + kk.length + ')');
+  // Backup Volume: Data Input dan Rincian Perhitungan tersembunyi, Cek Spesifikasi dan format RAB terlihat
+  {
+    const bv = Xc.wb.getWorksheet('Backup Volume');
+    const st = { di: [], rinc: [], cek: [], fmt: [] };
+    bv.eachRow({ includeEmpty: false }, (row, r) => {
+      const v = String(row.getCell(1).value || '');
+      const key = v === 'Data Input' ? 'di' : v === 'Rincian Perhitungan Volume' ? 'rinc' : /^Cek Spesifikasi/.test(v) ? 'cek' : v === 'BACKUP VOLUME (FORMAT RAB)' ? 'fmt' : null;
+      if (key) st[key].push(!!row.hidden);
+    });
+    lapor(st.di.length > 0 && st.di.every(x => x) && st.rinc.every(x => x) && st.cek.length > 0 && st.cek.every(x => !x) && st.fmt.every(x => !x), nama + ': Backup Volume menyembunyikan data input dan rincian');
+  }
   const ev = makeEvaluator(Xc.wb);
   const M = Xc.META.cco;
   const g = c => ev.get('CCO!' + c);

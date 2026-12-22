@@ -166,3 +166,6 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - CCO: bilah total di bagian bawah halaman (selalu terlihat) berisi total RAB CCO, total RAB awal, dan selisihnya; tombol Buat Excel CCO dipindah ke bilah itu.
 - CCO: teks status diganti menjadi "Selisih RAB awal dan RAB CCO". Peringatan pagu hanya muncul bila total CCO melebihi pagu.
 - Excel: properti pembuat dan terakhir diubah oleh kini "DCKPKP Kab. Gresik" (sebelumnya "Claude").
+
+## v2.14 - Backup Volume lebih ringkas
+- Sheet Backup Volume (RAB maupun CCO) kini menampilkan hanya data kegiatan, rekap volume gabungan (bila 2 tipe atau lebih), cek spesifikasi, dan backup volume format RAB untuk tiap tipe. Blok **Data Input** dan **Rincian Perhitungan Volume** disembunyikan otomatis (dikelompokkan; klik tanda + di tepi kiri lembar untuk membuka). Isi sel dan rumus tidak berubah.
