@@ -210,7 +210,8 @@ module.exports = AH => {
     ],
     calcs: [
       { k: 'Vc', label: 'Volume beton jalan', expr: '{L}*{Bj}*{tbl}', unit: 'm3', n: 'Vc' },
-      { k: 'nseg', label: 'Jumlah segmen / sambungan melintang', expr: 'ROUNDUP({L}/{jdl},0)', unit: 'buah', n: 'Ns' },
+      { k: 'nseg', label: 'Jumlah segmen', expr: 'ROUNDUP({L}/{jdl},0)', unit: 'buah', n: 'Ns' },
+      { k: 'nsb', label: 'Jumlah sambungan melintang (di antara segmen)', expr: 'MAX({nseg}-1,0)', unit: 'buah', n: 'Nsb' },
       { k: 'Awm', label: 'Luas wiremesh', expr: '{L}*{Bj}', wrap: 'IF({wm}="Ya",{E},0)', unit: 'm2', n: 'Aw' },
       { k: 'nlb', label: 'Jumlah lembar wiremesh (informasi)', expr: '{Awm}/({wb}*{wl})', unit: 'lembar', n: 'Nl', fmt: '#,##0.###' },
       {
@@ -224,7 +225,7 @@ module.exports = AH => {
       },
       { k: 'wkg', label: 'Berat wiremesh', expr: '{Awm}/({wb}*{wl})*{bwl}', unit: 'kg', n: 'Ww' },
       { k: 'bmd', label: 'Berat dowel per meter', expr: '0.00617*{dd}^2', unit: 'kg/m', n: 'bd' },
-      { k: 'ndw', label: 'Jumlah dowel total', expr: '{nseg}*{dn}', wrap: 'IF({dow}="Ya",{E},0)', unit: 'buah', n: 'Nd2' },
+      { k: 'ndw', label: 'Jumlah dowel total', expr: '{nsb}*{dn}', wrap: 'IF({dow}="Ya",{E},0)', unit: 'buah', n: 'Nd2' },
       { k: 'wdw', label: 'Berat dowel', expr: '{ndw}*{dp}*{bmd}', unit: 'kg', n: 'Wd' },
       { k: 'bmt', label: 'Berat besi dudukan per meter', expr: '0.00617*{dwd}^2', unit: 'kg/m', n: 'bt' },
       {
@@ -239,7 +240,7 @@ module.exports = AH => {
       {
         k: 'ntat',
         label: 'Jumlah tatakan dowel total',
-        expr: '{nseg}*{tn}',
+        expr: '{nsb}*{tn}',
         wrap: 'IF(AND({tat}="Ya",{dow}="Ya"),{E},0)',
         unit: 'buah',
         n: 'Nt',

@@ -18,7 +18,7 @@ R.paving = {
     const { n, L, yes } = mk(cc, d, N, lb);
     const Bj = n('Bj'),
       tp = parseInt(d.tebal) / 100,
-      tpr = 0.096,
+      tpr = parseInt(d.tebal) > 7 ? 0.096 : 0.06, // tebal pasir perata = koefisien AHSP 7.1.1
       tur = yes('urg') ? n('tur') : 0,
       bh = n('bh'),
       th = n('th');
@@ -81,7 +81,7 @@ R.paving = {
   memanjang(cc, d, N, lb) {
     const { n, L, yes } = mk(cc, d, N, lb);
     const tp = parseInt(d.tebal) / 100,
-      tpr = 0.096,
+      tpr = parseInt(d.tebal) > 7 ? 0.096 : 0.06, // tebal pasir perata = koefisien AHSP 7.1.1
       tur = yes('urg') ? n('tur') : 0,
       ys = tur;
     const S = new Scene(cc, 900, 400, tt('POTONGAN MEMANJANG', lb), { x0: -0.3, x1: 7.4, y0: -0.4, y1: ys + tpr + tp + 0.4 }, 3.2);

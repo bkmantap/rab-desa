@@ -31,16 +31,17 @@ class Lembar {
     return a + ((this.n % 100000) / 100000) * (b - a);
   }
   // sumbu gambar: piksel = o + meter * s (y ke atas)
-  sumbu(ox, oy, s) {
+  sumbu(ox, oy, s, sy = s) {
     this.ox = ox;
     this.oy = oy;
     this.s = s;
+    this.sy = sy; // skala tegak boleh berbeda (lapisan jalan yang tipis)
   }
   X(x) {
     return this.ox + x * this.s;
   }
   Y(y) {
-    return this.oy - y * this.s;
+    return this.oy - y * this.sy;
   }
   // ---------- piksel ----------
   garis(x1, y1, x2, y2, w = 1, dash) {
@@ -189,6 +190,63 @@ class Lembar {
       g.stroke();
     }
   }
+  // beton pracetak: garis miring
+  pracetak(a, b, c, d) {
+    const g = this.g;
+    g.lineWidth = 0.55;
+    g.beginPath();
+    for (let x = a - (d - b); x < c; x += 6.5) {
+      g.moveTo(x, d);
+      g.lineTo(x + (d - b), b);
+    }
+    g.stroke();
+  }
+  // beton siklop: beton dengan batu belah
+  siklop(a, b, c, d) {
+    this.beton(a, b, c, d);
+    const g = this.g;
+    for (let y = b + 12; y < d; y += 27)
+      for (let x = a + 12; x < c; x += 31) {
+        const cx = x + this.acak(-6, 6),
+          cy = y + this.acak(-5, 5),
+          t = this.acak();
+        g.lineWidth = 0.8;
+        g.beginPath();
+        for (let q = 0; q < 6; q++) {
+          const u = t + q * 1.047,
+            j = this.acak(6, 9);
+          q ? g.lineTo(cx + j * Math.cos(u), cy + j * Math.sin(u)) : g.moveTo(cx + j * Math.cos(u), cy + j * Math.sin(u));
+        }
+        g.closePath();
+        g.fillStyle = '#fff';
+        g.fill();
+        g.fillStyle = '#000';
+        g.stroke();
+      }
+  }
+  timbunan(a, b, c, d) {
+    this.bintik(a, b, c, d, 10, 0.6);
+    for (let i = 0; i < ((c - a) * (d - b)) / 300; i++) {
+      const x = this.acak(a, c),
+        y = this.acak(b, d);
+      this.garis(x, y, x + 6, y, 0.6);
+    }
+  }
+  paving(a, b, c, d) {
+    const g = this.g;
+    g.lineWidth = 0.5;
+    g.beginPath();
+    for (let x = a - (d - b); x < c; x += 8) {
+      g.moveTo(x, d);
+      g.lineTo(x + (d - b), b);
+      g.moveTo(x, b);
+      g.lineTo(x + (d - b), d);
+    }
+    g.stroke();
+  }
+  spesi(a, b, c, d) {
+    this.bintik(a, b, c, d, 4, 0.55);
+  }
   plester(a, b, c, d) {
     this.bintik(a, b, c, d, 13, 0.5);
   }
@@ -240,12 +298,55 @@ class Lembar {
       this.garis(ext, y, x + (x > ext ? 6 : -6), y, 0.45);
       this.tik(x, y);
     });
+    let lalu = Infinity; // angka di ruang sempit tidak boleh saling menimpa
     for (let i = 1; i < n; i++) {
       const t = m(ys[i] - ys[i - 1]),
         sempit = Y[i - 1] - Y[i] < this.lebarTeks(t) + 5;
-      if (sempit) this.teks(x + 6, (Y[i] + Y[i - 1]) / 2, t, { align: 'left', latar: true });
-      else this.teks(x - 8, (Y[i] + Y[i - 1]) / 2, t, { putar: true, latar: true });
+      if (sempit) {
+        lalu = Math.min((Y[i] + Y[i - 1]) / 2, lalu - 12);
+        this.teks(x + 6, lalu, t, { align: 'left', latar: true });
+      } else this.teks(x - 8, (Y[i] + Y[i - 1]) / 2, t, { putar: true, latar: true });
     }
+  }
+  // garis ukuran panjang total (piksel), pekerjaan tidak digambar penuh
+  ukurTotal(x0, x1, y, ext, t) {
+    this.garis(x0 - 6, y, x1 + 6, y, 0.7);
+    for (const x of [x0, x1]) {
+      this.garis(x, ext, x, y + 6, 0.45);
+      this.tik(x, y);
+    }
+    this.teks((x0 + x1) / 2, y - 8, t, { latar: true });
+  }
+  tandaA(x, y0, y1) {
+    this.garis(x, y0 - 10, x, y0 + 10, 2.2);
+    this.garis(x, y1 - 10, x, y1 + 10, 2.2);
+    this.tandaPotong(x, y0 - 20, 'A', 1, 0);
+    this.tandaPotong(x, y1 + 20, 'A', 1, 0);
+  }
+  tandaB(x0, x1, y) {
+    this.garis(x0 - 10, y, x1 + 10, y, 0.6, [14, 3, 2, 3]);
+    this.tandaPotong(x0 - 18, y, 'B', 0, -1);
+    this.tandaPotong(x1 + 18, y, 'B', 0, -1);
+  }
+  // beberapa detail dalam satu lembar. list: fungsi (kotak {x, y, w, h}) yang mengembalikan judul detail.
+  // atas: detail pertama memakai lebar penuh di bagian atas
+  petak(list, atas) {
+    const n = list.length,
+      penuh = { x: 0, y: 30, w: LEBAR, h: 262 };
+    let P;
+    if (n === 1) P = [{ x: 0, y: 36, w: LEBAR, h: 520 }];
+    else if (n === 2 && atas) P = [penuh, { x: 0, y: 306, w: LEBAR, h: 262 }];
+    else if (n === 2) P = [0, 1].map(i => ({ x: (i * LEBAR) / 2, y: 36, w: LEBAR / 2, h: 520 }));
+    else P = [penuh, ...[0, 1].map(i => ({ x: (i * LEBAR) / 2, y: 306, w: LEBAR / 2, h: 262 }))];
+    list.forEach((f, i) => {
+      const k = P[i],
+        t = f({ x: k.x, y: k.y, w: k.w, h: k.h - 34 });
+      this.teks(k.x + k.w / 2, k.y + k.h - 20, 'DETAIL ' + (i + 1), { bold: true, size: 11.5 });
+      this.teks(k.x + k.w / 2, k.y + k.h - 5, t, { bold: true, size: 11.5 });
+    });
+    if (n === 2 && !atas) this.garis(LEBAR / 2, 50, LEBAR / 2, 540, 0.5, [4, 4]);
+    if (n > 2 || (n === 2 && atas)) this.garis(20, 299, LEBAR - 20, 299, 0.5, [4, 4]);
+    if (n > 2) this.garis(LEBAR / 2, 306, LEBAR / 2, 562, 0.5, [4, 4]);
   }
   // garis penunjuk dari titik (piksel) ke tulisan; tulisan berada di ujung (tx, ty)
   tunjuk(px, py, tx, ty, t, sisi = 'kiri') {
@@ -339,7 +440,13 @@ class Lembar {
       plester: 'Plesteran + acian',
       kerikil: 'Kerikil',
       ijuk: 'Ijuk',
+      pracetak: 'Beton pracetak',
+      siklop: 'Beton siklop',
+      timbunan: 'Tanah timbunan',
+      paving: 'Paving block',
+      spesi: 'Spesi',
     };
+    Object.assign(NAMA, this.nama);
     const L = this.pakai.slice();
     if (!L.length) return;
     const lebar = L.map(k => 32 + 6 + this.lebarTeks(NAMA[k], 10.5) + 18),
@@ -693,65 +800,7 @@ KERJA.drainase = {
     const W = LEBAR / bag.length;
     const gambar = {
       pipa(x0) {
-        // potongan pipa di dinding: kiri = tanah/filter, kanan = saluran
-        const cx = x0 + W / 2,
-          y0 = 120,
-          y1 = 400,
-          w = 130,
-          a = cx - 50,
-          yp = 270;
-        S.bidangPx(
-          [
-            [a, y0],
-            [a + w - 34, y0],
-            [a + w, y1],
-            [a, y1],
-          ],
-          { isi: 'batu' },
-        );
-        const f = (x, l, isi) =>
-          S.bidangPx(
-            [
-              [x, yp - 62],
-              [x + l, yp - 62],
-              [x + l, yp + 62],
-              [x, yp + 62],
-            ],
-            { isi, w: 1, putih: true },
-          );
-        f(a - 34, 34, 'kerikil');
-        f(a - 54, 20, 'ijuk');
-        S.garis(a - 34, yp - 62, a - 34, yp + 62, 2.6);
-        S.bidangPx(
-          [
-            [a - 26, yp - 17],
-            [a + w + 6, yp - 9],
-            [a + w + 6, yp + 13],
-            [a - 26, yp + 5],
-          ],
-          { putih: true, w: 1.6 },
-        );
-        S.garis(a - 26, yp - 6, a + w + 6, yp + 2, 0.6, [10, 3, 2, 3]);
-        S.panah(a + w + 14, yp + 3, a + w + 46, yp + 6);
-        S.teks(a - 88, y0 - 14, 'sisi tanah', { size: 10.5 });
-        S.teks(a + w + 40, y0 - 14, 'sisi saluran', { size: 10.5 });
-        S.tunjukAtas(a + 40, yp - 14, a + 48, y0 - 14, 'Pipa PVC Ø2"');
-        const L = [
-          { px: a - 46, py: yp - 48, t: 'Ijuk' },
-          { px: a - 34, py: yp - 20, t: 'Geotekstil' },
-          { px: a - 16, py: yp + 34, t: 'Kerikil' },
-        ];
-        L.forEach((k, i) => S.tunjuk(k.px, k.py, x0 + 78, yp - 58 + i * 52, k.t));
-        S.sumbu(a, 0, 1);
-        const yy = y1 + 28;
-        S.garis(a - 6, yy, a + w + 6, yy, 0.7);
-        for (const x of [a, a + w]) {
-          S.garis(x, y1 + 6, x, yy + 6, 0.45);
-          S.tik(x, yy);
-        }
-        S.teks(a + w / 2, yy + 14, 'panjang pipa = lebar dinding', { size: 10.5 });
-        S.teks(a + w / 2, yy + 28, '(rata-rata ' + m((q.bda + q.bdb) / 2) + '), jarak ' + m(q.jp), { size: 10.5 });
-        return 'PIPA SULING-SULING DAN FILTER';
+        return detailPipa(S, x0, W, 0, q, 'sisi saluran');
       },
       topi(x0) {
         // puncak dinding diperbesar
@@ -863,6 +912,67 @@ KERJA.drainase = {
     return S;
   },
 };
+// potongan pipa di dinding pasangan batu: kiri = tanah/filter, kanan = sisi depan (saluran)
+function detailPipa(S, x0, W, dy, q, depan) {
+  const cx = x0 + W / 2,
+    y0 = 120 + dy,
+    y1 = 400 + dy,
+    w = 130,
+    a = cx - 50,
+    yp = 270 + dy;
+  S.bidangPx(
+    [
+      [a, y0],
+      [a + w - 34, y0],
+      [a + w, y1],
+      [a, y1],
+    ],
+    { isi: 'batu' },
+  );
+  const f = (x, l, isi) =>
+    S.bidangPx(
+      [
+        [x, yp - 62],
+        [x + l, yp - 62],
+        [x + l, yp + 62],
+        [x, yp + 62],
+      ],
+      { isi, w: 1, putih: true },
+    );
+  f(a - 34, 34, 'kerikil');
+  f(a - 54, 20, 'ijuk');
+  S.garis(a - 34, yp - 62, a - 34, yp + 62, 2.6);
+  S.bidangPx(
+    [
+      [a - 26, yp - 17],
+      [a + w + 6, yp - 9],
+      [a + w + 6, yp + 13],
+      [a - 26, yp + 5],
+    ],
+    { putih: true, w: 1.6 },
+  );
+  S.garis(a - 26, yp - 6, a + w + 6, yp + 2, 0.6, [10, 3, 2, 3]);
+  S.panah(a + w + 14, yp + 3, a + w + 46, yp + 6);
+  S.teks(a - 88, y0 - 14, 'sisi tanah', { size: 10.5 });
+  S.teks(a + w + 40, y0 - 14, depan, { size: 10.5 });
+  S.tunjukAtas(a + 40, yp - 14, a + 48, y0 - 14, 'Pipa PVC Ø2"');
+  const L = [
+    { px: a - 46, py: yp - 48, t: 'Ijuk' },
+    { px: a - 34, py: yp - 20, t: 'Geotekstil' },
+    { px: a - 16, py: yp + 34, t: 'Kerikil' },
+  ];
+  L.forEach((k, i) => S.tunjuk(k.px, k.py, x0 + 78, yp - 58 + i * 52, k.t));
+  S.sumbu(a, 0, 1);
+  const yy = y1 + 28;
+  S.garis(a - 6, yy, a + w + 6, yy, 0.7);
+  for (const x of [a, a + w]) {
+    S.garis(x, y1 + 6, x, yy + 6, 0.45);
+    S.tik(x, yy);
+  }
+  S.teks(a + w / 2, yy + 14, 'panjang pipa = lebar dinding', { size: 10.5 });
+  S.teks(a + w / 2, yy + 28, '(rata-rata ' + m((q.bda + q.bdb) / 2) + '), jarak ' + m(q.jp), { size: 10.5 });
+  return 'PIPA SULING-SULING DAN FILTER';
+}
 // garis potong mendatar (bagian bawah gambar tidak diteruskan)
 Lembar.prototype.potong2 = function (x0, x1, y) {
   const g = this.g,
@@ -880,10 +990,6 @@ Lembar.prototype.potong2 = function (x0, x1, y) {
   g.lineTo(x1 + 6, y);
   g.stroke();
 };
-const JUDUL = {
-  denah: 'DENAH (TAMPAK ATAS)',
-  memanjang: 'POTONGAN MEMANJANG B-B',
-  melintang: 'POTONGAN MELINTANG A-A',
-  detail: 'GAMBAR DETAIL',
-};
-module.exports = { KERJA, JUDUL, LEBAR, TINGGI, Lembar };
+module.exports = { detailPipa, KERJA, LEBAR, TINGGI, Lembar, m, persen };
+require('./kerja_jalan.js');
+require('./kerja_struktur.js');

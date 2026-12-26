@@ -40,7 +40,8 @@ Seluruh perhitungan berjalan di browser pengguna. Tidak ada server dan tidak ada
 | `build_web.js` | Membuat ulang folder `docs/` |
 | `run.js` | Membuat contoh file Excel dari terminal (untuk uji) |
 | `web_test.js`, `test_all.js`, `test_layout.js` | Uji ujung-ke-ujung halaman web (`npm test` menguji ketujuh jenis) |
-| `src/kerja.js`, `src/turunan.js` | Gambar kerja 2D hitam putih untuk sheet Gambar (sementara: drainase batu kali) dan nilai isian otomatis untuk gambar |
+| `src/kerja.js`, `kerja_jalan.js`, `kerja_struktur.js` | Gambar kerja 2D hitam putih untuk sheet Gambar (alat gambar + drainase; U-ditch, paving, cor; TPT, box, jembatan) |
+| `src/turunan.js` | Nilai isian otomatis dan hasil hitungan untuk gambar |
 | `test_gambar.js` | Uji gambar: tidak ada NaN, semua ukuran meter, tulisan tidak keluar lembar |
 | `test_font.js` | Mencari font untuk gambar saat uji di Node (atur `FONT_PATH` bila perlu) |
 
@@ -191,3 +192,10 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Halaman web menolak ukuran negatif, bukan angka, dan nol untuk panjang, lebar, dan jarak.
 - CCO: peringatan bila bahan/tenaga/alat yang diperlukan belum berharga (sebelumnya dihitung Rp 0 tanpa pemberitahuan).
 - Jarak dilatasi 5,4 di Excel berbahasa Indonesia terbaca sebagai angka.
+
+## v2.17 - Gambar kerja semua jenis dan tiga perbaikan volume
+- Sheet Gambar semua jenis pekerjaan memakai gambar kerja 2D hitam putih A4 (meter, NTS, kop). Tata letak A3 berwarna yang lama dihapus; halaman web tetap berwarna.
+- Drainase batu kali: lebar galian mencakup urugan sirtu di kedua sisi (Bs + 2 Pb + 2 Bu bila urugan dipakai); panjang bouwplank ikut melebar.
+- Box culvert: volume headwall dikurangi lubang sebesar ukuran luar box.
+- Jalan cor: jumlah sambungan = jumlah segmen - 1, dipakai untuk dowel dan tatakan dowel; dudukan wiremesh tetap per segmen.
+- Berkas proyek lama yang dibuka lagi dihitung dengan rumus baru, sehingga volume item di atas dapat berbeda dari Excel yang sudah dicetak.
