@@ -108,6 +108,7 @@ function parseNum(s) {
 function parseRupiah(s) {
   const raw = String(s == null ? '' : s).replace(/Rp|\s/gi, '');
   if (/^\d+\.\d{1,2}$/.test(raw)) return parseFloat(raw); // 12.5 = dua belas koma lima; 1.250 = seribu dua ratus lima puluh
+  if (/^\d{1,3}(,\d{3}){2,}(\.\d+)?$/.test(raw)) return parseFloat(raw.replace(/,/g, '')); // gaya Inggris: 1,250,000
   const t = raw.replace(/[^\d,]/g, '').replace(',', '.');
   return t === '' ? NaN : parseFloat(t);
 }
@@ -538,6 +539,8 @@ function strsFromDom() {
   return save;
 }
 // teks isian -> angka/pilihan sesuai spesifikasi; isian salah dikumpulkan di errors
+// panjang, jarak (pembagi), dan ukuran lembar tidak boleh 0: hasilnya #DIV/0! atau volume kosong
+const WAJIB_ISI = inp => ['L', 'Lb', 'Bj', 'wb', 'wl'].includes(inp.k) || /^Jarak /.test(inp.label);
 function valsFrom(spec, strs, errors) {
   const vals = {};
   for (const inp of spec.inputs) {
@@ -549,8 +552,9 @@ function valsFrom(spec, strs, errors) {
     const opts = optsOf(inp);
     if (typeof inp.v === 'number' || (inp.f && !opts)) {
       const n = parseNum(v);
-      if (isNaN(n)) {
-        errors.push(inp.label);
+      const salah = isNaN(n) ? ' (bukan angka)' : n < 0 ? ' (tidak boleh minus)' : n === 0 && WAJIB_ISI(inp) ? ' (harus lebih dari 0)' : '';
+      if (salah) {
+        errors.push(inp.label + salah);
         continue;
       }
       v = n;
@@ -1229,7 +1233,7 @@ async function buat() {
     } else if (dv(10).trim() || dv(11).trim()) petaMsg = ' Koordinat tidak terbaca (contoh: -7.1650, 112.6500), jadi peta tidak dibuat.';
     else petaMsg = ' Koordinat belum diisi, jadi halaman Peta Lokasi di sheet Gambar kosong.';
     const P = prepare(kind, true, { peta });
-    if (P.errors) throw new Error('Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.');
+    if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
     const buf = await P.X.wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);

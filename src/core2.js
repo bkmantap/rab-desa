@@ -298,7 +298,17 @@ function setupBackup(X) {
     put(w, 'E' + rr, i.unit === '%' ? '' : i.unit || '');
     w.mergeCells(`F${rr}:M${rr}`);
     put(w, 'F' + rr, i.note || '', { size: 9, color: '555555', al: WRAP });
-    if (i.list) dvList(w, 'D' + rr, typeof i.list === 'function' ? i.list(X) : i.list);
+    if (typeof i.v === 'number' && typeof i.list === 'string' && i.list.includes('.')) {
+      // pilihan berdesimal (4, 5, 5,4): diketik sebagai angka, karena "5.4" dari daftar terbaca teks di Excel berbahasa Indonesia
+      w.getCell('D' + rr).dataValidation = {
+        type: 'custom',
+        allowBlank: false,
+        showErrorMessage: true,
+        errorTitle: 'Pilihan',
+        error: 'Isi salah satu: ' + i.list.split(',').map(x => x.replace('.', ',')).join(' / '),
+        formulae: ['OR(' + i.list.split(',').map(x => `D${rr}=${x}`).join(',') + ')'],
+      };
+    } else if (i.list) dvList(w, 'D' + rr, typeof i.list === 'function' ? i.list(X) : i.list);
     rr++;
   }
   grid(w, t0, 1, rr - 1, 13, true);

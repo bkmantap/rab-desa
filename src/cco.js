@@ -42,7 +42,7 @@ function bandingUkuran(a, b) {
         vb = pb.vals[inp.k];
       if (va === undefined && vb === undefined) continue;
       if (String(va) === String(vb)) continue;
-      out.push({ label: pre + String(inp.label || inp.k).replace(/\s+/g, ' ').trim(), awal: va, cco: vb });
+      out.push({ label: pre + String(inp.label || inp.k).replace(/\s+/g, ' ').trim(), awal: va === undefined ? 'otomatis' : va, cco: vb === undefined ? 'otomatis' : vb });
     }
   });
   return out;
