@@ -129,7 +129,7 @@ module.exports = {
     { k: 'luas_p', label: 'Luas penampang pondasi (per sisi)', expr: '({pa}+{pb})/2*{tp}', unit: 'm2', n: 'Ap' },
     { k: 'batu', label: 'Volume pasangan batu', expr: '2*({luas_d}+{luas_p})*{L}', unit: 'm3', n: 'Vb' },
     { k: 'lm', label: 'Panjang sisi miring dinding (sisi dalam)', expr: 'SQRT({td}^2+({bdb}-{bda})^2)', unit: 'm', n: 'Lm' },
-    { k: 'lgal', label: 'Lebar galian', expr: '{lub}+2*{pb}', unit: 'm', n: 'Bg' },
+    { k: 'lgal', label: 'Lebar galian', expr: '{lub}+2*{pb}+2*{ul}', wrap: 'IF({urg}="Ya",{E},{lub}+2*{pb})', unit: 'm', n: 'Bg' },
     { k: 'galv', label: 'Volume galian tanah', expr: '{lgal}*{gal}*{L}', unit: 'm3', n: 'Vg' },
     { k: 'pasir', label: 'Volume pasir urug dasar', expr: '{lub}*{tpas}*{L}', wrap: `IF(${dtn},0,{E})`, unit: 'm3', n: 'Vr' },
     { k: 'cor', label: 'Volume cor dasar saluran', expr: '{lub}*{tcor}*{L}', wrap: `IF(${dtn},0,{E})`, unit: 'm3', n: 'Vc' },

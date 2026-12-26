@@ -203,8 +203,9 @@ R.jembatan = {
       S.rect(-tmp, yd - hg, Lb + 2 * tmp, hg, { fill: C.lk, hatch: '\\' });
       S.text(Lb / 2, yd - hg / 2, 'gelagar T', { size: 11 });
     }
-    S.line(0, tpn, Lb, tpn, { color: C.biru, lw: 2 });
-    S.text(Lb / 2, tpn + 0.15, 'dasar sungai', { color: C.biru, size: 10 });
+    const ysg = Math.min(+d.gal, yd - hg - 0.3); // galian dihitung dari dasar sungai sampai dasar pondasi
+    S.line(0, ysg, Lb, ysg, { color: C.biru, lw: 2 });
+    S.text(Lb / 2, ysg + 0.15, 'dasar sungai', { color: C.biru, size: 10 });
     if (g.rail) {
       for (const x of [-tmp + 0.1, Lb / 2, Lb + tmp - 0.1]) S.line(x, yd + tpl, x, yd + tpl + 0.9, { color: C.merah, lw: 3 });
       S.line(-tmp + 0.1, yd + tpl + 0.9, Lb + tmp - 0.1, yd + tpl + 0.9, { color: C.merah, lw: 2 });

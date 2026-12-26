@@ -359,7 +359,14 @@ module.exports = AH => {
         sym: 'koefisien tabel × L × jumlah box × (tebal / 10 cm)',
         ang: '="hasil: "&FIXED({@},3,TRUE)',
       },
-      { k: 'hwv', label: 'Volume headwall', expr: '2*{hwl}*{hwh}*{hwt}', wrap: 'IF({hw}="Ya",{E},0)', unit: 'm3', n: 'Vh' },
+      {
+        k: 'hwb',
+        label: 'Luas lubang box pada headwall (ukuran luar box)',
+        expr: 'MIN({hwl},{nbe}*{Bo})*MIN({hwh},{Ho})',
+        unit: 'm2',
+        n: 'Al',
+      },
+      { k: 'hwv', label: 'Volume headwall', expr: '2*({hwl}*{hwh}-{hwb})*{hwt}', wrap: 'IF({hw}="Ya",{E},0)', unit: 'm3', n: 'Vh' },
       { k: 'wwv', label: 'Volume wingwall', expr: '4*(({wwa}+{wwb})/2)*{wwl}*{wwt}', wrap: 'IF({ww}="Ya",{E},0)', unit: 'm3', n: 'Vw' },
       { k: 'rlv', label: 'Panjang railing', expr: '{rl}', wrap: 'IF({rail}="Ya",{E},0)', unit: "m'", n: 'Lr' },
       { k: 'nstr', label: 'Jumlah tiang stros', expr: '(ROUNDUP({L}/{sj},0)+1)*{sn}', wrap: 'IF({str}="Ya",{E},0)', unit: 'buah', n: 'Nt' },
@@ -406,7 +413,13 @@ module.exports = AH => {
         label: 'Headwall pasangan batu belah 1 PC : 5 Ps',
         unit: 'm3',
         key: 'hw',
-        lines: [{ sub: 'Hulu dan hilir', dims: { C: '{hwl}', D: '{hwt}', E: '{hwh}', F: 'IF({hw}="Ya",2,0)' } }],
+        lines: [
+          { sub: 'Hulu dan hilir', dims: { C: '{hwl}', D: '{hwt}', E: '{hwh}', F: 'IF({hw}="Ya",2,0)' } },
+          {
+            sub: 'Dikurangi lubang box (ukuran luar box)',
+            dims: { C: 'MIN({hwl},{nbe}*{Bo})', D: '{hwt}', E: 'MIN({hwh},{Ho})', F: 'IF({hw}="Ya",-2,0)' },
+          },
+        ],
       },
       {
         item: 2,
