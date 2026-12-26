@@ -72,8 +72,9 @@ R.box = {
     S.rect(0, tps, Lsh, tlk, { fill: C.lk, hatch: 'x' });
     if (cov > 0) S.rect(0, yb + Ho, Lsh, cov, { fill: C.sirtu, hatch: '.', stroke: '#8B8560' });
     for (let i = 0; i < n; i++) {
+      // potongan lewat tengah lubang: pelat atas dan bawah terpotong, dinding di belakangnya terlihat polos
       S.rect(i, yb, 1, Ho, { fill: '#C8C8C8', hatch: '/' });
-      S.rect(i + 0.02, yb + tw, 0.96, H, { fill: '#fff', stroke: '#777', lw: 0.6 });
+      S.rect(i, yb + tw, 1, H, { fill: '#F4F4F4', stroke: '#777', lw: 0.6 });
       if (i) S.line(i, yb, i, yb + Ho, { color: C.hijau, lw: 3 });
     }
     S.text(1, yb + Ho + cov + 0.12, 'sealant antar segmen', { color: C.hijau, size: 10, align: 'left', base: 'bottom' });
@@ -95,7 +96,7 @@ R.box = {
     for (let j = 0; j < nbe; j++)
       for (let i = 0; i < Lsh; i++) {
         S.rect(i, -hb + j * Bo, 1, Bo, { fill: '#C8C8C8', hatch: '/' });
-        S.rect(i + 0.03, -hb + j * Bo + g.tw, 0.94, g.B, { fill: '#D6E4F0', stroke: '#777', lw: 0.6 });
+        S.rect(i, -hb + j * Bo + g.tw, 1, g.B, { fill: '#D6E4F0', stroke: '#777', lw: 0.6 });
       }
     if (yes('hw')) for (const x of [-d.hwt, Lsh]) S.rect(x, -hb - ls, +d.hwt, W + 2 * ls, { fill: C.batu, hatch: 'o' });
     if (yes('ww'))
@@ -115,23 +116,27 @@ R.box = {
             { fill: C.batu, hatch: 'o' },
           );
         }
-    S.line(0.3, 0, Lsh, 0, { color: C.hijau, lw: 2 });
+    S.arah(0.3, Lsh - 0.15, 0, C.hijau);
     S.text(Lsh / 2, 0.15, 'arah aliran', { color: C.hijau, size: 11 });
     cap(S, Lsh / 2, -hb - ls - 1.3, d, lb);
     return S;
   },
-  detail(cc) {
+  detail(cc, d) {
+    const { tlk, tps } = bx(d);
     const S = new Scene(cc, 900, 520, 'DETAIL SAMBUNGAN BOX CULVERT PRACETAK', { x0: -0.5, x1: 5.2, y0: -0.3, y1: 1.9 }, 1);
     for (const x of [0, 1.65]) {
       S.rect(x, 0.3, 1.6, 1.0, { fill: '#C8C8C8', hatch: '/' });
-      S.rect(x + 0.25, 0.55, 1.1, 0.5, { fill: '#fff', stroke: '#333' });
+      S.rect(x, 0.5, 1.6, 0.6, { fill: '#F4F4F4', stroke: '#777' });
     }
     S.rect(1.6, 0.3, 0.05, 1.0, { fill: C.hijau, stroke: false });
     S.text(1.62, 1.55, 'sealant antar segmen\n(sambungan 1,00 m)', { color: C.hijau, size: 11 });
     S.rect(-0.2, 0.2, 3.7, 0.1, { fill: C.lk, hatch: 'x' });
     S.rect(-0.2, -0.05, 3.7, 0.25, { fill: C.pasir });
-    S.text(3.55, 0.25, 'lantai kerja', { align: 'left', size: 11 });
-    S.text(3.55, 0.07, 'bedding pasir 10-15 cm', { align: 'left', size: 11 });
+    S.text(0.8, 0.8, 'lubang box\n(dinding di belakang)', { size: 11 });
+    S.text(3.55, 1.2, 'pelat atas box', { align: 'left', size: 11 });
+    S.text(3.55, 0.4, 'pelat bawah box', { align: 'left', size: 11 });
+    S.text(3.55, 0.25, 'lantai kerja ' + fmt(tlk) + ' m', { align: 'left', size: 11 });
+    S.text(3.55, 0.07, 'bedding pasir ' + fmt(tps) + ' m', { align: 'left', size: 11 });
     return S;
   },
 };
@@ -252,7 +257,7 @@ R.jembatan = {
     const h = Bj / 2;
     const S = new Scene(cc, 900, 480, tt('TAMPAK ATAS (DENAH)', lb), { x0: -lb2 - 2.2, x1: Lb + lb2 + 3, y0: -h - 2.2, y1: h + 2 }, 1);
     S.rect(-tmp, -h, Lb + 2 * tmp, Bj, { fill: C.beton, stroke: '#333', lw: 1.4 });
-    for (const x0 of [-lb2, Lb]) S.rect(x0, -h, lb2, Bj, { fill: 'rgba(0,0,0,0)', stroke: '#8B6B3D' });
+    for (const x0 of [-lb2, Lb]) S.rect(x0, -h, lb2, Bj, { fill: 'rgba(0,0,0,0)', stroke: '#8B6B3D', dash: [6, 4] });
     if (g.ww)
       for (const [sx, ex] of [
         [0, -1],
@@ -269,15 +274,23 @@ R.jembatan = {
             { fill: C.batu, hatch: 'o' },
           );
     if (g.rail) for (const s of [-1, 1]) S.line(-tmp, s * (h - 0.05), Lb + tmp, s * (h - 0.05), { color: C.merah, lw: 2 });
-    S.line(0.2, 0, Lb, 0, { color: C.hijau, lw: 2 });
+    S.arah(0.2, Lb - 0.15, 0, C.hijau);
     S.text(Lb / 2, 0.15, 'arah jalan / bentang', { color: C.hijau, size: 11 });
     S.dimV(-tmp - 0.9, -h, h, lb ? 'Bj' : fmt(Bj) + ' m', { left: true });
     S.dimH(0, Lb, -h - 0.6, lb ? 'Lb' : fmt(Lb) + ' m');
-    S.text(Lb / 2, -h - 1.5, 'garis putus = abutment di bawah dek; merah = sandaran', { size: 10 });
+    S.text(Lb / 2, -h - 1.5, 'garis putus = abutment di bawah dek' + (g.rail ? '; merah = sandaran' : ''), { size: 10 });
     return S;
   },
-  detail(cc) {
-    const S = new Scene(cc, 900, 520, 'DETAIL PERLETAKAN ELASTOMER PADA ABUTMENT', { x0: -0.4, x1: 4.0, y0: -0.2, y1: 2.4 }, 1);
+  detail(cc, d) {
+    const mono = d.per === 'Monolit';
+    const S = new Scene(
+      cc,
+      900,
+      520,
+      mono ? 'DETAIL TUMPUAN PELAT MONOLIT PADA ABUTMENT' : 'DETAIL PERLETAKAN ELASTOMER PADA ABUTMENT',
+      { x0: -0.4, x1: 4.0, y0: -0.2, y1: 2.4 },
+      1,
+    );
     S.poly(
       [
         [0, 0],
@@ -287,11 +300,14 @@ R.jembatan = {
       ],
       { fill: C.batu, hatch: 'o' },
     );
-    S.rect(0.2, 1.5, 0.9, 0.06, { fill: '#8D6E63', stroke: '#5D4037' });
-    S.rect(0.3, 1.56, 0.5, 0.1, { fill: '#37474F', stroke: '#111' });
-    S.text(0.95, 1.61, 'perletakan elastomer', { align: 'left', size: 11 });
-    S.rect(0.15, 1.66, 3.2, 0.4, { fill: C.beton, hatch: '/' });
-    S.text(1.9, 1.86, 'pelat / gelagar', { size: 11 });
+    if (mono) S.text(1.15, 1.35, 'pelat menyatu dengan abutment', { align: 'left', size: 11 });
+    else {
+      S.rect(0.2, 1.5, 0.8, 0.06, { fill: '#8D6E63', stroke: '#5D4037' });
+      S.rect(0.3, 1.56, 0.5, 0.1, { fill: '#37474F', stroke: '#111' });
+      S.text(1.1, 1.58, 'perletakan elastomer', { align: 'left', size: 11 });
+    }
+    S.rect(0.15, mono ? 1.5 : 1.66, 3.2, 0.4, { fill: C.beton, hatch: '/' });
+    S.text(1.9, mono ? 1.7 : 1.86, 'pelat / gelagar', { size: 11 });
     S.text(0.3, 0.7, 'abutment', { size: 11 });
     return S;
   },

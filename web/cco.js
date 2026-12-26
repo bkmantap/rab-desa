@@ -179,7 +179,7 @@ function hargaUbah() {
 const ccoOpts = info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim(), harga: hargaUbah() });
 function hargaTabel(rows) {
   rows.forEach(h => KAM.set(h.sk, { disp: h.disp, sat: h.sat, asli: h.asli }));
-  const urut = { bahan: 0, upah: 1, alat: 2 };
+  const urut = { bahan: 0, tenaga: 1, alat: 2 };
   const sorted = rows.slice().sort((a, b) => (urut[a.jenis] ?? 3) - (urut[b.jenis] ?? 3) || a.disp.localeCompare(b.disp, 'id'));
   const sig = sorted.map(h => h.sk).join('|');
   if (sig === HSIG) return;
@@ -254,7 +254,7 @@ function hitung() {
   if (P.errors) {
     isiBar(null);
     st.className = 'status err';
-    st.textContent = 'Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.';
+    st.textContent = 'Periksa isian: ' + P.errors.join(', ') + '.';
     out.innerHTML = '';
     return;
   }
@@ -285,6 +285,16 @@ function hitung() {
   const status = el('p', { className: 'okmsg', role: 'status' });
   status.textContent =
     'Selisih RAB awal dan RAB CCO: ' + (selAC > 0 ? 'naik ' : selAC < 0 ? 'turun ' : '') + rp(Math.abs(selAC)) + (selAC === 0 ? ' (tidak ada selisih).' : '.');
+  // ukuran baru bisa memakai bahan yang belum pernah diberi harga (misalnya U-Ditch ukuran lain): jangan dihitung Rp 0 diam-diam
+  const kosong = P.harga.filter(h => h.need > 0 && h.dipakai == null).map(h => h.disp);
+  const hargaKosong = kosong.length
+    ? el('p', {
+        className: 'warn',
+        role: 'alert',
+        textContent:
+          kosong.length + ' harga belum ada dan dihitung Rp 0: ' + kosong.join(', ') + '. Isi di kartu "Ubah harga satuan" supaya total CCO benar.',
+      })
+    : null;
   const pagu2 = cekC === 'MELEBIHI PAGU' ? el('p', { className: 'warn', role: 'alert', textContent: 'Perhatian: total RAB CCO melebihi pagu. Kurangi volume atau periksa kembali ukuran dan harga.' }) : null;
   // baris yang berubah
   const rows = [];
@@ -313,6 +323,7 @@ function hitung() {
   tb.append(tbd);
   out.innerHTML = '';
   out.append(dl, status);
+  if (hargaKosong) out.append(hargaKosong);
   if (pagu2) out.append(pagu2);
   if (rows.length) out.append(el('h3', { textContent: 'Pekerjaan yang berubah' }), el('div', { className: 'scroll' }, [tb]));
   else out.append(el('p', { className: 'hint', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
@@ -423,7 +434,7 @@ async function buat() {
       harga: HOV,
       cco: ccoOpts,
     });
-    if (P.errors) throw new Error('Isian berikut harus berupa angka: ' + P.errors.join(', ') + '.');
+    if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
     const buf = await P.X.wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);

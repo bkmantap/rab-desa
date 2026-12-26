@@ -40,6 +40,8 @@ Seluruh perhitungan berjalan di browser pengguna. Tidak ada server dan tidak ada
 | `build_web.js` | Membuat ulang folder `docs/` |
 | `run.js` | Membuat contoh file Excel dari terminal (untuk uji) |
 | `web_test.js`, `test_all.js`, `test_layout.js` | Uji ujung-ke-ujung halaman web (`npm test` menguji ketujuh jenis) |
+| `src/kerja.js`, `src/turunan.js` | Gambar kerja 2D hitam putih untuk sheet Gambar (sementara: drainase batu kali) dan nilai isian otomatis untuk gambar |
+| `test_gambar.js` | Uji gambar: tidak ada NaN, semua ukuran meter, tulisan tidak keluar lembar |
 | `test_font.js` | Mencari font untuk gambar saat uji di Node (atur `FONT_PATH` bila perlu) |
 
 ## Mengubah atau menambah jenis pekerjaan
@@ -181,3 +183,11 @@ lalu unggah ulang folder `docs/` ke GitHub.
 
 ## v2.15.1 - Tanpa freeze panes
 - Semua sheet Excel (RAB, RAB Swakelola, AHSP, Backup Volume, Rekap, Jadwal, Jadwal Kebutuhan, CCO) tidak lagi memakai freeze panes; tampilan dibiarkan bebas.
+
+## v2.16 - Gambar kerja drainase dan perbaikan hasil pemeriksaan
+- Sheet Gambar pada drainase batu kali: gambar kerja 2D hitam putih, kertas A4 mendatar, ukuran dalam meter, tidak berskala (NTS), dengan arsiran, keterangan bahan, dan kop. Halaman web tetap memakai gambar berwarna; jenis pekerjaan lain belum berubah.
+- Gambar mengikuti isian: bagian yang dimatikan (urugan, plester, pipa, kanstin, bahu, wiremesh, dowel, tatakan, elastomer) tidak digambar lagi, tidak ada lagi tulisan "NaN m" bila isian otomatis dikosongkan, dan jumlah dowel sama dengan Backup Volume.
+- Drainase: plester dasar tetap dihitung walau dinding tidak diplester.
+- Halaman web menolak ukuran negatif, bukan angka, dan nol untuk panjang, lebar, dan jarak.
+- CCO: peringatan bila bahan/tenaga/alat yang diperlukan belum berharga (sebelumnya dihitung Rp 0 tanpa pemberitahuan).
+- Jarak dilatasi 5,4 di Excel berbahasa Indonesia terbaca sebagai angka.

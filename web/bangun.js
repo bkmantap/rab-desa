@@ -38,6 +38,7 @@ function parseNum(s) {
 function parseRupiah(s) {
   const raw = String(s == null ? '' : s).replace(/Rp|\s/gi, '');
   if (/^\d+\.\d{1,2}$/.test(raw)) return parseFloat(raw);
+  if (/^\d{1,3}(,\d{3}){2,}(\.\d+)?$/.test(raw)) return parseFloat(raw.replace(/,/g, '')); // gaya Inggris: 1,250,000
   const t = raw.replace(/[^\d,]/g, '').replace(',', '.');
   return t === '' ? NaN : parseFloat(t);
 }
@@ -51,6 +52,8 @@ function getSpec(kind, AHm) {
   if (typeof S === 'function') return S(AHm);
   return Object.assign({}, S, { inputs: S.inputs.map(i => Object.assign({}, i)) });
 }
+// panjang, jarak (pembagi), dan ukuran lembar tidak boleh 0: hasilnya #DIV/0! atau volume kosong
+const WAJIB_ISI = inp => ['L', 'Lb', 'Bj', 'wb', 'wl'].includes(inp.k) || /^Jarak /.test(inp.label);
 function valsFrom(spec, strs, errors) {
   const vals = {};
   for (const inp of spec.inputs) {
@@ -62,8 +65,9 @@ function valsFrom(spec, strs, errors) {
     const opts = optsOf(inp);
     if (typeof inp.v === 'number' || (inp.f && !opts)) {
       const n = parseNum(v);
-      if (isNaN(n)) {
-        errors.push(inp.label);
+      const salah = isNaN(n) ? ' (bukan angka)' : n < 0 ? ' (tidak boleh minus)' : n === 0 && WAJIB_ISI(inp) ? ' (harus lebih dari 0)' : '';
+      if (salah) {
+        errors.push(inp.label + salah);
         continue;
       }
       v = n;
@@ -195,6 +199,12 @@ function bangun(E, A, st, parts, o = {}) {
   }
   if (HARGA.ls != null) hs.getCell(cellOf(X.LS)).value = HARGA.ls;
   ev.reset();
+  // kebutuhan tiap komponen dan harga yang benar-benar dipakai (untuk peringatan harga kosong di halaman CCO)
+  const perK = Object.fromEntries(rows.map(h => [h.sk, h.k]));
+  harga.forEach(h => {
+    h.dipakai = HARGA[h.sk] != null ? HARGA[h.sk] : null;
+    h.need = ((X.need || {})[perK[h.sk]] || []).reduce((a, ref) => a + (typeof ev.get(ref) === 'number' ? ev.get(ref) : 0), 0);
+  });
   return { X, ev, info, harga };
 }
 

@@ -100,11 +100,27 @@ class Scene {
     if (o.stroke !== false) {
       g.strokeStyle = o.stroke || '#333';
       g.lineWidth = o.lw || 1.2;
+      g.setLineDash(o.dash || []);
       g.beginPath();
       pts.forEach(([x, y], i) => (i ? g.lineTo(this.X(x), this.Y(y)) : g.moveTo(this.X(x), this.Y(y))));
       g.closePath();
       g.stroke();
+      g.setLineDash([]);
     }
+  }
+  // garis arah mendatar berkepala panah di ujung kanan
+  arah(x1, x2, y, color) {
+    const g = this.g,
+      px = this.X(x2),
+      py = this.Y(y);
+    this.line(x1, y, x2, y, { color, lw: 2 });
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(px + 6, py);
+    g.lineTo(px - 8, py - 6);
+    g.lineTo(px - 8, py + 6);
+    g.closePath();
+    g.fill();
   }
   // pipa miring dari (x1,y1) ke (x2,y2) dengan tebal t (sumbu hampir mendatar)
   pipa(x1, y1, x2, y2, t, o = {}) {
@@ -204,7 +220,13 @@ class Scene {
   dimH(x1, x2, y, label, o = {}) {
     const hot = this.hot(label);
     this.arrow(this.X(x1), this.Y(y), this.X(x2), this.Y(y), hot);
-    this.text((x1 + x2) / 2, y, label, { color: hot ? '#bf360c' : C.dim, size: (o.size || 11) + (hot ? 3 : 0), base: 'bottom', bold: hot });
+    this.text(o.rata === 'left' ? x1 : (x1 + x2) / 2, y, label, {
+      align: o.rata || 'center',
+      color: hot ? '#bf360c' : C.dim,
+      size: (o.size || 11) + (hot ? 3 : 0),
+      base: 'bottom',
+      bold: hot,
+    });
   }
   dimV(x, y1, y2, label, o = {}) {
     const hot = this.hot(label);

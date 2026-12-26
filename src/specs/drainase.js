@@ -7,7 +7,7 @@ module.exports = {
   bvTitle: 'BACKUP VOLUME - DRAINASE PASANGAN BATU KALI',
   gbLabel: 'PANJANG DRAINASE',
   gbLenKey: 'L',
-  detailTitle: 'DETAIL PIPA DRAIN (WEEP HOLE) DAN FILTER',
+  detailTitle: 'GAMBAR DETAIL',
   codes: [
     '1.1.4.2',
     '1.2.1.1.1',
@@ -142,10 +142,17 @@ module.exports = {
       n: 'Bdp',
     },
     {
+      k: 'dnp',
+      label: 'Lebar dinding yang diplester (2 sisi)',
+      expr: '2*{lm}+2*{bda}+2*{tl}',
+      wrap: 'IF({pls}="Ya",{E},0)',
+      unit: 'm',
+      n: 'Ldp',
+    },
+    {
       k: 'plas',
       label: 'Luas plesteran',
-      expr: '(2*{lm}+2*{bda}+2*{tl}+{dasarbs})*{L}',
-      wrap: 'IF({pls}="Ya",{E},0)',
+      expr: '({dnp}+{dasarbs})*{L}',
       unit: 'm2',
       n: 'Lpl',
     },
@@ -217,7 +224,7 @@ module.exports = {
         { sub: 'Topi luar 2 sisi', dims: { C: '{L}', D: '{tl}', F: pl('2') } },
         {
           sub: 'Dasar saluran (bila diplester)',
-          dims: { C: '{L}', D: '{lub}', F: 'IF(AND({pls}="Ya",{dasar}="Cor + plester + acian"),1,0)' },
+          dims: { C: '{L}', D: '{lub}', F: 'IF({dasar}="Cor + plester + acian",1,0)' },
         },
       ],
     },
