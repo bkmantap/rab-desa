@@ -41,8 +41,8 @@ const cek = (n, ok, x) => {
   sel.value = 'paving';
   fire(sel, 'change');
   await sleep(500);
-  const jh = D.querySelector('#formData [data-jhari]');
-  jh.value = '77';
+  const jh = D.querySelector('#formData [data-jminggu]');
+  jh.value = '17';
   fire(jh, 'input');
   const p0 = D.querySelector('#formData [data-d="0"]');
   p0.value = 'Paving Jalan Dusun Tes';
@@ -56,8 +56,8 @@ const cek = (n, ok, x) => {
     cap.nama,
   );
   cek(
-    'simpan: memuat isian terakhir (durasi 77, jenis paving)',
-    JSON.parse(snap.data.rab_data).jhari === '77' && JSON.parse(snap.data.rab_data).kind === 'paving',
+    'simpan: memuat isian terakhir (durasi 17, jenis paving)',
+    JSON.parse(snap.data.rab_data).jminggu === '17' && JSON.parse(snap.data.rab_data).kind === 'paving',
   );
   // kosongkan penyimpanan lalu buka berkas
   w.localStorage.clear();
@@ -66,7 +66,7 @@ const cek = (n, ok, x) => {
   fire(inp, 'change');
   await sleep(300);
   const d = JSON.parse(w.localStorage.getItem('rab_data') || '{}');
-  cek('buka: isian pulih ke penyimpanan', d.jhari === '77' && d.kind === 'paving' && d['0'] === 'Paving Jalan Dusun Tes');
+  cek('buka: isian pulih ke penyimpanan', d.jminggu === '17' && d.kind === 'paving' && d['0'] === 'Paving Jalan Dusun Tes');
   // berkas salah ditolak dan tidak menghapus apa pun
   w.localStorage.setItem('rab_data', '{"x":1}');
   Object.defineProperty(inp, 'files', { value: [new w.File(['{"app":"lain"}'], 'x.json')], configurable: true });
@@ -93,9 +93,9 @@ const cek = (n, ok, x) => {
   cek(
     'muat ulang: jenis, durasi, dan nama pekerjaan terisi dari proyek',
     w2.document.getElementById('jenis').value === 'paving' &&
-      w2.document.querySelector('#formData [data-jhari]').value === '77' &&
+      w2.document.querySelector('#formData [data-jminggu]').value === '17' &&
       w2.document.querySelector('#formData [data-d="0"]').value === 'Paving Jalan Dusun Tes',
-    w2.document.getElementById('jenis').value + ' / ' + w2.document.querySelector('#formData [data-jhari]').value,
+    w2.document.getElementById('jenis').value + ' / ' + w2.document.querySelector('#formData [data-jminggu]').value,
   );
   process.exit(gagal ? 1 : 0);
 })();

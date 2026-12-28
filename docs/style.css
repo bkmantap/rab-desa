@@ -192,3 +192,13 @@ fieldset.grp{background:#fff}
 .read{color:#1D4ED8}.hint.strong{color:#1D4ED8}
 .bagcco>summary{color:var(--ink)}
 .foot-warn{color:#B91C1C}
+/* gambar perubahan CCO */
+#gambarCco{margin-top:12px}
+#gambarCco figure{margin:0 0 14px}
+#gambarCco figcaption{font-weight:700;margin:0 0 6px;font-size:.92rem}
+#gambarCco img{display:block;width:100%;max-width:780px;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+#gambarCco .pasang{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#gambarCco .semula figcaption,.wm{color:#C00000}
+#gambarCco .menjadi figcaption,.wh{color:#1E7B34}
+.gbagian+.gbagian{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+@media(max-width:760px){#gambarCco .pasang{grid-template-columns:1fr}}

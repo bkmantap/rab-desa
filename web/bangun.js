@@ -2,6 +2,7 @@
 // Membangun workbook dari "keadaan" proyek (isian yang tersimpan) tanpa menyentuh halaman.
 // Dipakai halaman CCO. Logikanya mengikuti prepare() di main.js (harga, PPN, langsir, standar harga).
 const SD = require('../src/standar.js');
+const { mingguDariIsian } = require('../src/durasi.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
   uditch: require('../src/specs/uditch.js'),
@@ -139,8 +140,8 @@ function bangun(E, A, st, parts, o = {}) {
     test: false,
     images: info[0].images,
     parts: info.length > 1 ? info : null,
-    jadwal: d.jadwal === 'Tidak' ? null : { hari: Math.min(364, Math.max(7, parseInt(d.jhari, 10) || 60)), kebutuhan: d.kebutuhan !== 'Tidak' },
-    cco: typeof o.cco === 'function' ? o.cco(info) : o.cco || null,
+    jadwal: d.jadwal === 'Tidak' ? null : { minggu: mingguDariIsian(d), kebutuhan: d.kebutuhan !== 'Tidak' },
+    cco: typeof o.cco === 'function' ? o.cco(info, o.canvas) : o.cco || null,
   });
   const mdp = X.ws.mdp;
   for (let i = 0; i < DATA_N; i++) {

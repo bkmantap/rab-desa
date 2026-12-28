@@ -5,6 +5,7 @@ const U = require('./util.js');
 const { put, FILL, CEN, COLS, head, title, grid, widths, setPrint, condFmt, RED } = U;
 const { q } = require('./names.js');
 const { hdrBlock } = require('./core.js');
+const { HARI_KERJA } = require('./durasi.js');
 
 const NOL = '#,##0.000;-#,##0.000;;';
 const BIRU = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFDDEBF7' } } };
@@ -30,7 +31,7 @@ function setupKebutuhan(X) {
   let r = hdrBlock(X, w, 'H');
   put(w, 'A' + r, 'Hari kerja per minggu', { bold: true, border: false });
   w.mergeCells(`A${r}:B${r}`);
-  put(w, 'C' + r, 6, { fill: FILL.yel, fmt: '0', al: { horizontal: 'center' } });
+  put(w, 'C' + r, HARI_KERJA, { fill: FILL.yel, fmt: '0', al: { horizontal: 'center' } });
   const hk = '$C$' + r;
   put(w, 'D' + r, 'hari (dipakai untuk perkiraan jumlah pekerja)', { border: false, italic: true });
   r += 2;

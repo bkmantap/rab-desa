@@ -25,6 +25,10 @@ class Lembar {
     g.lineJoin = 'round';
     this.n = 7; // bibit acak tetap: gambar yang sama selalu menghasilkan berkas yang sama
     this.pakai = [];
+    // catatan untuk gambar perubahan CCO (src/banding.js): tulisan dan bidang yang digambar
+    this.catatan = [];
+    this.bentuk = [];
+    this.tanda = Lembar.tanda; // {warna, nomor: Set urutan tulisan yang ditandai}
   }
   acak(a = 0, b = 1) {
     this.n = (this.n * 16807) % 2147483647;
@@ -56,8 +60,10 @@ class Lembar {
   }
   teks(x, y, t, o = {}) {
     const g = this.g,
-      z = o.size || 11;
-    g.font = (o.bold ? 'bold ' : '') + z + 'px ' + HURUF;
+      z = o.size || 11,
+      beda = this.tanda && this.tanda.nomor.has(this.catatan.length);
+    this.catatan.push(this.kelompok || String(t));
+    g.font = (o.bold || beda ? 'bold ' : '') + z + 'px ' + HURUF;
     g.textAlign = o.align || 'center';
     g.textBaseline = 'middle';
     g.save();
@@ -69,6 +75,17 @@ class Lembar {
       g.fillStyle = '#fff';
       g.fillRect(x0, -z / 2 - 1, w, z + 2);
       g.fillStyle = '#000';
+    }
+    if (beda) {
+      // tulisan yang berubah: berwarna dan berkotak (tetap terlihat bila dicetak hitam putih)
+      const w = g.measureText(t).width + 6,
+        x0 = o.align === 'left' ? -3 : o.align === 'right' ? 3 - w : -w / 2;
+      g.fillStyle = '#fff';
+      g.fillRect(x0, -z / 2 - 1, w, z + 1);
+      g.strokeStyle = g.fillStyle = this.tanda.warna;
+      g.lineWidth = 1.2;
+      g.setLineDash([]);
+      g.strokeRect(x0, -z / 2 - 1, w, z + 1);
     }
     g.fillText(t, 0, 0);
     g.restore();
@@ -116,6 +133,7 @@ class Lembar {
     }
   }
   bidang(p, o) {
+    this.bentuk.push({ p, lubang: !!(o && o.lubang) });
     this.bidangPx(
       p.map(([x, y]) => [this.X(x), this.Y(y)]),
       o,
@@ -355,14 +373,18 @@ class Lembar {
     this.titik(px, py);
     this.garis(px, py, tx + a * 18, ty, 0.7);
     this.garis(tx + a * 18, ty, tx + a * 3, ty, 0.7);
+    this.kelompok = baris.join(' ');
     baris.forEach((b, i) => this.teks(tx, ty + (i - (baris.length - 1) / 2) * 13, b, { align: sisi === 'kiri' ? 'right' : 'left' }));
+    this.kelompok = '';
   }
   // penunjuk ke tulisan di atas titik (di dalam ruang kosong)
   tunjukAtas(px, py, tx, ty, t) {
     const baris = [].concat(t);
     this.titik(px, py);
     this.garis(px, py, tx, ty, 0.7);
+    this.kelompok = baris.join(' ');
     baris.forEach((b, i) => this.teks(tx, ty - 8 - (baris.length - 1 - i) * 13, b, { latar: true }));
+    this.kelompok = '';
   }
   // deretan tulisan di kiri/kanan, diurutkan menurut tinggi titik supaya garis penunjuk tidak bersilangan
   deret(list, tx, y0, y1, sisi) {

@@ -39,7 +39,7 @@ const dump = (X, skip) => {
     ws.eachRow({ includeEmpty: false }, (row, r) =>
       row.eachCell({ includeEmpty: false }, (c, k) => {
         const v = c.value;
-        o[ws.name + '!' + r + ',' + k] = v && typeof v === 'object' && v.formula ? '=' + v.formula : JSON.stringify(v);
+        o[ws.name.replace('Gambar CCO', 'Gambar') + '!' + r + ',' + k] = typeof v === 'string' ? JSON.stringify(v.replace(/ \(CCO\)$/, '')) : v && typeof v === 'object' && v.formula ? '=' + v.formula : JSON.stringify(v);
       }),
     );
   });

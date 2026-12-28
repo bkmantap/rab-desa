@@ -7,6 +7,7 @@ const { parseKoord, renderPeta } = require('./peta-render.js');
 const LG = require('../src/langsir.js');
 const SD = require('../src/standar.js');
 const PR = require('./proyek.js');
+const { batasMinggu, mingguDariIsian } = require('../src/durasi.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
   uditch: require('../src/specs/uditch.js'),
@@ -503,9 +504,9 @@ function renderData(kind) {
       'Bobot diambil otomatis dari RAB. Minggu mulai dan selesai tiap pekerjaan bisa diubah di Excel (boleh berjalan bersamaan).',
     ),
   );
-  const jh = el('input', { type: 'number', min: '7', max: '364', step: '1', inputMode: 'numeric', placeholder: '60' });
-  jh.dataset.jhari = '1';
-  jh.value = saved.jhari || '60';
+  const jh = el('input', { type: 'number', min: '1', max: '52', step: '1', inputMode: 'numeric', placeholder: '9' });
+  jh.dataset.jminggu = '1';
+  jh.value = String(mingguDariIsian(saved));
   jh.addEventListener('input', schedule);
   const kb = el('select');
   ['Ya', 'Tidak'].forEach(t => kb.append(el('option', { value: t, textContent: t })));
@@ -522,10 +523,10 @@ function renderData(kind) {
   );
   box.append(
     field(
-      'dt_jhari',
-      'Durasi pelaksanaan (hari kalender)',
+      'dt_jminggu',
+      'Durasi pelaksanaan (minggu)',
       jh,
-      'Jumlah kolom minggu di sheet Jadwal = durasi dibagi 7 (dibulatkan ke atas), maksimal 52 minggu.',
+      '1 minggu = 6 hari kerja. Jumlah kolom minggu di sheet Jadwal sama dengan angka ini, maksimal 52 minggu.',
     ),
   );
 }
@@ -581,10 +582,10 @@ function collect(kind) {
   bagSimpan();
   const k3n = document.querySelector('#formData [data-k3]').value.trim();
   const jadwal = document.querySelector('#formData [data-jadwal]').value;
-  const jhari = document.querySelector('#formData [data-jhari]').value.trim();
+  const jminggu = document.querySelector('#formData [data-jminggu]').value.trim();
   const kebutuhan = document.querySelector('#formData [data-kebutuhan]').value;
-  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n, jadwal, jhari, kebutuhan }));
-  return { spec, vals, data, bul, k3n, jadwal, jhari, kebutuhan, errors };
+  store.set('rab_data', Object.assign({}, data, { kind, bul, k3n, jadwal, jminggu, kebutuhan }));
+  return { spec, vals, data, bul, k3n, jadwal, jminggu, kebutuhan, errors };
 }
 
 // ---------- beberapa bagian (tipe) dalam satu kegiatan ----------
@@ -706,7 +707,7 @@ function selisihTeks(st) {
   return (p > 0 ? '+' : '') + p.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
 }
 function prepare(kind, withImages, extra) {
-  const { spec, vals, data, bul, k3n, jadwal, jhari, kebutuhan, errors } = collect(kind);
+  const { spec, vals, data, bul, k3n, jadwal, jminggu, kebutuhan, errors } = collect(kind);
   if (errors.length) return { errors };
   const E = ENGINE;
   const cc = (w, h) => el('canvas', { width: w, height: h });
@@ -739,7 +740,7 @@ function prepare(kind, withImages, extra) {
     test: false,
     images,
     parts,
-    jadwal: jadwal === 'Tidak' ? null : { hari: Math.min(364, Math.max(7, parseInt(jhari, 10) || 60)), kebutuhan: kebutuhan !== 'Tidak' },
+    jadwal: jadwal === 'Tidak' ? null : { minggu: batasMinggu(jminggu), kebutuhan: kebutuhan !== 'Tidak' },
   });
   const mdp = X.ws.mdp;
   DATA.forEach((t, i) => {

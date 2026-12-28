@@ -56,8 +56,13 @@
       <p id="ringStatus" class="status" aria-live="polite"></p>
       <div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div>
     </section>
+    <section class="card" id="kartuGambar">
+      <h2>5. Gambar perubahan</h2>
+      <p class="hint">Gambar semula dan menjadi. Ukuran yang berubah diberi kotak: <b class="wm">merah</b> = semula, <b class="wh">hijau</b> = menjadi. Di Excel ada dua sheet: <b>Gambar CCO</b> (gambar kerja bersih dengan ukuran baru) dan <b>Gambar Perubahan</b> (semula dan menjadi, seperti di bawah ini).</p>
+      <div id="gambarCco"></div>
+    </section>
     <section class="card"><p id="status" class="status" aria-live="polite"></p>
-    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO) dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
+    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO), sheet Gambar CCO dan Gambar Perubahan bila ada ukuran yang berubah, dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
     <div id="bar" role="region" aria-label="Ringkasan total CCO">
       <div class="barinfo"><strong id="barTotal">RAB CCO -</strong><span id="barHarga">Memuat...</span></div>
       <button id="btnBuat" class="primary" type="button" disabled>Buat Excel CCO</button>

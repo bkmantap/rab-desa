@@ -3,6 +3,7 @@ const U = require('./util.js');
 const { put, font, FILL, COLS, WRAP, CEN, grid, widths, setPrint, thin, med } = U;
 const { SH, q } = require('./core.js');
 const { KERJA, LEBAR } = require('./kerja.js');
+const { tipeBerubah } = require('./banding.js');
 // ---------- lembar gambar kerja A4 (hitam putih) dengan kop di kanan ----------
 const BRS = 35, // baris per lembar
   TB = 15; // tinggi baris (pt) = 20 piksel
@@ -15,6 +16,7 @@ function setup(X) {
   w.views = [{ showGridLines: false }];
   for (let c = 1; c <= 12; c++) w.getColumn(c).width = 8.57; // 65 piksel
   for (let c = 13; c <= 16; c++) w.getColumn(c).width = 7.57; // 58 piksel
+  const cco = tipeBerubah(X, X.parts ? X.parts.findIndex(p => p.gb === w) : 0) ? ' (CCO)' : '';
   const NL = X.gbPeta === false ? 4 : 5;
   // gambar dikunci pada sel (dua sudut), jadi tidak pernah menutupi kop walau lebar kolom berbeda di tiap aplikasi
   const gambar = (im, c1, r1, c2, r2) => {
@@ -51,7 +53,7 @@ function setup(X) {
     label((X.bagLabel ? X.bagLabel + ' - ' : '') + spec.gbLabel);
     isi(1, `=FIXED(${X.rep('{' + spec.gbLenKey + '}')},2)&" m"`, { bold: true, size: 9, garis: 1 });
     label('JUDUL GAMBAR');
-    isi(2, judul, { bold: true, size: 10, garis: 1 });
+    isi(2, judul + cco, { bold: true, size: 10, garis: 1 });
     for (const [cell, t1, t2] of [
       ['B11', 'Dibuat oleh,', 'Tim Pelaksana Teknis Kegiatan'],
       ['B12', 'Diperiksa oleh,', 'Koordinator PTPKD'],

@@ -394,7 +394,7 @@ const lubangBox = (S, q, y0) => {
   for (let i = 0; i < q.n; i++) {
     const x = -q.hb + i * q.Bo;
     S.kotak(x, y0, q.Bo, q.Ho, { isi: 'pracetak', putih: true, w: 2 });
-    S.kotak(x + q.tw, y0 + q.tw, q.B, q.H, { putih: true, w: 1.8 });
+    S.kotak(x + q.tw, y0 + q.tw, q.B, q.H, { putih: true, lubang: true, w: 1.8 });
   }
 };
 KERJA.box = {
