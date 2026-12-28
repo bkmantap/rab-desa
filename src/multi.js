@@ -276,6 +276,7 @@ function build(parts, opts) {
   jadwal.setupJadwal(X);
   require('./jadwal_kebutuhan.js').setupKebutuhan(X);
   require('./cco.js').setupCCO(X);
+  require('./banding.js').setupGambarCCO(X);
   X.wb.calcProperties = { fullCalcOnLoad: true };
   return X;
 }

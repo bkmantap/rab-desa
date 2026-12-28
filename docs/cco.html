@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCO - Aplikasi RAB Desa</title>
 <meta name="description" content="Membuat Contract Change Order (CCO): perbandingan RAB awal dan RAB setelah perubahan ukuran, dengan pagu tetap.">
-<link rel="stylesheet" href="style.css?v=7ecabc9c">
-<script>window.__V="7ecabc9c";</script>
-<script src="cco.js?v=7ecabc9c" defer></script>
-<script src="jejak.js?v=7ecabc9c" defer></script>
+<link rel="stylesheet" href="style.css?v=6bd34f6f">
+<script>window.__V="6bd34f6f";</script>
+<script src="cco.js?v=6bd34f6f" defer></script>
+<script src="jejak.js?v=6bd34f6f" defer></script>
 </head>
 <body class="halaman-cco">
 <header class="top">
@@ -56,8 +56,13 @@
       <p id="ringStatus" class="status" aria-live="polite"></p>
       <div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div>
     </section>
+    <section class="card" id="kartuGambar">
+      <h2>5. Gambar perubahan</h2>
+      <p class="hint">Gambar semula dan menjadi. Ukuran yang berubah diberi kotak: <b class="wm">merah</b> = semula, <b class="wh">hijau</b> = menjadi. Gambar yang sama masuk ke Excel di sheet <b>Gambar CCO</b>.</p>
+      <div id="gambarCco"></div>
+    </section>
     <section class="card"><p id="status" class="status" aria-live="polite"></p>
-    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO) dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
+    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO), sheet Gambar CCO bila ada ukuran yang berubah, dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
     <div id="bar" role="region" aria-label="Ringkasan total CCO">
       <div class="barinfo"><strong id="barTotal">RAB CCO -</strong><span id="barHarga">Memuat...</span></div>
       <button id="btnBuat" class="primary" type="button" disabled>Buat Excel CCO</button>

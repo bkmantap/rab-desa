@@ -33,7 +33,7 @@ function usulan(namaList, minggu) {
     return { mulai, selesai };
   });
 }
-const mingguDari = hari => Math.min(52, Math.max(1, Math.ceil((+hari || 60) / 7)));
+const { HARI_KERJA, batasMinggu } = require('./durasi.js');
 
 const BIRU = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF2E75B6' } } };
 const HIJAU = { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF9BC2E6' } } };
@@ -42,8 +42,7 @@ function setupJadwal(X) {
   const opt = X.opts.jadwal;
   const items = X.META.items;
   if (!opt || !items || !items.length) return;
-  const hari = Math.max(7, Math.round(+opt.hari || 60));
-  const N = mingguDari(hari);
+  const N = batasMinggu(opt.minggu);
   const w = X.wb.addWorksheet('Jadwal');
   X.ws.jd = w;
   const rab = X.wb.getWorksheet(SH.rab);
@@ -56,16 +55,16 @@ function setupJadwal(X) {
   let r = hdrBlock(X, w, 'I');
   put(w, 'A' + r, 'Durasi pelaksanaan', { bold: true, border: false });
   w.mergeCells(`A${r}:B${r}`);
-  put(w, 'C' + r, hari, { fmt: '0 "hari kalender"', border: false, al: { horizontal: 'left' } });
-  w.mergeCells(`C${r}:E${r}`);
-  r++;
-  put(w, 'A' + r, 'Jumlah minggu', { bold: true, border: false });
-  w.mergeCells(`A${r}:B${r}`);
   put(w, 'C' + r, N, { fmt: '0 "minggu"', border: false, al: { horizontal: 'left' } });
   w.mergeCells(`C${r}:E${r}`);
   r++;
+  put(w, 'A' + r, 'Jumlah hari kerja', { bold: true, border: false });
+  w.mergeCells(`A${r}:B${r}`);
+  put(w, 'C' + r, `=C${r - 1}*${HARI_KERJA}`, { fmt: '0 "hari kerja (6 hari per minggu)"', border: false, al: { horizontal: 'left' } });
+  w.mergeCells(`C${r}:E${r}`);
+  r++;
   const nt = w.getCell('A' + r);
-  nt.value = 'Kolom minggu dibuat sesuai durasi saat file dibuat. Mulai dan selesai harus di antara minggu 1 dan ' + N + '.';
+  nt.value = 'Setara ' + N * 7 + ' hari kalender. Kolom minggu dibuat sesuai durasi saat file dibuat. Mulai dan selesai harus di antara minggu 1 dan ' + N + '.';
   nt.font = U.font({ size: 9, italic: true, color: '555555' });
   r += 2;
   // judul kolom
@@ -179,4 +178,4 @@ function setupJadwal(X) {
   for (let k = 0; k < N; k++) w.getColumn(C0 + k).width = 8;
   setPrint(w, { printArea: `A1:${lastC}${g}`, fitToHeight: 1 });
 }
-module.exports = { setupJadwal, usulan, mingguDari, faseDari };
+module.exports = { setupJadwal, usulan, faseDari };

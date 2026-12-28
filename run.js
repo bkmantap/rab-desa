@@ -31,6 +31,6 @@ const X = build(spec, {
   logo,
   test: mode === 'test',
   images,
-  jadwal: process.env.JADWAL ? { hari: +process.env.JADWAL, kebutuhan: !!process.env.KEB } : null,
+  jadwal: process.env.JADWAL ? { minggu: +process.env.JADWAL, kebutuhan: !!process.env.KEB } : null,
 });
 X.wb.xlsx.writeFile(outFile).then(() => console.log('tersimpan', outFile));

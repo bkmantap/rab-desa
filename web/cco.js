@@ -176,7 +176,15 @@ function hargaUbah() {
   }
   return out;
 }
-const ccoOpts = info => ({ awal: AWAL.awal, ukuran: CC.bandingUkuran(AWAL.info, info), alasan: $('cAlasan').value.trim(), harga: hargaUbah() });
+const buatKanvas = (w, h) => el('canvas', { width: w, height: h });
+const kePng = c => ({ base64: c.toDataURL('image/png').split(',')[1], width: c.width, height: c.height });
+const ccoOpts = (info, canvas) => ({
+  awal: AWAL.awal,
+  ukuran: CC.bandingUkuran(AWAL.info, info),
+  alasan: $('cAlasan').value.trim(),
+  harga: hargaUbah(),
+  gambar: canvas ? E.gambarCCO(canvas, kePng, AWAL.info, info.map(p => Object.assign({}, p, { label: p.label || B.NAMA[p.kind] })), CC.bandingUkuran) : [],
+});
 function hargaTabel(rows) {
   rows.forEach(h => KAM.set(h.sk, { disp: h.disp, sat: h.sat, asli: h.asli }));
   const urut = { bahan: 0, tenaga: 1, alat: 2 };
@@ -256,9 +264,13 @@ function hitung() {
     st.className = 'status err';
     st.textContent = 'Periksa isian: ' + P.errors.join(', ') + '.';
     out.innerHTML = '';
+    GSIG = '';
+    clearTimeout(timerG);
+    $('gambarCco').innerHTML = '';
     return;
   }
   hargaTabel(P.harga);
+  jadwalkanGambar(P.info);
   const M = P.X.META.cco;
   if (!M) {
     out.innerHTML = '<p class="hint">Sheet CCO tidak dapat dibuat untuk isian ini.</p>';
@@ -330,6 +342,65 @@ function hitung() {
   $('btnBuat').disabled = false;
 }
 
+// ---------- gambar perubahan ----------
+let timerG = 0,
+  GSIG = '';
+function fotoKanvas(c, alt, judul, kelas) {
+  const src = c.toDataURL('image/png');
+  c.width = c.height = 1; // memori kanvas di HP terbatas
+  return el('figure', { className: kelas || '' }, [judul ? el('figcaption', { textContent: judul }) : null, el('img', { src, alt })]);
+}
+function pasangan(p, nama) {
+  return el('div', { className: 'pasang' }, [
+    fotoKanvas(p.semula, nama + ', ' + p.judul.toLowerCase() + ' semula', 'Semula', 'semula'),
+    fotoKanvas(p.menjadi, nama + ', ' + p.judul.toLowerCase() + ' menjadi', 'Menjadi', 'menjadi'),
+  ]);
+}
+// gambar baru dibuat setelah pengguna berhenti mengetik, dan hanya bila ukurannya benar-benar berubah
+function jadwalkanGambar(info) {
+  const ubah = info.map((p, i) => CC.bandingUkuran([AWAL.info[i]], [p]));
+  const sig = JSON.stringify(ubah);
+  clearTimeout(timerG);
+  if (sig === GSIG) return;
+  timerG = setTimeout(() => {
+    GSIG = sig;
+    try {
+      gambarPerubahan(info, ubah);
+    } catch (e) {
+      console.error(e);
+      $('gambarCco').innerHTML = '<p class="warn">Gambar perubahan tidak dapat dibuat untuk isian ini.</p>';
+    }
+  }, 400);
+}
+function gambarPerubahan(info, ubah) {
+  const box = $('gambarCco');
+  box.innerHTML = '';
+  if (!ubah.some(u => u.length)) {
+    box.append(el('p', { className: 'hint', textContent: 'Belum ada ukuran yang berubah, jadi belum ada gambar perubahan.' }));
+    return;
+  }
+  info.forEach((p, i) => {
+    if (!ubah[i].length) return;
+    const nama = (info.length > 1 ? 'Tipe ' + (i + 1) + ': ' : '') + (p.label || B.NAMA[p.kind]);
+    const h = E.gambarPerubahan(buatKanvas, AWAL.info[i], p, ubah[i], ['melintang']);
+    if (!h) return;
+    const w = el('div', { className: 'gbagian' }, [info.length > 1 ? el('h3', { textContent: nama }) : null]);
+    h.diagram.forEach(c => w.append(fotoKanvas(c, nama + ', perbandingan ukuran yang berubah: ' + ubah[i].map(u => u.label + ' dari ' + u.awal + ' menjadi ' + u.cco).join('; '))));
+    if (h.tumpang) w.append(fotoKanvas(h.tumpang, nama + ', potongan melintang semula dan menjadi ditumpangkan', 'Potongan melintang, semula dan menjadi ditumpangkan'));
+    h.pandang.forEach(x => w.append(pasangan(x, nama)));
+    const b = el('button', { type: 'button', className: 'sec', textContent: 'Tampilkan potongan memanjang, denah, dan detail' });
+    b.addEventListener('click', () => {
+      const l = E.gambarPerubahan(buatKanvas, AWAL.info[i], p, ubah[i], ['memanjang', 'denah', 'detail']);
+      b.remove();
+      l.pandang.forEach(x => w.append(el('h3', { textContent: x.judul }), pasangan(x, nama)));
+      const sama = l.sama.map(s => s.toLowerCase()).join(', ');
+      if (sama) w.append(el('p', { className: 'hint', textContent: 'Tidak ada ukuran tertulis yang berubah pada: ' + sama + '.' }));
+    });
+    w.append(b);
+    box.append(w);
+  });
+}
+
 // ---------- sumber data ----------
 async function mulai(snap) {
   const m = $('infoMuat');
@@ -341,6 +412,7 @@ async function mulai(snap) {
     CCS = ST.parts.map(p => ({ kind: p.kind, label: p.label, strs: Object.assign({}, p.strs) }));
     HOV = {};
     HSIG = '';
+    GSIG = '';
     KAM.clear();
     $('cPagu').value = ST.data['2'] || '';
     $('cAlasan').value = '';
@@ -429,7 +501,7 @@ async function buat() {
     }
     const P = B.bangun(E, A, ST, CCS, {
       pagu: pagu(),
-      canvas: (w, h) => el('canvas', { width: w, height: h }),
+      canvas: buatKanvas,
       peta,
       harga: HOV,
       cco: ccoOpts,

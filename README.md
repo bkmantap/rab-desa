@@ -133,7 +133,7 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Alat stang bor dan auger belum punya harga standar.
 
 ## v2.8 - Sheet Jadwal (time schedule dan Kurva S)
-- Formulir web: "Buat sheet Jadwal" (Ya/Tidak) dan "Durasi pelaksanaan (hari kalender)". Jumlah kolom minggu = durasi / 7 dibulatkan ke atas (1-52).
+- Formulir web: "Buat sheet Jadwal" (Ya/Tidak) dan "Durasi pelaksanaan (minggu)" (1-52, sejak v2.18; sebelumnya hari kalender).
 - Sheet Jadwal (src/jadwal.js) terpisah dari Rekap Kebutuhan, diletakkan setelah RAB. Daftar pekerjaan, volume, dan nilai memakai tabel I RAB (gabungan bila banyak tipe), bobot = nilai / jumlah nilai.
 - Minggu mulai dan selesai tiap pekerjaan (sel kuning) diberi usulan awal menurut jenis pekerjaan; boleh diubah, pekerjaan boleh berjalan bersamaan. Bobot dibagi rata pada minggu pelaksanaan.
 - Baris rencana per minggu, kumulatif, nilai per minggu (Rp ribu), sel cek jadwal, dan grafik Kurva S dari sel (ikut berubah bila jadwal diubah; ExcelJS tidak membuat grafik bawaan).
@@ -199,3 +199,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Box culvert: volume headwall dikurangi lubang sebesar ukuran luar box.
 - Jalan cor: jumlah sambungan = jumlah segmen - 1, dipakai untuk dowel dan tatakan dowel; dudukan wiremesh tetap per segmen.
 - Berkas proyek lama yang dibuka lagi dihitung dengan rumus baru, sehingga volume item di atas dapat berbeda dari Excel yang sudah dicetak.
+
+## v2.18 - Gambar perubahan CCO dan durasi per minggu
+- Halaman CCO: kartu **Gambar perubahan** berisi diagram batang tiap ukuran yang berubah, potongan melintang semula dan menjadi yang ditumpangkan (hijau = bertambah, merah = berkurang), dan pasangan gambar kerja semula/menjadi dengan ukuran yang berubah diberi kotak merah/hijau. Berlaku untuk semua jenis pekerjaan.
+- Excel CCO: sheet baru **Gambar CCO** (A4 tegak) setelah sheet CCO, hanya dibuat bila ada ukuran yang berubah. Perubahan harga saja tidak menghasilkan gambar.
+- Durasi pelaksanaan diisi langsung dalam **minggu** (1 minggu = 6 hari kerja). Sheet Jadwal menampilkan jumlah minggu, jumlah hari kerja, dan padanan hari kalender. Proyek lama yang menyimpan hari kalender diubah otomatis (dibagi 7, dibulatkan ke atas), sehingga jumlah kolom minggunya tetap sama.
+- Uji: `test_banding.js`.
