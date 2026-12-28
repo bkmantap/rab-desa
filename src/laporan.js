@@ -37,7 +37,7 @@ const romawi = n => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'
 function buildLaporan(d) {
   const wb = new ExcelJS.Workbook();
   wb.creator = wb.lastModifiedBy = 'DCKPKP Kab. Gresik';
-  const X = { wb, d, N: d.minggu };
+  const X = { wb, d, N: d.minggu, sumber: d.cco ? 'RAB CCO' : 'RAB' };
   X.nHari = d.minggu * HARI_KERJA;
   X.kap = Math.max(400, X.nHari * 20); // baris isian harian
   let akhir = new Date(d.mulai.getTime() + (d.minggu * 7 - 1) * 864e5);
@@ -153,12 +153,12 @@ function dataProyek(X) {
   const { d, wb, N } = X,
     p = d.proyek;
   const w = wb.addWorksheet('Data Proyek');
-  judulSheet(w, 'DATA PROYEK', 'Sel KUNING diisi. Tabel pekerjaan berasal dari RAB.');
+  judulSheet(w, 'DATA PROYEK', `Sel KUNING diisi. Tabel pekerjaan berasal dari ${X.sumber}.`);
   const Y = { fill: FILL.yel, al: KIRI };
   const L = (X.B = {});
   [
     ['pekerjaan', 'Pekerjaan', p.pekerjaan],
-    ['biaya', 'Biaya (Rp, sesuai RAB)', d.total, RP],
+    ['biaya', `Biaya (Rp, sesuai ${X.sumber})`, d.total, RP],
     ['dana', 'Sumber Dana', p.dana],
     ['lokasi', 'Lokasi', p.lokasi],
     ['desa', 'Desa', p.desa],
@@ -241,7 +241,7 @@ function dataProyek(X) {
   put(w, 'F' + r, `=SUM(F${X.i0}:F${X.i1})`, { bold: true, fmt: RP });
   put(w, 'G' + r, `=SUM(G${X.i0}:G${X.i1})`, { bold: true, fmt: '0.00%' });
   grid(w, r0, 1, r, 11, true);
-  put(w, 'A' + (r + 1), 'K3 (sesuai RAB)', {});
+  put(w, 'A' + (r + 1), `K3 (sesuai ${X.sumber})`, {});
   put(w, 'F' + (r + 1), d.k3, { fmt: RP });
   // daftar pilihan untuk Isi Harian
   const c0 = 13;
@@ -757,7 +757,7 @@ function laporanAkhir(X) {
   isi('Pekerjaan', '=' + X.B.pekerjaan + '&""');
   isi('Lokasi', `=${X.B.lokasi}&", Desa "&${X.B.desa}&", Kecamatan "&${X.B.kec}`);
   isi('Sumber dana', '=' + X.B.dana + '&""');
-  isi('Biaya sesuai RAB', '=' + X.B.biaya, '"Rp "#,##0');
+  isi('Biaya sesuai ' + X.sumber, '=' + X.B.biaya, '"Rp "#,##0');
   isi('Pelaksana', `="TPK Desa "&${X.B.desa}&", Ketua: "&${X.B.tpk}`);
   r++;
   bab('2. PELAKSANAAN');
@@ -949,11 +949,12 @@ function dokumentasi(X) {
 }
 
 // Buku kerja laporan siap diisi. data = isian "Data kegiatan" (urutan DATA di web/main.js); mulai = "yyyy-mm-dd".
-function laporanDariRAB(X, ev, { data, mulai, minggu, namaGrup, logo }) {
+function laporanDariRAB(X, ev, { data, mulai, minggu, namaGrup, logo, cco }) {
   const d = dataDariRAB(X, ev, minggu, namaGrup);
   const t = i => String(data[i] || '').trim();
   d.mulai = new Date(mulai + 'T00:00:00Z');
   d.logo = logo;
+  d.cco = !!cco; // volume dan harga dari RAB hasil CCO
   d.proyek = { pekerjaan: t(0), dana: t(1), desa: t(3), lokasi: t(4), kec: t(5), tpk: t(7), sek: t(8), kades: t(9) };
   d.tenaga = d.perlu.tenaga.map(x => x.nm);
   d.alat = d.perlu.alat.map(x => x.nm);

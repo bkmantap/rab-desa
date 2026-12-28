@@ -210,4 +210,5 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Halaman RAB: kartu **5. Laporan pelaksanaan**. Isi tanggal mulai, lalu **Buat Laporan Pelaksanaan** mengunduh satu file Excel berisi laporan harian, mingguan, bulanan (format Lampiran 26 Juklak BK Desa 2027), laporan akhir (format usulan), dan tempat foto dokumentasi. Data proyek, pekerjaan, bobot, rencana minggu, dan bahan diambil dari RAB yang sedang dibuka.
 - Yang diisi desa hanya sel kuning; laporan lain berupa rumus. Tombol menolak bila masih ada harga kosong, karena bobot dihitung dari harga.
 - Jumlah halaman bulanan mengikuti tanggal mulai saat berkas dibuat. Bila tanggalnya diubah sehingga halaman kurang, "Cek isian" di sheet Petunjuk memberi peringatan.
+- Sejak v2.20 tombol yang sama ada di halaman CCO (kartu 6) dan memakai volume dan harga RAB CCO.
 - Contoh berisi data rekaan: `node contoh_laporan.js keluaran.xlsx`. Uji: `test_laporan.js` (hitungan, memerlukan LibreOffice) dan `test_laporan_web.js`.

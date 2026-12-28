@@ -4,6 +4,7 @@ const { groupsFor } = require('../src/layout.js');
 const PR = require('./proyek.js');
 const B = require('./bangun.js');
 const CC = require('../src/cco.js');
+const { mingguDariIsian } = require('../src/durasi.js');
 const { parseKoord, renderPeta } = require('./peta-render.js');
 
 const $ = id => document.getElementById(id);
@@ -245,7 +246,7 @@ function isiBar(total, awal) {
 }
 function jadwalkan() {
   clearTimeout(timer);
-  $('btnBuat').disabled = true;
+  setBusy(true);
   timer = setTimeout(hitung, 350);
 }
 function hitung() {
@@ -339,7 +340,7 @@ function hitung() {
   if (pagu2) out.append(pagu2);
   if (rows.length) out.append(el('h3', { textContent: 'Pekerjaan yang berubah' }), el('div', { className: 'scroll' }, [tb]));
   else out.append(el('p', { className: 'hint', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
-  $('btnBuat').disabled = false;
+  setBusy(false);
 }
 
 // ---------- gambar perubahan ----------
@@ -416,6 +417,8 @@ async function mulai(snap) {
     KAM.clear();
     $('cPagu').value = ST.data['2'] || '';
     $('cAlasan').value = '';
+    $('lapMulai').value = ST.LAP.mulai || '';
+    $('statusLaporan').textContent = '';
     const Pa = B.bangun(E, A, ST, ST.parts, { pagu: pagu() });
     if (Pa.errors) throw new Error('Isian RAB awal tidak terbaca: ' + Pa.errors.join(', '));
     AWAL = { awal: CC.ambilAwal(Pa.X, Pa.ev), info: Pa.info };
@@ -477,6 +480,58 @@ function dariBrowser() {
 // ---------- unduh ----------
 function setBusy(b) {
   $('btnBuat').disabled = b;
+  $('btnLaporan').disabled = b;
+}
+const namaJenis = () => (CCS.length > 1 ? 'Kegiatan_' + CCS.length + '_Tipe' : CCS[0].kind);
+async function unduh(wb, nama) {
+  const buf = await wb.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = el('a', { href: url, download: nama });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+// laporan harian, mingguan, bulanan, dan akhir dengan volume dan harga RAB CCO
+async function buatLaporan() {
+  const st = $('statusLaporan');
+  const mulai = $('lapMulai').value;
+  st.className = 'status';
+  if (!/^20\d\d-\d\d-\d\d$/.test(mulai)) {
+    st.className = 'status err';
+    st.textContent = 'Isi dulu tanggal mulai pekerjaan.';
+    $('lapMulai').focus();
+    return;
+  }
+  st.textContent = 'Menyusun file laporan...';
+  setBusy(true);
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const P = B.bangun(E, A, ST, CCS, { pagu: pagu(), harga: HOV, cco: ccoOpts });
+    if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
+    const kosong = P.harga.filter(h => h.need > 0 && h.dipakai == null).map(h => h.disp);
+    if (ST.HARGA.ls == null) kosong.push('Pengukuran dan pembersihan lokasi');
+    // bobot dihitung dari harga, jadi laporan dari harga yang belum lengkap pasti salah
+    if (kosong.length) throw new Error('harga belum ada untuk ' + kosong.join(', ') + '. Bobot pekerjaan dihitung dari harga, jadi lengkapi dulu harganya.');
+    const minggu = mingguDariIsian(ST.data);
+    const L = E.laporanDariRAB(P.X, P.ev, {
+      data: ST.data,
+      mulai,
+      minggu,
+      namaGrup: CCS.length > 1 ? 'PEKERJAAN KONSTRUKSI' : 'PEKERJAAN ' + B.NAMA[CCS[0].kind].toUpperCase(),
+      logo: A.LOGO,
+      cco: true,
+    });
+    const nama = 'Laporan_Pelaksanaan_CCO_' + namaJenis() + '.xlsx';
+    await unduh(L.wb, nama);
+    st.textContent = 'Selesai. File ' + nama + ' sudah diunduh, untuk durasi ' + minggu + ' minggu. Mulai dari sheet Petunjuk.';
+  } catch (e) {
+    st.className = 'status err';
+    st.textContent = 'Gagal: ' + e.message;
+    console.error(e);
+  } finally {
+    setBusy(false);
+  }
 }
 async function buat() {
   const st = $('status');
@@ -507,15 +562,8 @@ async function buat() {
       cco: ccoOpts,
     });
     if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
-    const buf = await P.X.wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const nama = 'CCO_' + (CCS.length > 1 ? 'Kegiatan_' + CCS.length + '_Tipe' : CCS[0].kind) + '.xlsx';
-    const a = el('a', { href: url, download: nama });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    const nama = 'CCO_' + namaJenis() + '.xlsx';
+    await unduh(P.X.wb, nama);
     st.textContent = 'Selesai. File ' + nama + ' sudah diunduh.' + petaMsg;
   } catch (e) {
     st.className = 'status err';
@@ -536,6 +584,7 @@ function start() {
   $('cPagu').addEventListener('input', jadwalkan);
   $('cAlasan').addEventListener('input', jadwalkan);
   $('btnBuat').addEventListener('click', buat);
+  $('btnLaporan').addEventListener('click', buatLaporan);
   $('cariHarga').addEventListener('input', cariHarga);
   $('btnHargaKembali').addEventListener('click', () => {
     HOV = {};

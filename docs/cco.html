@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CCO - Aplikasi RAB Desa</title>
 <meta name="description" content="Membuat Contract Change Order (CCO): perbandingan RAB awal dan RAB setelah perubahan ukuran, dengan pagu tetap.">
-<link rel="stylesheet" href="style.css?v=fc9ae3d0">
-<script>window.__V="fc9ae3d0";</script>
-<script src="cco.js?v=fc9ae3d0" defer></script>
-<script src="jejak.js?v=fc9ae3d0" defer></script>
+<link rel="stylesheet" href="style.css?v=ab9a2b3e">
+<script>window.__V="ab9a2b3e";</script>
+<script src="cco.js?v=ab9a2b3e" defer></script>
+<script src="jejak.js?v=ab9a2b3e" defer></script>
 </head>
 <body class="halaman-cco">
 <header class="top">
@@ -63,6 +63,14 @@
     </section>
     <section class="card"><p id="status" class="status" aria-live="polite"></p>
     <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO), sheet Gambar CCO dan Gambar Perubahan bila ada ukuran yang berubah, dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
+    <section class="card" id="cardLaporan"><h2>6. Laporan pelaksanaan setelah CCO</h2>
+      <p class="hint">Hasilnya satu file Excel berisi laporan harian, mingguan, bulanan, dan laporan akhir dengan volume dan harga <b>RAB CCO</b>. Pakai tanggal mulai pekerjaan yang sama dengan laporan sebelumnya.</p>
+      <p class="hint">Sudah mengisi laporan dari RAB awal? Salin isian kuning di sheet <b>Isi Hari</b> dan <b>Isi Harian</b> ke file yang baru (tempel sebagai nilai), lalu lihat kolom <b>Cek</b>. Pekerjaan yang dihapus atau volumenya melebihi RAB CCO akan diberi tanda PERIKSA.</p>
+      <label for="lapMulai" class="lbl">Tanggal mulai pekerjaan</label>
+      <input type="date" id="lapMulai">
+      <div class="row"><button type="button" id="btnLaporan" class="sec" disabled>Buat Laporan Pelaksanaan</button></div>
+      <p id="statusLaporan" class="status" aria-live="polite"></p>
+    </section>
     <div id="bar" role="region" aria-label="Ringkasan total CCO">
       <div class="barinfo"><strong id="barTotal">RAB CCO -</strong><span id="barHarga">Memuat...</span></div>
       <button id="btnBuat" class="primary" type="button" disabled>Buat Excel CCO</button>

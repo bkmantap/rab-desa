@@ -108,6 +108,7 @@ function keadaanDari(snap) {
     SAMA: g('rab_sama', {}),
     LANG: g('rab_langsir', { g: 0, r: {} }),
     STDS: g('rab_stdwil', { wb: '', wu: '' }),
+    LAP: g('rab_laporan', {}),
   };
 }
 
