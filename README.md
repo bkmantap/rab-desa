@@ -205,3 +205,9 @@ lalu unggah ulang folder `docs/` ke GitHub.
 - Excel CCO: dua sheet gambar setelah sheet CCO, hanya bila ada ukuran yang berubah. **Gambar CCO** = gambar kerja lengkap dengan kop untuk ukuran baru, tanpa pembanding (tipe yang tidak berubah tetap di sheet Gambar biasa). **Gambar Perubahan** (A4 tegak) = semula dan menjadi. Perubahan harga saja tidak menghasilkan gambar.
 - Durasi pelaksanaan diisi langsung dalam **minggu** (1 minggu = 6 hari kerja). Sheet Jadwal menampilkan jumlah minggu, jumlah hari kerja, dan padanan hari kalender. Proyek lama yang menyimpan hari kalender diubah otomatis (dibagi 7, dibulatkan ke atas), sehingga jumlah kolom minggunya tetap sama.
 - Uji: `test_banding.js`.
+
+## v2.19 - Laporan pelaksanaan
+- Halaman RAB: kartu **5. Laporan pelaksanaan**. Isi tanggal mulai, lalu **Buat Laporan Pelaksanaan** mengunduh satu file Excel berisi laporan harian, mingguan, bulanan (format Lampiran 26 Juklak BK Desa 2027), laporan akhir (format usulan), dan tempat foto dokumentasi. Data proyek, pekerjaan, bobot, rencana minggu, dan bahan diambil dari RAB yang sedang dibuka.
+- Yang diisi desa hanya sel kuning; laporan lain berupa rumus. Tombol menolak bila masih ada harga kosong, karena bobot dihitung dari harga.
+- Jumlah halaman bulanan mengikuti tanggal mulai saat berkas dibuat. Bila tanggalnya diubah sehingga halaman kurang, "Cek isian" di sheet Petunjuk memberi peringatan.
+- Contoh berisi data rekaan: `node contoh_laporan.js keluaran.xlsx`. Uji: `test_laporan.js` (hitungan, memerlukan LibreOffice) dan `test_laporan_web.js`.

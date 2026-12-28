@@ -27,6 +27,9 @@ const CUACA = ['Cerah', 'Berawan', 'Gerimis', 'Hujan lebat'];
 const JAM = ['07.00 - 10.00', '10.00 - 13.00', '13.00 - 16.00'];
 const NB = 8; // baris tiap tabel di laporan harian
 const NO = { border: false };
+const BELUM = 'Belum ada isian';
+// baris kuning kosong pada daftar pilihan; ikut dijumlah di Laporan Akhir
+const EKSTRA = { Tenaga: 2, Bahan: 2, Alat: 6, Kendala: 6 };
 const romawi = n => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] || String(n);
 
 // d = {proyek, grup: [{nama, items: [{nm, sat, vol, harsat, ppn, mulai, selesai}]}], k3, total, minggu, mulai: Date,
@@ -37,7 +40,8 @@ function buildLaporan(d) {
   const X = { wb, d, N: d.minggu };
   X.nHari = d.minggu * HARI_KERJA;
   X.kap = Math.max(400, X.nHari * 20); // baris isian harian
-  const akhir = new Date(d.mulai.getTime() + (d.minggu * 7 - 1) * 864e5);
+  let akhir = new Date(d.mulai.getTime() + (d.minggu * 7 - 1) * 864e5);
+  if (akhir.getUTCDay() === 0) akhir = new Date(akhir.getTime() - 864e5); // sama dengan "Rencana selesai"
   X.nBulan = (akhir.getUTCFullYear() - d.mulai.getUTCFullYear()) * 12 + akhir.getUTCMonth() - d.mulai.getUTCMonth() + 1;
   petunjuk(X);
   dataProyek(X);
@@ -131,10 +135,12 @@ function petunjuk(X) {
   put(w, 'A' + (r + 4), 'Cetak Laporan Harian halaman 1 sampai:', { bold: true, border: false });
   put(w, 'C' + (r + 4), `=COUNT(${HR}B5:B${4 + X.nHari})`, { bold: true, border: false, al: KIRI });
   put(w, 'A' + (r + 5), 'Cek isian:', { bold: true, border: false });
+  const mulai = DP + '$B$11',
+    selesai = DP + '$B$13';
   put(
     w,
     'C' + (r + 5),
-    `=IF(COUNTIF(${IH}H5:H${4 + X.kap},"PERIKSA*")+COUNTIF(${HR}H5:H${4 + X.nHari},"PERIKSA*")=0,"OK","Ada "&(COUNTIF(${IH}H5:H${4 + X.kap},"PERIKSA*")+COUNTIF(${HR}H5:H${4 + X.nHari},"PERIKSA*"))&" baris yang perlu diperiksa (lihat kolom Cek)")`,
+    `=IF((YEAR(${selesai})-YEAR(${mulai}))*12+MONTH(${selesai})-MONTH(${mulai})+1>${X.nBulan},"Tanggal mulai diubah sehingga halaman Laporan Bulanan kurang. Buat ulang berkas ini dari aplikasi RAB.",IF(COUNTIF(${IH}H5:H${4 + X.kap},"PERIKSA*")+COUNTIF(${HR}H5:H${4 + X.nHari},"PERIKSA*")=0,"OK","Ada "&(COUNTIF(${IH}H5:H${4 + X.kap},"PERIKSA*")+COUNTIF(${HR}H5:H${4 + X.nHari},"PERIKSA*"))&" baris yang perlu diperiksa (lihat kolom Cek)"))`,
     { bold: true, border: false, al: KIRI },
   );
   condFmt(w, 'C' + (r + 5), `C${r + 5}<>"OK"`, RED);
@@ -252,7 +258,7 @@ function dataProyek(X) {
   X.D = {};
   for (const k of KELOMPOK) {
     const c = COLS(kol[k]),
-      n = k === 'Pekerjaan' ? D[k].length : D[k].length + 6;
+      n = k === 'Pekerjaan' ? D[k].length : D[k].length + EKSTRA[k];
     for (let i = 0; i < n; i++) {
       const rr = r0 + 1 + i;
       put(w, c + rr, k === 'Pekerjaan' ? `=A${X.i0 + i}` : D[k][i], {
@@ -389,7 +395,12 @@ function identitas(X, w, r, kolIsi, akhir, tebal) {
     gabung(w, 'A' + rr, 'B' + rr, lb, Object.assign({ bold: tebal, size: 9, al: KIRI }, NO));
     w.mergeCells(`${kolIsi}${rr}:${akhir}${rr}`);
     // titik dua sebagai bagian dari format angka/teks supaya sejajar
-    put(w, kolIsi + rr, '=' + X.B[k], Object.assign({ bold: tebal, size: 9, al: KIRI, fmt: fm ? '": "' + fm : '": "@' }, NO));
+    put(
+      w,
+      kolIsi + rr,
+      '=' + X.B[k] + (fm ? '' : '&""'),
+      Object.assign({ bold: tebal, size: 9, al: KIRI, fmt: fm ? '": "' + fm : '": "@' }, NO),
+    );
   });
   return r + 7;
 }
@@ -687,10 +698,11 @@ function berkala(X, jenis) {
       w,
       'K' + r,
       'O' + r,
-      `=IF(J${r}<-0.1,"Terlambat lebih dari 10%",IF(J${r}<-0.0005,"Lebih lambat dari jadwal",IF(J${r}>0.0005,"Lebih cepat dari jadwal","Sesuai jadwal")))`,
+      // periode yang belum diisi tidak dihitung terlambat
+      `=IF(AND(G${r}<0.99995,MAX(${HR}$B$5:$B$${4 + X.nHari})<$M$${ri + 4}),"${BELUM}",IF(J${r}<-0.1,"Terlambat lebih dari 10%",IF(J${r}<-0.0005,"Lebih lambat dari jadwal",IF(J${r}>0.0005,"Lebih cepat dari jadwal","Sesuai jadwal"))))`,
       { size: S, bold: true, al: TGH },
     );
-    condFmt(w, `J${r}:O${r}`, `$J$${r}<-0.0005`, RED);
+    condFmt(w, `J${r}:O${r}`, `AND($J$${r}<-0.0005,$K$${r}<>"${BELUM}")`, RED);
     rek.push({ tot, ren: r, ri });
     r += 2;
     r = ttd(X, w, r, ['A', 'B'], ['E', 'I'], ['L', 'O'], { v: `=$M$${ri + 5}`, fmt: KOTA });
@@ -724,8 +736,8 @@ function laporanAkhir(X) {
     w.addImage(id, { tl: { col: 2.55, row: 11 }, ext: { width: 130, height: 123 } });
   }
   gabung(w, 'A21', 'G23', '=UPPER(' + X.B.pekerjaan + ')', Object.assign({ bold: true, size: 16 }, NO, { al: CEN }));
-  gabung(w, 'A24', 'G24', '=' + X.B.lokasi, Object.assign({ size: 12 }, c));
-  gabung(w, 'A25', 'G25', '=' + X.B.dana, Object.assign({ size: 12 }, c));
+  gabung(w, 'A24', 'G24', '=' + X.B.lokasi + '&""', Object.assign({ size: 12 }, c));
+  gabung(w, 'A25', 'G25', '=' + X.B.dana + '&""', Object.assign({ size: 12 }, c));
   gabung(w, 'A34', 'G34', `="PEMERINTAH DESA "&UPPER(${X.B.desa})`, Object.assign({ bold: true, size: 14 }, c));
   gabung(w, 'A35', 'G35', `="KECAMATAN "&UPPER(${X.B.kec})&" KABUPATEN "&UPPER(${X.B.kab})`, Object.assign({ bold: true, size: 12 }, c));
   gabung(w, 'A36', 'G36', `="TAHUN "&YEAR(${X.B.mulai})`, Object.assign({ bold: true, size: 12 }, c));
@@ -742,9 +754,9 @@ function laporanAkhir(X) {
   };
   const TP = '[$-421]dd mmmm yyyy';
   bab('1. DATA KEGIATAN');
-  isi('Pekerjaan', '=' + X.B.pekerjaan);
+  isi('Pekerjaan', '=' + X.B.pekerjaan + '&""');
   isi('Lokasi', `=${X.B.lokasi}&", Desa "&${X.B.desa}&", Kecamatan "&${X.B.kec}`);
-  isi('Sumber dana', '=' + X.B.dana);
+  isi('Sumber dana', '=' + X.B.dana + '&""');
   isi('Biaya sesuai RAB', '=' + X.B.biaya, '"Rp "#,##0');
   isi('Pelaksana', `="TPK Desa "&${X.B.desa}&", Ketua: "&${X.B.tpk}`);
   r++;
@@ -792,8 +804,8 @@ function laporanAkhir(X) {
     put(w, 'B' + r, `=${MW}$M$${m.ri + 4}`, { fmt: 'dd/mm/yyyy" s.d."', al: { horizontal: 'right', vertical: 'middle' } });
     put(w, 'C' + r, `=${MW}$M$${m.ri + 5}`, { fmt: 'dd/mm', al: KIRI });
     put(w, 'D' + r, `=${MW}$D$${m.ren}`, { fmt: '0.00%' });
-    put(w, 'E' + r, `=${MW}$G$${m.ren}`, { fmt: '0.00%' });
-    put(w, 'F' + r, `=E${r}-D${r}`, { fmt: '+0.00%;-0.00%;0.00%' });
+    put(w, 'E' + r, `=IF(${MW}$K$${m.ren}="${BELUM}","",${MW}$G$${m.ren})`, { fmt: '0.00%' });
+    put(w, 'F' + r, `=IF(E${r}="","",E${r}-D${r})`, { fmt: '+0.00%;-0.00%;0.00%' });
     put(w, 'G' + r, `=COUNTIF(${HR}$G$5:$G$${eH},${i + 1})`, { fmt: '0', al: TGH });
     r++;
   });
@@ -819,14 +831,15 @@ function laporanAkhir(X) {
   const tabel = (jdl, kel, L, sat, butuh) => {
     kepala(w, r, ['No', jdl, 'Sat.', butuh ? 'Kebutuhan RAB' : '', 'Jumlah', butuh ? 'Selisih' : '', '']);
     r++;
-    L.forEach((nm, i) => {
+    const ada = v => `=IF($B${r}="","",${v})`;
+    L.concat(Array(EKSTRA[kel]).fill('')).forEach((nm, i) => {
       const src = X.D[kel].a + i;
-      put(w, 'A' + r, i + 1, { size: 9, al: TGH });
-      put(w, 'B' + r, `=${DP}$${X.D[kel].c}$${src}`, { size: 9, al: WRAP });
-      put(w, 'C' + r, sat || `=${DP}$P$${src}`, { size: 9, al: TGH });
-      put(w, 'E' + r, `=SUMIFS(${IH}$D$5:$D$${e},${IH}$B$5:$B$${e},"${kel}",${IH}$C$5:$C$${e},B${r})`, { size: 9, fmt: V });
-      put(w, 'D' + r, butuh ? `=${DP}$Q$${src}` : null, { size: 9, fmt: V });
-      put(w, 'F' + r, butuh ? `=ROUND(E${r}-D${r},2)` : null, { size: 9, fmt: V });
+      put(w, 'A' + r, ada(i + 1), { size: 9, al: TGH });
+      put(w, 'B' + r, `=${DP}$${X.D[kel].c}$${src}&""`, { size: 9, al: WRAP });
+      put(w, 'C' + r, ada(sat ? `"${sat}"` : `${DP}$P$${src}&""`), { size: 9, al: TGH });
+      put(w, 'E' + r, ada(`SUMIFS(${IH}$D$5:$D$${e},${IH}$B$5:$B$${e},"${kel}",${IH}$C$5:$C$${e},B${r})`), { size: 9, fmt: V });
+      put(w, 'D' + r, butuh ? ada(`N(${DP}$Q$${src})`) : null, { size: 9, fmt: V });
+      put(w, 'F' + r, butuh ? ada(`ROUND(E${r}-D${r},2)`) : null, { size: 9, fmt: V });
       put(w, 'G' + r, null);
       if (nm.length > 36) w.getRow(r).height = 25;
       r++;
@@ -913,7 +926,7 @@ function dokumentasi(X) {
   ['0%', '25%', '50%', '100%'].forEach((p, i) => {
     if (i % 2 === 0) {
       gabung(w, 'A' + r, 'C' + r, 'DOKUMENTASI PEKERJAAN', Object.assign({ bold: true, size: 13, al: TGH }, NO));
-      gabung(w, 'A' + (r + 1), 'C' + (r + 1), '=' + X.B.pekerjaan, Object.assign({ al: TGH }, NO));
+      gabung(w, 'A' + (r + 1), 'C' + (r + 1), '=' + X.B.pekerjaan + '&""', Object.assign({ al: TGH }, NO));
       r += 3;
     }
     gabung(w, 'A' + r, 'C' + r, 'KONDISI FISIK ' + p + ' (foto geotagging, 3 titik pada letak yang sama)', {
@@ -933,6 +946,19 @@ function dokumentasi(X) {
     if (i === 1) w.getRow(r - 1).addPageBreak();
   });
   skala(w, `A1:C${r - 2}`, 3, tinggiBaris(w, 1, (r - 1) / 2), true);
+}
+
+// Buku kerja laporan siap diisi. data = isian "Data kegiatan" (urutan DATA di web/main.js); mulai = "yyyy-mm-dd".
+function laporanDariRAB(X, ev, { data, mulai, minggu, namaGrup, logo }) {
+  const d = dataDariRAB(X, ev, minggu, namaGrup);
+  const t = i => String(data[i] || '').trim();
+  d.mulai = new Date(mulai + 'T00:00:00Z');
+  d.logo = logo;
+  d.proyek = { pekerjaan: t(0), dana: t(1), desa: t(3), lokasi: t(4), kec: t(5), tpk: t(7), sek: t(8), kades: t(9) };
+  d.tenaga = d.perlu.tenaga.map(x => x.nm);
+  d.alat = d.perlu.alat.map(x => x.nm);
+  d.bahan = d.perlu.bahan.map(({ nm, sat, butuh }) => ({ nm, sat, butuh: +butuh.toFixed(2) }));
+  return buildLaporan(d);
 }
 
 // Mengambil daftar pekerjaan, harga, rencana, dan kebutuhan dari hasil build RAB (X) dan penghitung rumusnya (ev).
@@ -976,4 +1002,4 @@ function dataDariRAB(X, ev, minggu, namaGrup) {
   };
 }
 
-module.exports = { buildLaporan, dataDariRAB, KELOMPOK, CUACA };
+module.exports = { buildLaporan, dataDariRAB, laporanDariRAB, KELOMPOK, CUACA };
