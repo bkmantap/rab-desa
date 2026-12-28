@@ -130,6 +130,24 @@ const fire = (w, e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
   ws.eachRow(r => r.eachCell(cl => (judulHarga = judulHarga || cl.value === 'PERUBAHAN HARGA SATUAN')));
   cek('tabel perubahan harga tercetak di sheet CCO', judulHarga);
   cek('author DCKPKP Kab. Gresik', wb.creator === 'DCKPKP Kab. Gresik' && wb.lastModifiedBy === 'DCKPKP Kab. Gresik');
+  // laporan pelaksanaan dari RAB CCO
+  const ambil = () => D2.getElementById('statusLaporan').textContent;
+  cap2.nama = null;
+  D2.getElementById('btnLaporan').click();
+  await sleep(100);
+  cek('laporan tanpa tanggal mulai ditolak', /tanggal mulai/.test(ambil()) && !cap2.nama, ambil());
+  D2.getElementById('lapMulai').value = '2027-08-09';
+  D2.getElementById('btnLaporan').click();
+  for (let i = 0; i < 100 && !cap2.nama; i++) await sleep(100);
+  cek('laporan CCO diunduh', cap2.nama === 'Laporan_Pelaksanaan_CCO_paving.xlsx', cap2.nama + ' ' + ambil());
+  const lap = new ExcelJS.Workbook();
+  await lap.xlsx.load(Buffer.concat(cap2.parts.map(p => Buffer.from(p))));
+  const dp = lap.getWorksheet('Data Proyek');
+  let pav = null;
+  for (let r = 20; dp.getCell('A' + r).value !== 'JUMLAH'; r++) if (/paving block/i.test(dp.getCell('A' + r).value)) pav = dp.getCell('C' + r).value;
+  cek('laporan memakai volume CCO (170,5 x 3 m)', Math.abs(pav - 511.5) < 1e-6, String(pav));
+  const barTotal = +D2.getElementById('barTotal').textContent.replace(/[^\d]/g, '');
+  cek('biaya laporan sama dengan total RAB CCO', dp.getCell('B5').value === barTotal && /RAB CCO/.test(dp.getCell('A5').value), dp.getCell('B5').value + ' / ' + barTotal);
   // berkas rusak ditolak
   const bad = new w2.File(['{"bukan":"proyek"}'], 'x.json');
   Object.defineProperty(inp, 'files', { value: [bad], configurable: true });
