@@ -782,7 +782,7 @@ function prepare(kind, withImages, extra) {
   const lsCell = cellOf(X.LS);
   if (HARGA.ls != null) hs.getCell(lsCell).value = HARGA.ls;
   ev.reset();
-  return { X, ev, rows, data, spec, k3n };
+  return { X, ev, rows, data, spec, k3n, jminggu };
 }
 
 // ---------- tabel harga satuan ----------
@@ -1205,11 +1205,65 @@ function setBusy(b) {
   const off = b || !ENGINE;
   $('btnBuat').disabled = off;
   $('btnBar').disabled = off;
+  $('btnLaporan').disabled = off;
 }
 const dv = i => {
   const e = document.querySelector('#formData [data-d="' + i + '"]');
   return e ? e.value : '';
 };
+async function unduh(wb, nama) {
+  const buf = await wb.xlsx.writeBuffer();
+  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = el('a', { href: url, download: nama });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+// laporan harian, mingguan, bulanan, dan akhir dari RAB yang sedang dibuka
+async function buatLaporan() {
+  const kind = $('jenis').value;
+  const st = $('statusLaporan');
+  const mulai = $('lapMulai').value;
+  st.className = 'status';
+  if (!/^20\d\d-\d\d-\d\d$/.test(mulai)) {
+    st.className = 'status err';
+    st.textContent = 'Isi dulu tanggal mulai pekerjaan.';
+    $('lapMulai').focus();
+    return;
+  }
+  st.textContent = 'Menyusun file laporan...';
+  setBusy(true);
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const P = prepare(kind, false);
+    if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
+    fillNeed(P);
+    const kosong = P.rows.filter(h => h.need > 0 && HARGA[h.sk] == null).length + (HARGA.ls == null ? 1 : 0);
+    // bobot dihitung dari harga, jadi laporan dari RAB yang belum lengkap pasti salah
+    if (kosong)
+      throw new Error(
+        'masih ada ' + kosong + ' harga kosong di bagian 3. Bobot pekerjaan dihitung dari harga, jadi lengkapi dulu harganya.',
+      );
+    const L = ENGINE.laporanDariRAB(P.X, P.ev, {
+      data: P.data,
+      mulai,
+      minggu: batasMinggu(P.jminggu),
+      namaGrup: BAG.parts.length > 1 ? 'PEKERJAAN KONSTRUKSI' : 'PEKERJAAN ' + NAMA[kind].toUpperCase(),
+      logo: LOGO,
+    });
+    const nama = 'Laporan_Pelaksanaan_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Tipe' : FILE[kind]) + '.xlsx';
+    await unduh(L.wb, nama);
+    st.textContent =
+      'Selesai. File ' + nama + ' sudah diunduh, untuk durasi ' + batasMinggu(P.jminggu) + ' minggu. Mulai dari sheet Petunjuk.';
+  } catch (e) {
+    st.className = 'status err';
+    st.textContent = 'Gagal: ' + e.message;
+    console.error(e);
+  } finally {
+    setBusy(false);
+  }
+}
 async function buat() {
   const kind = $('jenis').value;
   const st = $('status');
@@ -1235,17 +1289,7 @@ async function buat() {
     else petaMsg = ' Koordinat belum diisi, jadi halaman Peta Lokasi di sheet Gambar kosong.';
     const P = prepare(kind, true, { peta });
     if (P.errors) throw new Error('Periksa isian: ' + P.errors.join(', ') + '.');
-    const buf = await P.X.wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const a = el('a', {
-      href: url,
-      download: 'RAB_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Tipe' : FILE[kind]) + '.xlsx',
-    });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    await unduh(P.X.wb, 'RAB_' + (BAG.parts.length > 1 ? 'Kegiatan_' + BAG.parts.length + '_Tipe' : FILE[kind]) + '.xlsx');
     fillNeed(P);
     const kosong = P.rows.filter(h => h.need > 0 && HARGA[h.sk] == null).length + (HARGA.ls == null ? 1 : 0);
     st.textContent =
@@ -1346,6 +1390,9 @@ async function start() {
   $('ilusTutup').addEventListener('click', () => $('ilusDlg').close());
   $('btnBuat').addEventListener('click', buat);
   $('btnBar').addEventListener('click', buat);
+  $('btnLaporan').addEventListener('click', buatLaporan);
+  $('lapMulai').value = store.get('rab_laporan', {}).mulai || '';
+  $('lapMulai').addEventListener('change', () => store.set('rab_laporan', { mulai: $('lapMulai').value }));
   $('btnReset').addEventListener('click', () => {
     store.set('rab_' + sel.value, {});
     BAG.parts[BAG.active].strs = {};
