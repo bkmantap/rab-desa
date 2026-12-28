@@ -1,5 +1,5 @@
 'use strict';
-// Uji gambar perubahan CCO: ukuran yang berubah (dan hanya itu) ditandai, tidak ada tulisan rusak, dan sheet "Gambar CCO" terisi.
+// Uji gambar perubahan CCO: ukuran yang berubah (dan hanya itu) ditandai, tidak ada tulisan rusak, dan sheet "Gambar CCO" dan "Gambar Perubahan" terisi.
 const { createCanvas } = require('@napi-rs/canvas');
 const fs = require('fs'),
   path = require('path');
@@ -104,9 +104,15 @@ lapor(banding(bagian('paving', {}), bagian('paving', {})) === null, 'tanpa perub
     const X = mk(B, { awal, ukuran: C.bandingUkuran(A, B), gambar });
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(await X.wb.xlsx.writeBuffer());
-    const w = wb.getWorksheet('Gambar CCO'),
+    const w = wb.getWorksheet('Gambar Perubahan'),
       urut = wb.worksheets.map(s => s.name);
-    lapor(!!w && urut.indexOf('Gambar CCO') === urut.indexOf('CCO') + 1, nama + ': sheet Gambar CCO tepat setelah sheet CCO');
+    const gc = B.length > 1 ? 'Gambar CCO 2' : 'Gambar CCO',
+      ic = urut.indexOf('CCO');
+    lapor(!!w && urut[ic + 1] === gc && urut[ic + 2] === 'Gambar Perubahan', nama + ': urutan sheet CCO, ' + gc + ', Gambar Perubahan');
+    lapor(B.length > 1 ? urut.includes('Gambar 1') : !urut.includes('Gambar'), nama + ': gambar tipe yang tidak berubah tetap di sheet Gambar');
+    let judul = false;
+    wb.getWorksheet(gc).eachRow(r => r.eachCell(c => (judul = judul || c.value === 'POTONGAN MELINTANG A-A (CCO)')));
+    lapor(judul, nama + ': kop gambar kerja bertanda CCO');
     const im = w ? w.getImages() : [];
     const harap = gambar.reduce((t, g) => t + g.hasil.diagram.length + (g.hasil.tumpang ? 1 : 0) + 2 * g.hasil.pandang.length, 0);
     lapor(im.length === harap && harap > 3, nama + ': semua gambar masuk (' + im.length + ')');
@@ -117,7 +123,7 @@ lapor(banding(bagian('paving', {}), bagian('paving', {})) === null, 'tanpa perub
       nama + ': gambar tidak saling menimpa',
     );
     const X0 = mk(B, { awal, ukuran: C.bandingUkuran(A, B) });
-    lapor(!X0.wb.getWorksheet('Gambar CCO'), nama + ': tanpa gambar, sheet tidak dibuat');
+    lapor(!X0.wb.getWorksheet('Gambar Perubahan'), nama + ': tanpa gambar, sheet tidak dibuat');
     if (process.env.SIMPAN) await X.wb.xlsx.writeFile(path.join(process.env.SIMPAN, 'cco_' + nama.replace(' ', '_') + '.xlsx'));
   }
   console.log(gagal ? 'GAGAL ' + gagal : 'SEMUA LULUS');

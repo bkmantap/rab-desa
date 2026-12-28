@@ -122,7 +122,7 @@ const fire = (w, e, t) => e.dispatchEvent(new w.Event(t, { bubbles: true }));
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buf);
   const ws = wb.getWorksheet('CCO');
-  cek('workbook memuat sheet CCO, Gambar CCO, dan RAB', !!ws && !!wb.getWorksheet('RAB') && !!wb.getWorksheet('Gambar CCO') && wb.getWorksheet('Gambar CCO').getImages().length > 4);
+  cek('workbook memuat sheet CCO, Gambar CCO, Gambar Perubahan, dan RAB', !!ws && !!wb.getWorksheet('RAB') && !!wb.getWorksheet('Gambar CCO') && !!wb.getWorksheet('Gambar Perubahan') && wb.getWorksheet('Gambar Perubahan').getImages().length > 4);
   let alasan = false;
   ws.eachRow(r => r.eachCell(cl => (alasan = alasan || cl.value === 'Menyesuaikan kondisi lapangan')));
   cek('alasan perubahan tercetak di sheet CCO', alasan);

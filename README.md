@@ -202,6 +202,6 @@ lalu unggah ulang folder `docs/` ke GitHub.
 
 ## v2.18 - Gambar perubahan CCO dan durasi per minggu
 - Halaman CCO: kartu **Gambar perubahan** berisi diagram batang tiap ukuran yang berubah, potongan melintang semula dan menjadi yang ditumpangkan (hijau = bertambah, merah = berkurang), dan pasangan gambar kerja semula/menjadi dengan ukuran yang berubah diberi kotak merah/hijau. Berlaku untuk semua jenis pekerjaan.
-- Excel CCO: sheet baru **Gambar CCO** (A4 tegak) setelah sheet CCO, hanya dibuat bila ada ukuran yang berubah. Perubahan harga saja tidak menghasilkan gambar.
+- Excel CCO: dua sheet gambar setelah sheet CCO, hanya bila ada ukuran yang berubah. **Gambar CCO** = gambar kerja lengkap dengan kop untuk ukuran baru, tanpa pembanding (tipe yang tidak berubah tetap di sheet Gambar biasa). **Gambar Perubahan** (A4 tegak) = semula dan menjadi. Perubahan harga saja tidak menghasilkan gambar.
 - Durasi pelaksanaan diisi langsung dalam **minggu** (1 minggu = 6 hari kerja). Sheet Jadwal menampilkan jumlah minggu, jumlah hari kerja, dan padanan hari kalender. Proyek lama yang menyimpan hari kalender diubah otomatis (dibagi 7, dibulatkan ke atas), sehingga jumlah kolom minggunya tetap sama.
 - Uji: `test_banding.js`.

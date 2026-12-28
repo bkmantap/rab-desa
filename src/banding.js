@@ -307,19 +307,36 @@ function gambarPerubahan(cc, a, b, ukuran, hanya) {
   return out;
 }
 
-// ---------- sheet Excel "Gambar CCO" (A4 tegak) ----------
+// ---------- sheet "Gambar CCO": gambar kerja lengkap memakai ukuran setelah perubahan, tanpa pembanding ----------
+// Tipe ke-i (mulai 0) yang ukurannya berubah. Tipe lain tetap memakai sheet "Gambar" biasa.
+function tipeBerubah(X, i) {
+  const u = (X.opts.cco || {}).ukuran || [];
+  const n = X.parts ? X.parts.length : 1;
+  return u.some(x => n === 1 || x.label.indexOf('Tipe ' + (i + 1) + ' - ') === 0);
+}
+// Sheet gambar kerja tipe yang berubah diberi nama "Gambar CCO" dan diletakkan tepat setelah sheet CCO.
+function namaiGambarCCO(X) {
+  if (!X.ws.cco) return;
+  (X.parts ? X.parts.map(p => p.gb) : [X.ws.gb]).forEach((w, i) => {
+    if (!tipeBerubah(X, i)) return;
+    w.name = w.name.replace(/^Gambar/, 'Gambar CCO');
+    w.orderNo = X.ws.cco.orderNo + 0.01 * (i + 1);
+  });
+}
+
+// ---------- sheet "Gambar Perubahan" (A4 tegak): semula dan menjadi ----------
 const BRS = 56, // baris per halaman
   KOL = 12,
   LK = 65, // lebar kolom (piksel)
   TBR = 20; // tinggi baris (piksel)
 
 // X.opts.cco.gambar = [{judul, hasil}] dengan gambar {base64|buffer, width, height}
-function setupGambarCCO(X) {
+function setupGambarPerubahan(X) {
   const U = require('./util.js');
   const daftar = ((X.opts.cco || {}).gambar || []).filter(x => x.hasil);
   if (!daftar.length || !X.ws.cco) return;
-  const w = X.wb.addWorksheet('Gambar CCO');
-  X.ws.gcco = w;
+  const w = X.wb.addWorksheet('Gambar Perubahan');
+  X.ws.gper = w;
   if (X.ws.cco.orderNo !== undefined) w.orderNo = X.ws.cco.orderNo + 0.1;
   w.views = [{ showGridLines: false }];
   for (let c = 1; c <= KOL; c++) w.getColumn(c).width = 8.57;
@@ -354,7 +371,7 @@ function setupGambarCCO(X) {
     return Math.ceil((tg + 6) / TBR);
   };
   for (const { judul, hasil } of daftar) {
-    let r = halaman('GAMBAR PERUBAHAN (CCO)', judul);
+    let r = halaman('GAMBAR PERUBAHAN', judul);
     tulis(r, 'UKURAN YANG BERUBAH', { bold: true });
     r += 1 + tempel(hasil.diagram[0], r + 1, 30) + 1;
     if (hasil.tumpang) {
@@ -362,12 +379,12 @@ function setupGambarCCO(X) {
       tempel(hasil.tumpang, r + 1, hal * BRS - r - 1);
     }
     for (const im of hasil.diagram.slice(1)) {
-      r = halaman('GAMBAR PERUBAHAN (CCO)', judul);
+      r = halaman('GAMBAR PERUBAHAN', judul);
       tulis(r, 'UKURAN YANG BERUBAH (LANJUTAN)', { bold: true });
       tempel(im, r + 1, BRS - 5);
     }
     for (const p of hasil.pandang) {
-      r = halaman('GAMBAR PERUBAHAN (CCO): ' + p.judul, judul);
+      r = halaman('GAMBAR PERUBAHAN: ' + p.judul, judul);
       tulis(r, 'SEMULA (kotak merah = ukuran yang berubah)', { bold: true, color: MERAH.slice(1) });
       tempel(p.semula, r + 1, 25);
       tulis(r + 27, 'MENJADI (kotak hijau = ukuran baru)', { bold: true, color: HIJAU.slice(1) });
@@ -382,7 +399,7 @@ function setupGambarCCO(X) {
     horizontalCentered: true,
     margins: { left: 0.4, right: 0.4, top: 0.4, bottom: 0.5, header: 0.2, footer: 0.2 },
   });
-  X.META.gambarCco = { halaman: hal, gambar: w.getImages().length };
+  X.META.gambarPerubahan = { halaman: hal, gambar: w.getImages().length };
 }
 
 // Menyusun opts.cco.gambar untuk semua bagian. toImg: kanvas -> {base64|buffer, width, height}
@@ -409,4 +426,4 @@ function gambarCCO(cc, toImg, a, b, bandingUkuran) {
   return out;
 }
 
-module.exports = { gambarPerubahan, gambarCCO, setupGambarCCO, bedaTulisan };
+module.exports = { gambarPerubahan, gambarCCO, setupGambarPerubahan, namaiGambarCCO, tipeBerubah, bedaTulisan };
