@@ -2,8 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aplikasi RAB Desa - Kabupaten Gresik</title>
+<title>RAB Desa - Kabupaten Gresik</title>
 <meta name="description" content="Membuat RAB, AHSP, Backup Volume, dan Gambar pekerjaan infrastruktur desa dalam satu file Excel.">
+<meta name="theme-color" content="#ECF1EE">
+<link rel="icon" type="image/png" href="/gambar/ikon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css?v=__VER__">
 <link rel="preload" href="data.json?v=__VER__" as="fetch" crossorigin>
 <script>window.__V="__VER__";</script>
@@ -11,84 +16,73 @@
 <script src="jejak.js?v=__VER__" defer></script>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><span class="logo" aria-hidden="true">RAB</span><div><h1>Aplikasi RAB Desa</h1><p>Kabupaten Gresik &middot; RAB, AHSP, Backup Volume, dan Gambar dalam satu file Excel</p></div></div>
-    <nav class="nav" aria-label="Menu utama"><a href="./" aria-current="page">RAB</a><a href="cco.html">CCO</a><a href="#cardLaporan">Laporan</a><a href="#cardProyek">Proyek</a></nav>
-  </div>
-</header>
-<div class="notice" role="note"><b>Perhatian:</b> hasil aplikasi ini bahan bantu, bukan acuan resmi. Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait; kesalahan masih mungkin terjadi.</div>
+<div class="isi">
+<header class="atas"><b>Perencanaan Desa</b><nav aria-label="Alat"><a href="./" aria-current="page">RAB Desa</a><a href="cco.html">CCO</a></nav></header>
+<nav id="langkah" class="segmen" aria-label="Langkah"><button type="button" data-ke="1">Data</button><button type="button" data-ke="2">Ukuran</button><button type="button" data-ke="3">Harga</button><button type="button" data-ke="4">Ringkasan</button></nav>
 <main>
-  <section class="card" id="cardProyek">
-    <h2>Proyek</h2>
-    <p class="hint">Isian tersimpan otomatis di browser ini saja. Pakai <b>Simpan proyek</b> untuk menyimpan ke berkas (pindah perangkat atau browser, atau menyimpan beberapa kegiatan), lalu <b>Buka proyek</b> untuk memulihkannya.</p>
-    <div class="row">
-      <button type="button" id="btnSimpanProyek" class="sec">Simpan proyek (berkas)</button>
-      <label class="sec btnlike" for="fileProyek">Buka proyek</label><input type="file" id="fileProyek" accept=".json,application/json" hidden>
-    </div>
-    <p id="infoProyek" class="hint" role="status"></p>
+  <section data-langkah="1">
+    <div class="judul"><small>Langkah 1 dari 4</small><h1 tabindex="-1">Data kegiatan</h1></div>
+    <div id="formData" class="tumpuk"></div>
+    <details class="card" id="cardProyek"><summary><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#folder"/></svg><span><b>Simpan atau buka proyek</b><small>Pindah perangkat, atau menyimpan beberapa kegiatan</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#down"/></svg></summary><div class="dalam"><p class="hint">Isian tersimpan otomatis di browser ini saja. Simpan ke berkas supaya bisa dibuka lagi di perangkat lain.</p><div class="row"><button type="button" id="btnSimpanProyek" class="btn">Simpan proyek</button><label class="btn" for="fileProyek">Buka proyek</label><input type="file" id="fileProyek" accept=".json,application/json" hidden></div><p id="infoProyek" class="hint" role="status"></p></div></details>
   </section>
-    <section class="card"><h2>1. Data kegiatan</h2><div id="formData" class="grid"></div></section>
-  <section class="card">
-    <h2 id="judulUkuran">2. Jenis, tipe, dan ukuran</h2>
-    <div id="bagBar" class="tabs" role="group" aria-label="Tipe pekerjaan"></div>
-    <p id="bagInfo" class="hint"></p>
-    <label for="jenis" class="lbl">Jenis pekerjaan</label>
-    <select id="jenis"></select>
-    <div id="bagLabelRow" class="row" hidden><label for="bagLabel">Nama tipe (opsional, contoh: Tipe 1, 20 m x 3 m)</label> <input id="bagLabel" type="text" maxlength="60" /></div>
-    
-    <p class="hint">Isian dibagi per kelompok. Bagian yang diawali pilihan <em>Ya / Tidak</em> hanya menampilkan isian lanjutannya bila dipilih <em>Ya</em>. Kotak berlabel <em>otomatis</em> boleh dikosongkan. Angka boleh ditulis 1.250 atau 0,25.</p>
+  <section data-langkah="2" hidden>
+    <div class="judul"><small>Langkah 2 dari 4</small><h1 tabindex="-1" id="judulUkuran">Jenis dan ukuran</h1></div>
+    <div class="card tumpuk">
+      <div class="field"><label for="jenis">Jenis pekerjaan</label><select id="jenis"></select></div>
+      <div id="bagBar" class="tabs" role="group" aria-label="Tipe pekerjaan"></div>
+      <div id="bagLabelRow" class="field" hidden><label for="bagLabel">Nama tipe (boleh kosong)</label><input id="bagLabel" type="text" maxlength="60" placeholder="Contoh: Tipe 1, 20 m x 3 m"></div>
+      <p id="bagInfo" class="hint"></p>
+    </div>
     <div class="split">
-      <div id="ilus" class="ilus" hidden>
-        <p class="hint">Gambar di bawah menunjukkan arti huruf pada kotak isian (misalnya <b class="kode">Td</b>). Gambar ikut berubah saat angka diubah.</p>
+      <div id="ilus" class="card ilus" hidden>
         <div id="ilusTab" class="tabs" role="group" aria-label="Pilih gambar"></div>
-        <img id="ilusImg" alt="" title="Klik untuk memperbesar" />
-        <p class="hint">Klik gambar untuk memperbesar.</p>
+        <button type="button" id="ilusBuka" class="gambar" aria-label="Perbesar gambar"><img id="ilusImg" alt=""></button>
+        <p class="hint">Huruf di gambar sama dengan huruf pada kotak isian. Ketuk gambar untuk memperbesar.</p>
       </div>
-      <div id="formInput"></div>
+      <div id="formInput" class="tumpuk"></div>
     </div>
-    <div class="row"><button type="button" id="btnReset" class="sec">Kembalikan ukuran ke bawaan</button></div>
+    <div class="row"><button type="button" id="btnReset" class="tautan">Kembalikan ukuran ke bawaan</button></div>
   </section>
-  <section class="card">
-    <h2>3. Harga satuan</h2>
-    <p class="hint">Isi harga per satuan (tenaga per OH). Angka di samping nama adalah jumlah yang dibutuhkan pekerjaan ini. Harga tersimpan di perangkat ini dan dipakai lagi untuk jenis pekerjaan lain. Boleh dikosongkan lalu diisi di Excel.</p>
-    <div id="stdBox" class="stdbox" hidden>
-      <h3>Standar Harga Kabupaten (Perbup Gresik 28/2026, HSPK 2027)</h3>
-      <p class="hint">Harga standar belum termasuk PPN, jadi dibandingkan langsung dengan kolom Harga. Wilayah mengikuti kecamatan lokasi, boleh diubah. <span class="lg-merah">Merah</span>: lebih mahal dari standar. <span class="lg-kuning">Kuning</span>: lebih murah dari standar lebih dari 20%. <span class="lg-oranye">Oranye</span>: lebih murah lebih dari 40%. Alat dihitung 7 jam per hari. Komponen yang tidak ada di standar tidak diberi warna.</p>
-      <div class="grid"><div class="field"><label for="wlB">Wilayah harga bahan</label><select id="wlB"></select></div><div class="field"><label for="wlU">Wilayah harga upah</label><select id="wlU"></select></div></div>
-      <div class="row"><button type="button" id="btnSama" class="sec">Samakan semua harga dengan standar</button><button type="button" id="btnSamaLepas" class="sec">Lepas semua centang</button></div>
+  <section data-langkah="3" hidden>
+    <div class="judul"><small>Langkah 3 dari 4</small><h1 tabindex="-1">Harga satuan</h1></div>
+    <div class="card tumpuk">
+      <div><p id="hargaCount" aria-live="polite"></p><span class="meter" aria-hidden="true"><i id="barFill"></i></span></div>
+      <p class="hint">Harga tersimpan di perangkat ini dan dipakai lagi untuk pekerjaan lain. Boleh dikosongkan lalu diisi di Excel.</p>
+      <div id="stdBox" class="tumpuk" hidden>
+        <div class="row"><button type="button" id="btnSama" class="btn">Samakan semua dengan standar kabupaten</button></div>
+      </div>
+      <p class="hint" id="hargaInfo" aria-live="polite"></p>
     </div>
-    <div class="scroll"><table class="tbl harga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Kebutuhan</th><th>Harga (Rp)</th><th>PPN</th><th>Standar Kab.</th><th>Selisih</th><th>Samakan</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
-    <h3>Langsir material (opsional)</h3>
-    <p class="hint">Bila material harus diangkut manual dari tempat bongkar ke lokasi, isi jaraknya. Biaya langsir dihitung otomatis dari koefisien angkutan (SE DJBK 47/2026 Lampiran VI butir 1.4.1) dan berat isi material (Permen PUPR 8/2023 butir U.3.6.d), lalu ditambahkan ke harga bahan. Perlu harga Pekerja dan Mandor di atas.</p>
-    <div class="field"><label for="lgJarak">Jarak langsir untuk semua bahan (m)</label><input id="lgJarak" type="text" inputmode="numeric" placeholder="0 = tanpa langsir" autocomplete="off"></div>
-    <details id="lgDet"><summary>Atur per bahan (jarak sendiri, berat per satuan, acuan berat isi)</summary>
-      <div class="scroll"><table class="tbl lg"><thead><tr><th>Bahan</th><th>Sat.</th><th>Jarak (m)</th><th>Berat per sat. (kg)</th><th>Acuan Tabel B.2</th><th>Langsir (Rp/sat.)</th></tr></thead><tbody id="lgBody"></tbody></table></div>
-    </details>
-    <p class="hint strong" id="hargaCount" aria-live="polite"></p>
-    <p class="hint" id="hargaInfo" aria-live="polite"></p>
-    <div class="row">
-      <label class="chk"><input type="checkbox" id="hargaSemua"> Tampilkan semua komponen</label>
-      <button type="button" id="btnEkspor" class="sec">Ekspor harga (CSV)</button>
-      <label class="sec btnlike" for="fileImpor">Impor harga (CSV)</label><input type="file" id="fileImpor" accept=".csv,text/csv" hidden>
-    </div>
+    <div class="segmen putih" id="hargaTab" role="group" aria-label="Kelompok harga"><button type="button" data-j="tenaga">Tenaga<small></small></button><button type="button" data-j="bahan">Bahan<small></small></button><button type="button" data-j="alat">Alat, lainnya<small></small></button></div>
+    <div class="card hargakartu"><table class="tbl harga" id="tabelHarga"><thead><tr><th>Uraian</th><th>Kebutuhan</th><th>Sat.</th><th>Harga (Rp)</th><th>PPN</th><th>Standar</th><th>Selisih</th><th>Samakan</th></tr></thead><tbody id="hargaBody"></tbody></table></div>
+    <details class="card" id="stdDet" hidden><summary><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#money"/></svg><span><b>Standar Harga Kabupaten</b><small>Perbup Gresik 28/2026, HSPK 2027</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#down"/></svg></summary><div class="dalam"><p class="hint">Harga standar belum termasuk PPN, jadi dibandingkan langsung dengan kolom Harga. Alat dihitung 7 jam per hari. Komponen yang tidak ada di standar tidak diberi tanda.</p><ul class="hint"><li><b class="lg-merah">Di atas standar</b>: lebih mahal dari standar.</li><li><b class="lg-kuning">Di bawah standar</b>: lebih murah lebih dari 20%.</li><li><b class="lg-oranye">Jauh di bawah standar</b>: lebih murah lebih dari 40%.</li></ul><div class="grid"><div class="field"><label for="wlB">Wilayah harga bahan</label><select id="wlB"></select></div><div class="field"><label for="wlU">Wilayah harga upah</label><select id="wlU"></select></div></div><div class="row"><button type="button" id="btnSamaLepas" class="btn">Lepas semua tanda samakan</button></div></div></details>
+    <details class="card"><summary><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#route"/></svg><span><b>Langsir material</b><small>Bila bahan diangkut manual ke lokasi</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#down"/></svg></summary><div class="dalam"><p class="hint">Isi jarak dari tempat bongkar ke lokasi. Biayanya dihitung dari koefisien angkutan (SE DJBK 47/2026 Lampiran VI butir 1.4.1) dan berat isi material (Permen PUPR 8/2023 butir U.3.6.d), lalu ditambahkan ke harga bahan. Perlu harga Pekerja dan Mandor.</p><div class="field"><label for="lgJarak">Jarak langsir untuk semua bahan (m)</label><input id="lgJarak" type="text" inputmode="numeric" placeholder="0 = tanpa langsir" autocomplete="off"></div><details id="lgDet"><summary><span><b>Atur per bahan</b><small>Jarak sendiri, berat per satuan, acuan berat isi</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#down"/></svg></summary><table class="tbl lg"><thead><tr><th>Bahan</th><th>Sat.</th><th>Jarak (m)</th><th>Berat per sat. (kg)</th><th>Acuan Tabel B.2</th><th>Langsir (Rp/sat.)</th></tr></thead><tbody id="lgBody"></tbody></table></details></div></details>
+    <details class="card"><summary><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#sheet"/></svg><span><b>Impor atau ekspor harga</b><small>Berkas CSV, dibuka di Excel</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#down"/></svg></summary><div class="dalam"><div class="row"><button type="button" id="btnEkspor" class="btn">Ekspor harga</button><label class="btn" for="fileImpor">Impor harga</label><input type="file" id="fileImpor" accept=".csv,text/csv" hidden></div><label class="chk"><input type="checkbox" id="hargaSemua">Tampilkan juga komponen yang tidak dipakai</label></div></details>
   </section>
-  <section class="card"><h2>4. Ringkasan</h2><p id="ringStatus" class="status" aria-live="polite"></p><div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div></section>
-  <section class="card"><button id="btnBuat" class="primary">Buat file Excel</button><p id="status" class="status" aria-live="polite"></p>
-  <p class="hint">Angka di ringkasan dihitung dari rumus yang sama dengan file Excel. Gambar dibuat dari ukuran yang Anda isi di sini.</p></section>
-  <section class="card" id="cardLaporan"><h2>5. Laporan pelaksanaan</h2>
-    <p class="hint">Dipakai setelah RAB disetujui dan pekerjaan mulai berjalan. Hasilnya satu file Excel berisi laporan harian, mingguan, bulanan, dan laporan akhir. Daftar pekerjaan, bobot, rencana, bahan, dan nama pejabat diambil dari RAB di atas. Setiap hari cukup mengisi sel kuning di sheet <b>Isi Hari</b> dan <b>Isi Harian</b>.</p>
-    <label for="lapMulai" class="lbl">Tanggal mulai pekerjaan</label>
-    <input type="date" id="lapMulai">
-    <div class="row"><button type="button" id="btnLaporan" class="sec">Buat Laporan Pelaksanaan</button></div>
-    <p id="statusLaporan" class="status" aria-live="polite"></p>
+  <section data-langkah="4" hidden>
+    <div class="judul"><small>Langkah 4 dari 4</small><h1 tabindex="-1">Ringkasan</h1></div>
+    <p id="ringStatus" class="status" aria-live="polite"></p>
+    <div id="ringkasan" class="tumpuk"><p class="hint">Memuat mesin perhitungan...</p></div>
+    <button type="button" class="card tuju" data-ke="5"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#sheet"/></svg><span><b>Laporan pelaksanaan</b><small>Harian, mingguan, bulanan, dan akhir</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#next"/></svg></button>
+    <p class="hint tepi">Angka di sini dihitung dari rumus yang sama dengan file Excel. Gambar kerja ikut tercetak di Excel.</p>
+  </section>
+  <section data-langkah="5" hidden id="cardLaporan">
+    <button type="button" class="tautan kembali" data-ke="4"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#back"/></svg>Ringkasan</button>
+    <div class="judul"><h1 tabindex="-1">Laporan pelaksanaan</h1><p>Dipakai setelah RAB disetujui dan pekerjaan mulai berjalan.</p></div>
+    <div class="card tumpuk">
+      <div class="field"><label for="lapMulai">Tanggal mulai pekerjaan</label><input type="date" id="lapMulai"></div>
+      <button type="button" id="btnLaporan" class="btn btn-utama penuh">Buat Laporan Pelaksanaan</button>
+      <p id="statusLaporan" class="status" aria-live="polite"></p>
+    </div>
+    <ul class="card poin"><li><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#edit"/></svg><span><b>Isi yang harian saja</b><small>Setiap hari cukup sel kuning di sheet Isi Hari dan Isi Harian. Mingguan dan bulanan terhitung sendiri.</small></span></li><li><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#sheet"/></svg><span><b>Satu file Excel</b><small>Daftar pekerjaan, bobot, rencana, bahan, dan nama pejabat diambil dari RAB ini.</small></span></li></ul>
   </section>
 </main>
-  <dialog id="ilusDlg" class="dlg"><button type="button" id="ilusTutup" class="sec">Tutup</button><img id="ilusBig" alt="" /></dialog>
-<div id="bar" role="region" aria-label="Ringkasan harga dan total">
-  <div class="barinfo"><strong id="barTotal">Total -</strong><span id="barHarga">Memuat...</span><span class="prog" aria-hidden="true"><i id="barFill"></i></span></div>
-  <button id="btnBar" class="primary" type="button">Buat Excel</button>
+<footer><p><b>Bahan bantu, bukan acuan resmi.</b> Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait. Kesalahan masih mungkin terjadi.</p><p>Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026 Lampiran VI (Cipta Karya). Langsir material juga memakai Tabel B.2 Permen PUPR 8/2023. Analisa tambahan di luar SE ditandai di sheet AHSP. Data tersimpan hanya di perangkat Anda.</p></footer>
 </div>
-<footer><p class="foot-warn">Hasil perhitungan bukan acuan resmi dan wajib diverifikasi oleh dinas terkait.</p>Koefisien: SE Dirjen Bina Konstruksi No. 47/SE/Dk/2026 Lampiran VI (Cipta Karya); langsir material juga memakai Tabel B.2 Permen PUPR 8/2023; analisa tambahan di luar SE ditandai di sheet AHSP. Data tersimpan hanya di perangkat Anda.</footer>
+<dialog id="ilusDlg" class="dlg"><button type="button" id="ilusTutup" class="btn"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=__VER__#close"/></svg>Tutup</button><img id="ilusBig" alt=""></dialog>
+<div id="bar" class="apung" role="region" aria-label="Total dan langkah berikutnya">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div class="kaca"><div class="barinfo"><b id="barTotal">Total -</b><small id="barHarga">Memuat...</small></div><button type="button" id="btnLanjut" class="btn btn-utama">Lanjut</button><button type="button" id="btnBuat" class="btn btn-utama" hidden>Buat Excel</button></div>
+</div>
 </body>
 </html>

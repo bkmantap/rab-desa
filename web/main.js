@@ -7,6 +7,7 @@ const { parseKoord, renderPeta } = require('./peta-render.js');
 const LG = require('../src/langsir.js');
 const SD = require('../src/standar.js');
 const PR = require('./proyek.js');
+const UI = require('./ui.js');
 const { batasMinggu, mingguDariIsian } = require('../src/durasi.js');
 const SPECS = {
   drainase: require('../src/specs/drainase.js'),
@@ -168,6 +169,7 @@ function makeField(i, saved) {
     } else c.value = saved[i.k] !== undefined ? saved[i.k] : typeof i.v === 'number' ? String(i.v).replace('.', ',') : i.v;
   }
   c.dataset.k = i.k;
+  if (i.unit && i.unit !== '%' && !o) c.dataset.sat = i.unit;
   const f = field('in_' + i.k, i.label + unit + (i.f ? ' - otomatis' : ''), c, i.note);
   f.dataset.fk = i.k;
   if (!o) {
@@ -281,7 +283,13 @@ function applyVis(L) {
     f.hidden = rule ? !rule(g) : false;
   });
   document.querySelectorAll('#formInput fieldset').forEach(fs => {
-    fs.hidden = ![...fs.querySelectorAll('[data-fk]')].some(f => !f.hidden);
+    const isi = [...fs.querySelectorAll('[data-fk]')].filter(f => !f.hidden).map(f => f.querySelector('[data-k]'));
+    fs.hidden = !isi.length;
+    if (!fs.ket) return;
+    // ringkasan isi kelompok di bawah judulnya, supaya terbaca tanpa dibuka
+    if (isi.some(c => c.classList.contains('bad'))) return fs.ket('Ada isian yang salah', true);
+    const teks = isi.filter(c => c.value.trim() !== '').map(c => c.value.trim() + (c.dataset.sat ? ' ' + c.dataset.sat : ''));
+    fs.ket(teks.slice(0, 3).join(', ') + (teks.length > 3 ? ', dan lainnya' : ''));
   });
 }
 function renderInputs(kind, saved) {
@@ -292,12 +300,10 @@ function renderInputs(kind, saved) {
   const byKey = Object.fromEntries(spec.inputs.map(i => [i.k, i]));
   const L = groupsFor(kind, spec.inputs);
   CUR_LAYOUT = L;
-  L.groups.forEach(gr => {
-    const fs = el('fieldset', { className: 'grp' }, [el('legend', {}, gr.t)]);
+  L.groups.forEach((gr, n) => {
     const grid = el('div', { className: 'grid' });
     gr.keys.forEach(k => grid.append(makeField(byKey[k], saved)));
-    fs.append(grid);
-    box.append(fs);
+    box.append(UI.kelompok(gr.t, grid, n === 0));
   });
   applyVis(L);
 }
@@ -414,14 +420,28 @@ function renderData(kind) {
       'Isi sendiri nilainya. Batas maksimal: 6% dari jumlah harga atau Rp 5.000.000, mana yang lebih kecil. Kosong = memakai batas maksimal.',
     );
   };
-  [0, 1, 2, 'k3', 5, 3, 4, 6, 7, 8, 9, 10, 11].forEach(i => box.append(i === 'k3' ? k3f() : bikin(i)));
+  const wadah = () => el('div', { className: 'grid' });
+  const utama = wadah(),
+    pejabat = wadah(),
+    titik = wadah(),
+    lain = wadah();
+  [0, 1, 2, 5, 3, 4, 6].forEach(i => utama.append(bikin(i)));
+  [7, 8, 9].forEach(i => pejabat.append(bikin(i)));
+  [10, 11].forEach(i => titik.append(bikin(i)));
+  lain.append(k3f());
+  box.append(
+    el('div', { className: 'card' }, utama),
+    (KET.pejabat = UI.kelompok('Nama pejabat', pejabat, false)),
+    (KET.titik = UI.kelompok('Koordinat lokasi', titik, false)),
+    (KET.lain = UI.kelompok('Jadwal, K3, dan pembulatan', lain, false)),
+  );
   // peta: pilih titik awal/akhir, pratinjau gambar yang akan masuk ke Excel
   const pw = el('div', { className: 'field full petawrap' });
   pw.innerHTML =
-    '<label>Peta lokasi</label><p class="hint">Koordinat bisa diketik, atau ditandai di peta. Dipakai untuk halaman Peta Lokasi di sheet Gambar (garis jalur, skala, arah utara). Perlu internet.</p>' +
-    '<div class="row"><button type="button" id="btnPeta" class="sec">Buka peta untuk menandai titik</button><button type="button" id="btnPrevPeta" class="sec">Pratinjau peta untuk Excel</button></div>' +
+    '<p class="hint">Koordinat bisa diketik, atau ditandai di peta. Dipakai untuk halaman Peta Lokasi di sheet Gambar. Perlu internet.</p>' +
+    '<div class="row"><button type="button" id="btnPeta" class="btn">Buka peta untuk menandai titik</button><button type="button" id="btnPrevPeta" class="btn">Pratinjau peta untuk Excel</button></div>' +
     '<div id="petaHost" hidden></div><div id="petaPrev" aria-live="polite"></div>';
-  box.append(pw);
+  titik.append(pw);
   const kd = i => box.querySelector('[data-d="' + i + '"]');
   [10, 11].forEach(i =>
     kd(i).addEventListener('input', () => {
@@ -489,14 +509,14 @@ function renderData(kind) {
   sel.value = saved.bul && BULAT.includes(saved.bul) ? saved.bul : BULAT[0];
   sel.dataset.bul = '1';
   sel.addEventListener('change', schedule);
-  box.append(field('dt_bul', 'Pembulatan total biaya', sel, 'Baris DIBULATKAN di RAB, RAB Swakelola, dan Rekap.'));
+  lain.append(field('dt_bul', 'Pembulatan total biaya', sel, 'Baris DIBULATKAN di RAB, RAB Swakelola, dan Rekap.'));
   // jadwal pelaksanaan (sheet Jadwal: time schedule per minggu dan Kurva S)
   const jd = el('select');
   ['Ya', 'Tidak'].forEach(t => jd.append(el('option', { value: t, textContent: t })));
   jd.value = saved.jadwal === 'Tidak' ? 'Tidak' : 'Ya';
   jd.dataset.jadwal = '1';
   jd.addEventListener('change', schedule);
-  box.append(
+  lain.append(
     field(
       'dt_jadwal',
       'Buat sheet Jadwal (time schedule dan Kurva S)',
@@ -513,7 +533,7 @@ function renderData(kind) {
   kb.value = saved.kebutuhan === 'Tidak' ? 'Tidak' : 'Ya';
   kb.dataset.kebutuhan = '1';
   kb.addEventListener('change', schedule);
-  box.append(
+  lain.append(
     field(
       'dt_kebutuhan',
       'Buat jadwal kebutuhan tenaga, material, dan alat per minggu',
@@ -521,7 +541,7 @@ function renderData(kind) {
       'Sheet tambahan "Jadwal Kebutuhan", dihitung dari RAB Swakelola dan sheet Jadwal. Hanya dibuat bila sheet Jadwal dibuat.',
     ),
   );
-  box.append(
+  lain.append(
     field(
       'dt_jminggu',
       'Durasi pelaksanaan (minggu)',
@@ -529,6 +549,19 @@ function renderData(kind) {
       '1 minggu = 6 hari kerja. Jumlah kolom minggu di sheet Jadwal sama dengan angka ini, maksimal 52 minggu.',
     ),
   );
+}
+// keterangan singkat di bawah judul kelompok data kegiatan
+const KET = {};
+function ketData() {
+  if (!KET.pejabat) return;
+  const ada = i => dv(i).trim() !== '';
+  const nama = [7, 8, 9].filter(ada).length;
+  KET.pejabat.ket(nama === 3 ? 'Sudah terisi' : nama ? nama + ' dari 3 terisi' : 'Belum diisi');
+  const ttk = [10, 11].filter(ada).length;
+  KET.titik.ket(ttk === 2 ? 'Titik awal dan akhir terisi' : ttk ? 'Satu titik terisi' : 'Belum diisi, dipakai untuk peta di Excel');
+  const k3 = document.querySelector('#formData [data-k3]').value.trim();
+  const mg = document.querySelector('#formData [data-jminggu]').value.trim();
+  KET.lain.ket((mg ? mg + ' minggu, ' : '') + 'K3 ' + (k3 ? 'diisi sendiri' : 'otomatis'));
 }
 // errors: daftar isian yang tidak valid (tidak melempar, agar ringkasan tetap jalan)
 // nilai isian (teks) bagian yang sedang dibuka, dibaca dari formulir
@@ -621,12 +654,12 @@ function bagGambar() {
     bar.append(b);
   });
   if (BAG.parts.length < MAXBAG) {
-    const t = el('button', { type: 'button', textContent: '+ Tambah tipe', className: 'sec' });
+    const t = el('button', { type: 'button', textContent: 'Tambah tipe' });
     t.addEventListener('click', bagTambah);
     bar.append(t);
   }
   if (BAG.parts.length > 1) {
-    const h = el('button', { type: 'button', textContent: 'Hapus tipe ini', className: 'sec' });
+    const h = el('button', { type: 'button', textContent: 'Hapus tipe ini' });
     h.addEventListener('click', bagHapus);
     bar.append(h);
   }
@@ -634,14 +667,9 @@ function bagGambar() {
   $('bagLabelRow').hidden = BAG.parts.length < 2;
   $('bagInfo').textContent =
     BAG.parts.length > 1
-      ? 'Kegiatan ini terdiri dari ' +
-        BAG.parts.length +
-        ' tipe. Harga satuan dan data kegiatan dipakai bersama; jenis dan ukuran diisi per tipe. Sedang diisi: ' +
-        namaBagian(BAG.parts[BAG.active], BAG.active) +
-        '.'
-      : 'Satu kegiatan boleh terdiri dari beberapa tipe (misalnya Tipe 1 dan Tipe 2, atau jalan cor dan drainase). Tekan "+ Tambah tipe" bila perlu.';
-  $('judulUkuran').textContent =
-    BAG.parts.length > 1 ? '2. Jenis, tipe, dan ukuran - ' + namaBagian(BAG.parts[BAG.active], BAG.active) : '2. Jenis, tipe, dan ukuran';
+      ? 'Jenis dan ukuran diisi per tipe. Data kegiatan dan harga satuan dipakai bersama.'
+      : 'Tambah tipe bila kegiatan ini terdiri dari beberapa pekerjaan, misalnya jalan cor dan drainase.';
+  $('judulUkuran').textContent = BAG.parts.length > 1 ? 'Ukuran ' + namaBagian(BAG.parts[BAG.active], BAG.active) : 'Jenis dan ukuran';
 }
 function bagPindah(i) {
   BAG.parts[BAG.active].strs = strsFromDom();
@@ -803,26 +831,29 @@ function renderHarga(P) {
   box.innerHTML = '';
   const showAll = $('hargaSemua').checked;
   renderStdBox();
-  const groups = [
-    ['tenaga', 'Tenaga kerja'],
-    ['bahan', 'Bahan'],
-    ['alat', 'Alat'],
-  ];
+  const groups = ['tenaga', 'bahan', 'alat'];
   let hidden = 0;
-  for (const [jen, lab] of groups) {
+  for (const jen of groups) {
     const list = P.rows.filter(h => h.jenis === jen);
     const vis = list.filter(h => showAll || h.need > 0);
     hidden += list.length - vis.length;
     if (!vis.length) continue;
-    box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 8, textContent: lab })));
     for (const h of vis) box.append(hargaRow(h));
   }
-  box.append(el('tr', { className: 'grp' }, el('th', { colSpan: 8, textContent: 'Lain-lain' })));
   box.append(hargaRow({ sk: 'ls', disp: 'Pengukuran dan pembersihan lokasi (lump sum)', sat: 'ls', need: 1, ppnDef: null }));
+  hitungTab();
   renderLangsir(P);
-  $('hargaInfo').textContent = hidden
-    ? hidden + ' komponen tidak dipakai dengan pilihan saat ini (centang "tampilkan semua" untuk melihat).'
-    : '';
+  $('hargaInfo').textContent = hidden ? hidden + ' komponen tidak dipakai pekerjaan ini, jadi tidak ditampilkan.' : '';
+}
+// tab Tenaga, Bahan, Alat: jumlah harga yang masih kosong ikut tertulis
+let TAB = 'tenaga';
+function hitungTab() {
+  $('tabelHarga').dataset.tab = TAB;
+  document.querySelectorAll('#hargaTab button').forEach(b => {
+    const n = document.querySelectorAll('#hargaBody tr.kosong[data-j="' + b.dataset.j + '"]').length;
+    b.querySelector('small').textContent = n ? n + ' kosong' : 'Lengkap';
+    b.setAttribute('aria-pressed', b.dataset.j === TAB ? 'true' : 'false');
+  });
 }
 // ---------- langsir ----------
 const LGC = {}; // sk -> {sel, out}
@@ -868,16 +899,18 @@ function renderLangsir(P) {
         return pin;
       },
     };
-    tb.append(
-      el('tr', {}, [
-        el('td', { textContent: h.disp }),
-        el('td', { className: 'c', textContent: h.sat }),
-        el('td', {}, num('j', LANG.g > 0 ? String(LANG.g) : '0')),
-        el('td', {}, num('p', 'isi (kg)')),
-        el('td', {}, sel),
-        out,
-      ]),
+    const tr = el('tr', {}, [
+      el('td', { textContent: h.disp }),
+      el('td', { className: 'c', textContent: h.sat }),
+      el('td', {}, num('j', LANG.g > 0 ? String(LANG.g) : '0')),
+      el('td', {}, num('p', 'isi (kg)')),
+      el('td', {}, sel),
+      out,
+    ]);
+    ['Bahan', 'Satuan', 'Jarak (m)', 'Berat per satuan (kg)', 'Acuan berat isi', 'Langsir (Rp per satuan)'].forEach(
+      (t, i) => (tr.children[i].dataset.l = t),
     );
+    tb.append(tr);
   }
   tampilLangsir(P);
 }
@@ -890,7 +923,7 @@ function tampilLangsir(P) {
       v = P.ev.get(SH_HS + '!V' + h.r);
     out.textContent = '';
     if (typeof t === 'number' && t > 0) out.append(rp(t));
-    if (v) out.append(el('div', { className: 'warn', textContent: String(v) }));
+    if (v) out.append(el('div', { className: 'warn', textContent: String(v).replace(/^ISI/, 'Isi').replace(' di kolom P', '') }));
   }
 }
 function hargaRow(h) {
@@ -906,13 +939,14 @@ function hargaRow(h) {
   cbS.setAttribute('aria-label', 'Samakan dengan Standar Harga Kabupaten: ' + h.disp);
   const tdS = el('td', { className: 'c csm' }, cbS);
   const tr = el('tr', { className: HARGA[h.sk] == null ? 'kosong' : '' }, []);
+  tr.dataset.j = h.jenis || 'alat';
   const warna = () => {
     const st = h.std != null && HARGA[h.sk] != null ? SD.status(HARGA[h.sk], h.std) : null;
     tdSel.textContent = selisihTeks(st);
     tdSel.title = st && st.warna ? STD_WARNA[st.warna] : '';
     ['merah', 'kuning', 'oranye'].forEach(c => tr.classList.toggle('sd-' + c, !!st && st.warna === c));
     if (st && st.warna)
-      tdSel.textContent += ' · ' + { merah: 'di atas standar', kuning: 'di bawah standar', oranye: 'jauh di bawah standar' }[st.warna];
+      tdSel.textContent += ' ' + { merah: 'di atas standar', kuning: 'di bawah standar', oranye: 'jauh di bawah standar' }[st.warna];
   };
   inp.addEventListener('input', () => {
     const n = parseRupiah(inp.value);
@@ -957,10 +991,12 @@ function hargaRow(h) {
     ppnCell = el('td', { className: 'c cp' }, cb);
   }
   const lab = el('label', { htmlFor: id, textContent: h.disp });
+  const tdK = el('td', { className: 'n ck', textContent: fmtMax(h.need, 3) });
+  tdK.dataset.sat = h.sat;
   tr.append(
     el('td', { className: 'cn' }, lab),
-    el('td', { className: 'c cs', textContent: h.sat }),
-    el('td', { className: 'n ck', textContent: fmtMax(h.need, 3) }),
+    tdK,
+    el('td', { className: 'cs', textContent: h.sat }),
     el('td', { className: 'ch' }, inp),
     ppnCell,
     tdStd,
@@ -973,7 +1009,7 @@ function hargaRow(h) {
 // kotak pilihan wilayah standar + tombol massal
 function renderStdBox() {
   const box = $('stdBox');
-  box.hidden = !STD;
+  box.hidden = $('stdDet').hidden = !STD;
   if (!STD) return;
   const { aB, aU } = wilStd();
   const isi = (id, cur, auto) => {
@@ -994,66 +1030,77 @@ function renderStdBox() {
 }
 
 // ---------- ringkasan ----------
+const BUKA = {}; // bagian yang dibuka atau ditutup sendiri oleh pengguna
 function renderRingkasan(P) {
   const { X, ev } = P;
   const M = X.META;
   const box = $('ringkasan');
   box.innerHTML = '';
   const isErr = ENGINE.isErr;
-  // cek spesifikasi
-  const ul = el('ul', { className: 'cek' });
-  for (const c of M.checks) {
-    const v = ev.get(c.cell);
-    const txt = isErr(v) ? v.code : String(v);
-    const cls = txt === 'OK' ? 'ok' : c.lvl === 'amber' ? 'amb' : 'bad';
-    ul.append(el('li', { className: cls, title: c.note }, [el('span', { className: 'badge', textContent: txt }), ' ' + c.label]));
-  }
-  box.append(el('h3', { textContent: 'Cek spesifikasi' }), ul);
-  // item pekerjaan
   const lengkap = P.rows.every(h => h.need <= 0 || HARGA[h.sk] != null) && HARGA.ls != null;
   const kosong = P.rows.filter(h => h.need > 0 && HARGA[h.sk] == null).length + (HARGA.ls == null ? 1 : 0);
-  const tb = el('tbody');
-  for (const it of M.items) {
-    const vol = ev.get(it.vol),
-      j = ev.get(it.jumlah);
-    tb.append(
-      el('tr', {}, [
-        el('td', { textContent: it.nm }),
-        el('td', { className: 'n', textContent: fmtMax(vol, 3) }),
-        el('td', { className: 'c', textContent: it.sat }),
-        el('td', { className: 'n' + (lengkap ? '' : ' sem'), textContent: typeof j === 'number' ? fmt(j, 0) : '-' }),
-      ]),
-    );
-  }
-  const tbl = el('table', { className: 'tbl' }, [
-    el(
-      'thead',
-      {},
-      el(
-        'tr',
-        {},
-        ['Uraian pekerjaan', 'Volume', 'Sat.', 'Jumlah (Rp)'].map(t => el('th', { textContent: t })),
-      ),
-    ),
-    tb,
-  ]);
-  box.append(el('h3', { textContent: 'Volume pekerjaan' }), el('div', { className: 'scroll' }, tbl));
-  // total
   const g = a => {
     const v = ev.get(a);
     return typeof v === 'number' ? v : NaN;
   };
-  box.append(el('h3', { textContent: lengkap ? 'Perkiraan biaya' : 'Perkiraan biaya (sementara)' }));
-  if (!lengkap) {
-    box.append(
+  const tot = g(M.total);
+  const pagu = parseRupiah(P.data[PAGU]);
+  // total dan pagu
+  const atas = el('div', { className: 'card tumpuk' }, [
+    el('div', { className: 'total' }, [
+      el('span', { textContent: lengkap ? 'Total biaya' : 'Total sementara' }),
+      el('b', { textContent: rp(tot) }),
+    ]),
+  ]);
+  if (!lengkap)
+    atas.append(
       el('p', {
         className: 'warn',
-        textContent:
-          kosong +
-          ' harga satuan belum diisi dan dihitung Rp 0, jadi angka di bawah masih lebih rendah dari sebenarnya. Isi harga di bagian 3.',
+        textContent: kosong + ' harga satuan belum diisi dan dihitung Rp 0, jadi total ini masih lebih rendah dari sebenarnya.',
       }),
     );
+  if (pagu > 0 && isFinite(tot)) {
+    const sisa = pagu - tot,
+      pct = (100 * tot) / pagu;
+    const isi = el('i');
+    isi.style.width = Math.min(100, pct) + '%';
+    const teks = el('div', {}, [
+      el('p', { className: 'hint', textContent: fmtMax(pct, 1) + '% dari pagu ' + rp(pagu) }),
+      el('span', { className: 'meter' + (sisa < 0 ? ' lebih' : '') }, isi),
+    ]);
+    atas.append(teks);
+    if (lengkap || sisa < 0)
+      atas.append(
+        el('p', {
+          className: sisa < 0 ? 'warn' : 'okmsg',
+          textContent: sisa < 0 ? 'Melebihi pagu sebesar ' + rp(-sisa) + '.' : 'Sisa pagu ' + rp(sisa) + '.',
+        }),
+      );
   }
+  const k3in = parseRupiah(P.k3n),
+    k3mx = Math.min(g(P.X.S.k3p) * g(M.jumlah), g(P.X.S.k3m));
+  if (k3in > 0 && isFinite(k3mx) && k3in > k3mx + 0.5)
+    atas.append(
+      el('p', {
+        className: 'warn',
+        textContent: 'K3 yang diisi (' + rp(k3in) + ') melebihi batas maksimal ' + rp(k3mx) + '. Dihitung sebesar batas maksimal.',
+      }),
+    );
+  box.append(atas);
+  // pekerjaan
+  const daftar = el('ul', { className: 'card daftar' });
+  for (const it of M.items) {
+    const j = ev.get(it.jumlah);
+    if (!ev.get(it.vol) && !j) continue; // pilihan yang tidak dipakai
+    daftar.append(
+      el('li', {}, [
+        el('span', {}, [it.nm, el('small', { textContent: fmtMax(ev.get(it.vol), 3) + ' ' + it.sat })]),
+        el('b', { className: lengkap ? '' : 'sem', textContent: typeof j === 'number' ? rp(j) : '-' }),
+      ]),
+    );
+  }
+  box.append(daftar);
+  // rincian biaya
   const dl = el('dl', { className: 'tot' });
   const add = (k, v, strong) => {
     dl.append(el('dt', { textContent: k }), el('dd', { className: strong ? 'strong' : '', textContent: rp(v) }));
@@ -1061,41 +1108,39 @@ function renderRingkasan(P) {
   add('Jumlah harga (termasuk pajak)', g(M.jumlah));
   add('di dalamnya PPN', g(M.ppn));
   add('K3', g(M.k3));
-  const k3in = parseRupiah(P.k3n),
-    k3mx = Math.min(g(P.X.S.k3p) * g(M.jumlah), g(P.X.S.k3m));
-  if (k3in > 0 && isFinite(k3mx) && k3in > k3mx + 0.5)
-    box.append(
-      el('p', {
-        className: 'warn',
-        textContent: 'K3 yang diisi (' + rp(k3in) + ') melebihi batas maksimal ' + rp(k3mx) + '. Dihitung sebesar batas maksimal.',
-      }),
-    );
   add('Jumlah biaya', g(M.biaya));
-  add(lengkap ? 'Dibulatkan' : 'Dibulatkan (sementara)', g(M.total), true);
-  box.append(dl);
-  const pagu = parseRupiah(P.data[PAGU]);
-  const tot = g(M.total);
-  if (lengkap && pagu > 0 && isFinite(tot)) {
-    const sisa = pagu - tot;
-    box.append(
-      el('p', {
-        className: sisa < 0 ? 'warn' : 'okmsg',
-        textContent:
-          sisa < 0 ? 'Melebihi pagu ' + rp(pagu) + ' sebesar ' + rp(-sisa) + '.' : 'Di bawah pagu ' + rp(pagu) + '. Sisa ' + rp(sisa) + '.',
-      }),
-    );
+  add(lengkap ? 'Dibulatkan' : 'Dibulatkan (sementara)', tot, true);
+  const lipat = (kunci, judul, ket, isi, buka) => {
+    const d = el('details', { className: 'card', open: BUKA[kunci] !== undefined ? BUKA[kunci] : buka }, [
+      el('summary', {}, [el('span', {}, [el('b', { textContent: judul }), el('small', { textContent: ket })]), UI.ikon('down')]),
+      el('div', { className: 'dalam' }, isi),
+    ]);
+    d.querySelector('summary').addEventListener('click', () => (BUKA[kunci] = !d.open));
+    return d;
+  };
+  box.append(lipat('biaya', 'Rincian biaya', 'PPN, K3, dan pembulatan', dl, false));
+  // cek spesifikasi
+  const ul = el('ul', { className: 'cek' });
+  let catatan = 0;
+  for (const c of M.checks) {
+    const v = ev.get(c.cell);
+    const txt = isErr(v) ? v.code : String(v);
+    const cls = txt === 'OK' ? 'ok' : c.lvl === 'amber' ? 'amb' : 'bad';
+    if (cls !== 'ok') catatan++;
+    ul.append(el('li', { className: cls, title: c.note }, [el('span', { className: 'badge', textContent: txt }), ' ' + c.label]));
   }
+  box.append(lipat('cek', 'Cek spesifikasi', catatan ? catatan + ' perlu diperiksa' : 'Semua sesuai', ul, catatan > 0));
   const perlu = P.rows.filter(h => h.need > 0).length + 1;
   updateBar(perlu - kosong, perlu, tot, lengkap);
 }
 // bilah di bawah layar: kemajuan pengisian harga dan total, supaya hasil mengetik harga langsung terlihat
 function updateBar(isi, perlu, total, lengkap) {
-  $('barHarga').textContent = 'Harga terisi ' + isi + ' dari ' + perlu;
+  $('barHarga').textContent = isi + ' dari ' + perlu + ' harga terisi';
   $('barFill').style.width = Math.round((100 * isi) / perlu) + '%';
   $('barTotal').textContent = isFinite(total) ? (lengkap ? 'Total ' : 'Sementara ') + rp(total) : 'Total -';
   $('hargaCount').textContent = lengkap
     ? 'Semua harga sudah terisi.'
-    : isi + ' dari ' + perlu + ' harga sudah terisi. Harga kosong dihitung Rp 0 pada total sementara.';
+    : isi + ' dari ' + perlu + ' harga sudah terisi. Yang kosong dihitung Rp 0.';
   $('bar').classList.toggle('done', lengkap);
 }
 
@@ -1106,6 +1151,7 @@ function schedule(struct = true) {
   structural = structural || struct;
   clearTimeout(timer);
   timer = setTimeout(refresh, 350);
+  ketData();
 }
 function refresh() {
   if (!ENGINE) return;
@@ -1129,6 +1175,7 @@ function refresh() {
         const i = tr.querySelector('input[type=text]');
         if (i) tr.classList.toggle('kosong', i.value.trim() === '');
       });
+      hitungTab();
       tampilLangsir(P);
     }
     renderRingkasan(P);
@@ -1204,7 +1251,6 @@ function imporHarga(file) {
 function setBusy(b) {
   const off = b || !ENGINE;
   $('btnBuat').disabled = off;
-  $('btnBar').disabled = off;
   $('btnLaporan').disabled = off;
 }
 const dv = i => {
@@ -1243,7 +1289,7 @@ async function buatLaporan() {
     // bobot dihitung dari harga, jadi laporan dari RAB yang belum lengkap pasti salah
     if (kosong)
       throw new Error(
-        'masih ada ' + kosong + ' harga kosong di bagian 3. Bobot pekerjaan dihitung dari harga, jadi lengkapi dulu harganya.',
+        'masih ada ' + kosong + ' harga kosong di langkah Harga. Bobot pekerjaan dihitung dari harga, jadi lengkapi dulu harganya.',
       );
     const L = ENGINE.laporanDariRAB(P.X, P.ev, {
       data: P.data,
@@ -1383,13 +1429,12 @@ async function start() {
   });
   $('formInput').addEventListener('focusin', ilusFokus);
   $('formInput').addEventListener('focusout', ilusLepas);
-  $('ilusImg').addEventListener('click', () => {
+  $('ilusBuka').addEventListener('click', () => {
     $('ilusBig').src = $('ilusImg').src;
     $('ilusDlg').showModal();
   });
   $('ilusTutup').addEventListener('click', () => $('ilusDlg').close());
   $('btnBuat').addEventListener('click', buat);
-  $('btnBar').addEventListener('click', buat);
   $('btnLaporan').addEventListener('click', buatLaporan);
   $('lapMulai').value = store.get('rab_laporan', {}).mulai || '';
   $('lapMulai').addEventListener('change', () => store.set('rab_laporan', { mulai: $('lapMulai').value }));
@@ -1480,7 +1525,15 @@ async function start() {
     if (e.target.files[0]) imporHarga(e.target.files[0]);
     e.target.value = '';
   });
+  document.querySelectorAll('#hargaTab button').forEach(b =>
+    b.addEventListener('click', () => {
+      TAB = b.dataset.j;
+      hitungTab();
+    }),
+  );
+  hitungTab();
   show();
+  UI.langkah({ nama: ['Data kegiatan', 'Jenis dan ukuran', 'Harga satuan', 'Ringkasan'], terakhir: 4, boleh: () => true });
   $('status').textContent = 'Memuat mesin Excel...';
   setBusy(true);
   ENGINE = await loadEngine();
