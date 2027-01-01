@@ -80,6 +80,7 @@ for (const f of [
   'web/index.html',
   'web/cco.html',
   'web/jejak.js',
+  'web/ikon.svg',
 ])
   h.update(fs.readFileSync(f));
 const VER = h.digest('hex').slice(0, 8);
@@ -87,6 +88,7 @@ fs.writeFileSync('docs/index.html', fs.readFileSync('web/index.html', 'utf8').re
 fs.writeFileSync('docs/cco.html', fs.readFileSync('web/cco.html', 'utf8').replace(/__VER__/g, VER));
 fs.copyFileSync('web/style.css', 'docs/style.css');
 fs.copyFileSync('web/jejak.js', 'docs/jejak.js');
+fs.copyFileSync('web/ikon.svg', 'docs/ikon.svg');
 console.log('versi', VER);
 const kb = f => (fs.statSync(f).size / 1e3).toFixed(0) + ' KB';
 console.log(

@@ -27,20 +27,20 @@
     if (lapis) lapis.remove();
     lapis = document.createElement('div');
     lapis.setAttribute('role', 'alertdialog');
-    lapis.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#FAFAFA;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,Segoe UI,system-ui,sans-serif;color:#18181B';
+    lapis.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#ECF1EE;display:flex;align-items:center;justify-content:center;padding:16px;color:#13201B';
     var kartu = document.createElement('div');
-    kartu.style.cssText = 'max-width:440px;width:100%;background:#fff;border:1px solid #E4E4E7;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.10)';
+    kartu.style.cssText = 'max-width:440px;width:100%;background:#fff;border-radius:24px;padding:24px';
     var h = document.createElement('h1');
     h.textContent = judul;
-    h.style.cssText = 'margin:0 0 8px;font-size:1.25rem;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif';
+    h.style.cssText = 'margin:0 0 8px';
     var p = document.createElement('p');
     p.textContent = isi;
-    p.style.cssText = 'margin:0;color:#52525B;line-height:1.55;font-size:.95rem';
+    p.style.cssText = 'margin:0;color:#47564F';
     kartu.appendChild(h); kartu.appendChild(p);
     if (tombol) {
       var a = document.createElement('a');
       a.href = MASUK; a.textContent = tombol;
-      a.style.cssText = 'display:inline-block;margin-top:20px;padding:12px 22px;border-radius:12px;background:#2563EB;color:#fff;text-decoration:none;font-weight:700';
+      a.className = 'btn btn-utama penuh'; a.style.marginTop = '24px';
       kartu.appendChild(a);
     }
     lapis.appendChild(kartu);

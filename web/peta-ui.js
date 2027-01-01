@@ -4,7 +4,7 @@ const L = require('leaflet');
 require('leaflet/dist/leaflet.css');
 const { parseKoord, fmtK } = require('./peta-render.js');
 
-const pin = (h, c) => L.divIcon({ className: 'pinw', html: '<div class="pin ' + c + '">' + h + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] });
+const pin = (h, c) => L.divIcon({ className: 'pinw', html: '<div class="pin ' + c + '">' + h + '</div>', iconSize: [32, 32], iconAnchor: [16, 16] });
 
 // host: elemen kosong; io: {get(i)->teks, set(i, teks)}; i = 10 (awal) atau 11 (akhir)
 function mount(host, io) {
@@ -12,7 +12,7 @@ function mount(host, io) {
     '<div class="petabar" role="group" aria-label="Titik yang sedang ditandai">' +
     '<button type="button" data-m="10" class="on" aria-pressed="true">Tandai titik awal (A)</button>' +
     '<button type="button" data-m="11" aria-pressed="false">Tandai titik akhir (B)</button>' +
-    '<button type="button" data-loc class="sec">Pakai lokasi saya</button></div>' +
+    '<button type="button" data-loc>Pakai lokasi saya</button></div>' +
     '<div class="peta" role="application" aria-label="Peta OpenStreetMap: ketuk untuk menandai titik"></div>' +
     '<p class="hint petastat" aria-live="polite">Ketuk peta untuk menandai titik. Anda juga bisa mengetik koordinat di atas.</p>';
   const map = L.map(host.querySelector('.peta'), { zoomControl: true }).setView([-7.155, 112.62], 11);

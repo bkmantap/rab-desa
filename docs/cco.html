@@ -2,81 +2,79 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CCO - Aplikasi RAB Desa</title>
+<title>CCO - RAB Desa</title>
 <meta name="description" content="Membuat Contract Change Order (CCO): perbandingan RAB awal dan RAB setelah perubahan ukuran, dengan pagu tetap.">
-<link rel="stylesheet" href="style.css?v=ab9a2b3e">
-<script>window.__V="ab9a2b3e";</script>
-<script src="cco.js?v=ab9a2b3e" defer></script>
-<script src="jejak.js?v=ab9a2b3e" defer></script>
+<meta name="theme-color" content="#ECF1EE">
+<link rel="icon" type="image/png" href="/gambar/ikon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css?v=d2025882">
+<script>window.__V="d2025882";</script>
+<script src="cco.js?v=d2025882" defer></script>
+<script src="jejak.js?v=d2025882" defer></script>
 </head>
 <body class="halaman-cco">
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><span class="logo" aria-hidden="true">RAB</span><div><h1>Aplikasi RAB Desa</h1><p>Kabupaten Gresik &middot; Contract Change Order (CCO)</p></div></div>
-    <nav class="nav" aria-label="Menu utama"><a href="./">RAB</a><a href="cco.html" aria-current="page">CCO</a></nav>
-  </div>
-</header>
-<div class="notice" role="note"><b>Perhatian:</b> hasil aplikasi ini bahan bantu, bukan acuan resmi. Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait; kesalahan masih mungkin terjadi.</div>
+<div class="isi">
+<header class="atas"><b>Perencanaan Desa</b><nav aria-label="Alat"><a href="./">RAB Desa</a><a href="cco.html" aria-current="page">CCO</a></nav></header>
+<nav id="langkah" class="segmen" aria-label="Langkah"><button type="button" data-ke="1">RAB awal</button><button type="button" data-ke="2" disabled>Perubahan</button><button type="button" data-ke="3" disabled>Hasil</button></nav>
 <main>
-  <section class="card">
-    <h2>1. Ambil data RAB awal</h2>
-    <p class="hint">CCO dibuat dari RAB awal yang sudah Anda susun di halaman RAB. Buka berkas proyek (hasil <b>Simpan proyek</b>), atau pakai isian terakhir di browser ini. Ukuran, harga, dan pilihan lain ikut terbawa; Anda hanya mengubah yang berubah.</p>
-    <div class="row">
-      <label class="sec btnlike" for="fileProyek">Buka berkas proyek</label><input type="file" id="fileProyek" accept=".json,application/json" hidden>
-      <button type="button" id="btnPakai" class="sec">Pakai isian terakhir di browser ini</button>
+  <section data-langkah="1">
+    <div class="judul"><small>Langkah 1 dari 3</small><h1 tabindex="-1">Ambil RAB awal</h1><p>Ukuran dan harga dari RAB awal ikut terbawa. Anda hanya mengubah yang berubah.</p></div>
+    <div class="petak">
+      <button type="button" id="btnPakai" class="ubin"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#clock"/></svg><span><b>Isian terakhir</b><small>RAB yang tersimpan di browser ini</small></span></button>
+      <label class="ubin" for="fileProyek"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#folder"/></svg><span><b>Buka berkas proyek</b><small>Hasil Simpan proyek di RAB Desa</small></span></label><input type="file" id="fileProyek" accept=".json,application/json" hidden>
     </div>
-    <p id="infoMuat" class="hint" role="status" aria-live="polite"></p>
-    <dl id="infoProyek" class="tot" hidden></dl>
+    <p id="infoMuat" class="hint tepi" role="status" aria-live="polite"></p>
+    <dl id="infoProyek" class="card tot" hidden></dl>
   </section>
   <div id="isi" hidden>
-    <section class="card">
-      <h2>2. Pagu dan alasan perubahan</h2>
-      <div class="grid">
-        <div class="field"><label for="cPagu">Pagu anggaran (Rp)</label><input id="cPagu" type="text" inputmode="numeric" autocomplete="off"><p class="hint">Pagu dianggap tetap: sama untuk RAB awal dan RAB CCO.</p></div>
-        <div class="field full"><label for="cAlasan">Alasan perubahan (tercetak di sheet CCO)</label><input id="cAlasan" type="text" maxlength="300" autocomplete="off" placeholder="contoh: menyesuaikan kondisi lapangan"></div>
-      </div>
-    </section>
-    <section class="card">
-      <h2>3. Ukuran setelah perubahan (CCO)</h2>
-      <p class="hint">Tiap isian menampilkan nilai <b>semula</b> dari RAB awal. Ubah hanya kotak yang berubah; kotak yang berubah diberi warna. Isian lain tetap sama dengan RAB awal.</p>
-      <div id="formCco"></div>
-      <div class="row"><button type="button" id="btnKembali" class="sec">Kembalikan semua ke ukuran awal</button></div>
-      <details class="bagcco" id="hargaBox">
-        <summary>Ubah harga satuan (opsional)<span class="cnt" id="cntHarga"></span></summary>
-        <div class="bagisi">
-          <p class="hint">Isi hanya harga yang berubah (bahan, upah, atau alat). Kolom kosong berarti harga tetap sama dengan RAB awal. Perubahan harga ikut dihitung sebagai pekerjaan tambah atau kurang.</p>
-          <div class="field"><label for="cariHarga">Cari</label><input id="cariHarga" type="search" autocomplete="off" placeholder="Ketik nama bahan, upah, atau alat"></div>
-          <div class="scroll hargascroll"><table class="tbl" id="tblHarga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Harga semula (Rp)</th><th>Harga menjadi (Rp)</th></tr></thead><tbody></tbody></table></div>
-          <div class="row"><button type="button" id="btnHargaKembali" class="sec">Kembalikan semua harga ke semula</button></div>
+    <section data-langkah="2" hidden>
+      <div class="judul"><small>Langkah 2 dari 3</small><h1 tabindex="-1">Yang berubah</h1></div>
+      <div class="card"><div class="grid">
+        <div class="field"><label for="cPagu">Pagu anggaran (Rp)</label><input id="cPagu" type="text" inputmode="numeric" autocomplete="off"><p class="hint">Pagu tetap, sama untuk RAB awal dan RAB CCO.</p></div>
+        <div class="field"><label for="cAlasan">Alasan perubahan</label><input id="cAlasan" type="text" maxlength="300" autocomplete="off" placeholder="Contoh: menyesuaikan lapangan"><p class="hint">Tercetak di sheet CCO.</p></div>
+      </div></div>
+      <div id="formCco" class="tumpuk"></div>
+      <details class="card" id="hargaBox">
+        <summary><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#money"/></svg><span><b>Harga satuan</b><small id="cntHarga"></small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#down"/></svg></summary>
+        <div class="dalam">
+          <p class="hint">Isi hanya harga yang berubah. Kolom kosong berarti harga tetap sama dengan RAB awal.</p>
+          <div class="field"><label for="cariHarga">Cari</label><input id="cariHarga" type="search" autocomplete="off" placeholder="Nama bahan, upah, atau alat"></div>
+          <div class="hargascroll"><table class="tbl" id="tblHarga"><thead><tr><th>Uraian</th><th>Sat.</th><th>Semula (Rp)</th><th>Menjadi (Rp)</th></tr></thead><tbody></tbody></table></div>
+          <div class="row"><button type="button" id="btnHargaKembali" class="tautan">Kembalikan semua harga</button></div>
         </div>
       </details>
+      <div class="row"><button type="button" id="btnKembali" class="tautan">Kembalikan semua ke ukuran awal</button></div>
     </section>
-    <section class="card">
-      <h2>4. Hasil perbandingan</h2>
+    <section data-langkah="3" hidden>
+      <div class="judul"><small>Langkah 3 dari 3</small><h1 tabindex="-1">Hasil perbandingan</h1></div>
       <p id="ringStatus" class="status" aria-live="polite"></p>
-      <div id="ringkasan"><p class="hint">Memuat mesin perhitungan...</p></div>
+      <div id="ringkasan" class="tumpuk"><p class="hint">Memuat mesin perhitungan...</p></div>
+      <div class="card tumpuk" id="kartuGambar">
+        <h2>Gambar perubahan</h2>
+        <p class="hint">Ukuran yang berubah diberi kotak: <b class="wm">merah</b> untuk semula, <b class="wh">hijau</b> untuk menjadi. Di Excel ada dua sheet: Gambar CCO (ukuran baru) dan Gambar Perubahan (semula dan menjadi).</p>
+        <div id="gambarCco"></div>
+      </div>
+      <button type="button" class="card tuju" data-ke="4"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#sheet"/></svg><span><b>Laporan setelah CCO</b><small>Memakai volume dan harga RAB CCO</small></span><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#next"/></svg></button>
     </section>
-    <section class="card" id="kartuGambar">
-      <h2>5. Gambar perubahan</h2>
-      <p class="hint">Gambar semula dan menjadi. Ukuran yang berubah diberi kotak: <b class="wm">merah</b> = semula, <b class="wh">hijau</b> = menjadi. Di Excel ada dua sheet: <b>Gambar CCO</b> (gambar kerja bersih dengan ukuran baru) dan <b>Gambar Perubahan</b> (semula dan menjadi, seperti di bawah ini).</p>
-      <div id="gambarCco"></div>
+    <section data-langkah="4" hidden id="cardLaporan">
+      <button type="button" class="tautan kembali" data-ke="3"><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#back"/></svg>Hasil perbandingan</button>
+      <div class="judul"><h1 tabindex="-1">Laporan setelah CCO</h1><p>Laporan harian, mingguan, bulanan, dan akhir dengan volume dan harga RAB CCO.</p></div>
+      <div class="card tumpuk">
+        <div class="field"><label for="lapMulai">Tanggal mulai pekerjaan</label><input type="date" id="lapMulai"><p class="hint">Pakai tanggal yang sama dengan laporan sebelumnya.</p></div>
+        <button type="button" id="btnLaporan" class="btn btn-utama penuh" disabled>Buat Laporan Pelaksanaan</button>
+        <p id="statusLaporan" class="status" aria-live="polite"></p>
+      </div>
+      <ul class="card poin"><li><svg class="ik" aria-hidden="true"><use href="ikon.svg?v=d2025882#swap"/></svg><span><b>Sudah mengisi laporan dari RAB awal?</b><small>Salin isian kuning di sheet Isi Hari dan Isi Harian ke file baru (tempel sebagai nilai), lalu lihat kolom Cek. Pekerjaan yang dihapus atau volumenya melebihi RAB CCO diberi tanda PERIKSA.</small></span></li></ul>
     </section>
-    <section class="card"><p id="status" class="status" aria-live="polite"></p>
-    <p class="hint">Tombol <b>Buat Excel CCO</b> ada di bilah bawah. File berisi sheet CCO (RAB awal, pekerjaan tambah, pekerjaan kurang, RAB CCO), sheet Gambar CCO dan Gambar Perubahan bila ada ukuran yang berubah, dan seluruh sheet RAB untuk ukuran dan harga setelah perubahan.</p></section>
-    <section class="card" id="cardLaporan"><h2>6. Laporan pelaksanaan setelah CCO</h2>
-      <p class="hint">Hasilnya satu file Excel berisi laporan harian, mingguan, bulanan, dan laporan akhir dengan volume dan harga <b>RAB CCO</b>. Pakai tanggal mulai pekerjaan yang sama dengan laporan sebelumnya.</p>
-      <p class="hint">Sudah mengisi laporan dari RAB awal? Salin isian kuning di sheet <b>Isi Hari</b> dan <b>Isi Harian</b> ke file yang baru (tempel sebagai nilai), lalu lihat kolom <b>Cek</b>. Pekerjaan yang dihapus atau volumenya melebihi RAB CCO akan diberi tanda PERIKSA.</p>
-      <label for="lapMulai" class="lbl">Tanggal mulai pekerjaan</label>
-      <input type="date" id="lapMulai">
-      <div class="row"><button type="button" id="btnLaporan" class="sec" disabled>Buat Laporan Pelaksanaan</button></div>
-      <p id="statusLaporan" class="status" aria-live="polite"></p>
-    </section>
-    <div id="bar" role="region" aria-label="Ringkasan total CCO">
-      <div class="barinfo"><strong id="barTotal">RAB CCO -</strong><span id="barHarga">Memuat...</span></div>
-      <button id="btnBuat" class="primary" type="button" disabled>Buat Excel CCO</button>
-    </div>
+    <div id="bar" class="apung" role="region" aria-label="Total dan langkah berikutnya">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div class="kaca"><div class="barinfo"><b id="barTotal">RAB CCO -</b><small id="barHarga">Memuat...</small></div><button type="button" id="btnLanjut" class="btn btn-utama">Lanjut</button><button type="button" id="btnBuat" class="btn btn-utama" disabled hidden>Buat Excel</button></div>
+</div>
   </div>
 </main>
-<footer><p class="foot-warn">Hasil perhitungan bukan acuan resmi dan wajib diverifikasi oleh dinas terkait.</p>Data diproses di perangkat Anda dan tidak dikirim ke server.</footer>
+<footer><p><b>Bahan bantu, bukan acuan resmi.</b> Harga, koefisien, dan volume tetap harus diverifikasi oleh dinas terkait. Kesalahan masih mungkin terjadi.</p><p>Data diproses di perangkat Anda dan tidak dikirim ke server.</p></footer>
+</div>
 </body>
 </html>

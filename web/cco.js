@@ -2,6 +2,7 @@
 // Halaman CCO: membandingkan RAB awal (dari berkas proyek) dengan RAB setelah perubahan ukuran.
 const { groupsFor } = require('../src/layout.js');
 const PR = require('./proyek.js');
+const UI = require('./ui.js');
 const B = require('./bangun.js');
 const CC = require('../src/cco.js');
 const { mingguDariIsian } = require('../src/durasi.js');
@@ -83,12 +84,10 @@ function renderForm() {
     const L = groupsFor(p.kind, spec.inputs);
     const byKey = Object.fromEntries(spec.inputs.map(i => [i.k, i]));
     const awalStrs = ST.parts[pi].strs;
-    const wrap = el('details', { className: 'bagcco', open: pi === 0 });
+    const wrap = el('div', { className: 'tumpuk bagcco' });
     const judul = (CCS.length > 1 ? 'Tipe ' + (pi + 1) + ': ' : '') + (p.label || B.NAMA[p.kind]);
-    wrap.append(el('summary', {}, [judul, el('span', { className: 'cnt', id: 'cnt' + pi })]));
-    const inner = el('div', { className: 'bagisi' });
-    L.groups.forEach(gr => {
-      const fs = el('fieldset', { className: 'grp' }, [el('legend', {}, gr.t)]);
+    wrap.append(el('div', { className: 'judul' }, [el('h2', { textContent: judul }), el('p', { id: 'cnt' + pi })]));
+    L.groups.forEach((gr, gi) => {
       const grid = el('div', { className: 'grid' });
       gr.keys.forEach(k => {
         const inp = byKey[k];
@@ -134,10 +133,8 @@ function renderForm() {
         tandai();
         grid.append(f);
       });
-      fs.append(grid);
-      inner.append(fs);
+      wrap.append(UI.kelompok(gr.t, grid, gi === 0));
     });
-    wrap.append(inner);
     wrap._L = L;
     box.append(wrap);
     applyVis(wrap, L);
@@ -154,14 +151,17 @@ function applyVis(wrap, L) {
     f.hidden = rule ? !rule(g) : false;
   });
   wrap.querySelectorAll('fieldset').forEach(fs => {
-    fs.hidden = ![...fs.querySelectorAll('[data-fk]')].some(f => !f.hidden);
+    const isi = [...fs.querySelectorAll('[data-fk]')].filter(f => !f.hidden);
+    fs.hidden = !isi.length;
+    const n = isi.filter(f => f.classList.contains('diubah')).length;
+    fs.ket(n ? n + ' ukuran diubah' : 'Sama dengan RAB awal');
   });
 }
 function hitungJumlah() {
   CCS.forEach((_, pi) => {
     const n = document.querySelectorAll('#formCco [data-p="' + pi + '"].diubah').length;
     const e = $('cnt' + pi);
-    if (e) e.textContent = n ? n + ' ukuran diubah' : '';
+    if (e) e.textContent = n ? n + ' ukuran diubah' : 'Ubah hanya kotak yang berubah.';
   });
 }
 
@@ -226,7 +226,7 @@ function hargaTabel(rows) {
 }
 function hitungHarga() {
   const n = document.querySelectorAll('#tblHarga input.diubah').length;
-  $('cntHarga').textContent = n ? n + ' harga diubah' : '';
+  $('cntHarga').textContent = n ? n + ' harga diubah' : 'Sama dengan RAB awal';
 }
 function cariHarga() {
   const q = $('cariHarga').value.trim().toLowerCase();
@@ -242,7 +242,7 @@ function isiBar(total, awal) {
   }
   const sel = total - awal;
   $('barTotal').textContent = 'RAB CCO ' + rp(total);
-  $('barHarga').textContent = 'RAB awal ' + rp(awal) + ' \u00b7 selisih ' + (sel > 0 ? '+' : sel < 0 ? '-' : '') + rp(Math.abs(sel));
+  $('barHarga').textContent = 'selisih ' + (sel > 0 ? '+' : sel < 0 ? '-' : '') + rp(Math.abs(sel));
 }
 function jadwalkan() {
   clearTimeout(timer);
@@ -283,7 +283,7 @@ function hitung() {
     cekC = g('R' + M.rC);
   const tambah = nm('I', M.rJ),
     kurang = nm('K', M.rJ);
-  const dl = el('dl', { className: 'tot' });
+  const dl = el('dl', { className: 'card tot' });
   const baris = (a, b, kuat) => {
     dl.append(el('dt', { textContent: a }), el('dd', { className: kuat ? 'strong' : '', textContent: b }));
   };
@@ -305,7 +305,7 @@ function hitung() {
         className: 'warn',
         role: 'alert',
         textContent:
-          kosong.length + ' harga belum ada dan dihitung Rp 0: ' + kosong.join(', ') + '. Isi di kartu "Ubah harga satuan" supaya total CCO benar.',
+          kosong.length + ' harga belum ada dan dihitung Rp 0: ' + kosong.join(', ') + '. Isi di langkah Perubahan, bagian Harga satuan, supaya total CCO benar.',
       })
     : null;
   const pagu2 = cekC === 'MELEBIHI PAGU' ? el('p', { className: 'warn', role: 'alert', textContent: 'Perhatian: total RAB CCO melebihi pagu. Kurangi volume atau periksa kembali ukuran dan harga.' }) : null;
@@ -318,28 +318,19 @@ function hitung() {
       vc = nm('N', r);
     if (Math.abs(jc - ja) > 0.005 || Math.abs(vc - va) > 1e-7) rows.push({ nama: String(g('B' + r) || ''), sat: String(g('D' + r) || ''), va, vc, sel: jc - ja });
   }
-  const tb = el('table', { className: 'tbl' }, [
-    el('thead', {}, [el('tr', {}, ['Pekerjaan', 'Sat.', 'Volume awal', 'Volume CCO', 'Selisih biaya (Rp)'].map(t => el('th', { textContent: t })))]),
-  ]);
-  const tbd = el('tbody');
-  rows.forEach(x => {
-    tbd.append(
-      el('tr', {}, [
-        el('td', { textContent: x.nama }),
-        el('td', { textContent: x.sat }),
-        el('td', { className: 'n', textContent: fmtMax(x.va, 3) }),
-        el('td', { className: 'n', textContent: fmtMax(x.vc, 3) }),
-        el('td', { className: 'n ' + (x.sel > 0 ? 'tmb' : 'krg'), textContent: (x.sel > 0 ? '+' : '') + fmt(x.sel, 0) }),
+  const tb = el('ul', { className: 'card daftar' });
+  rows.forEach(x =>
+    tb.append(
+      el('li', {}, [
+        el('span', {}, [x.nama, el('small', { textContent: fmtMax(x.va, 3) + ' menjadi ' + fmtMax(x.vc, 3) + ' ' + x.sat })]),
+        el('b', { textContent: (x.sel > 0 ? '+' : x.sel < 0 ? '-' : '') + rp(Math.abs(x.sel)) }),
       ]),
-    );
-  });
-  tb.append(tbd);
+    ),
+  );
   out.innerHTML = '';
-  out.append(dl, status);
-  if (hargaKosong) out.append(hargaKosong);
-  if (pagu2) out.append(pagu2);
-  if (rows.length) out.append(el('h3', { textContent: 'Pekerjaan yang berubah' }), el('div', { className: 'scroll' }, [tb]));
-  else out.append(el('p', { className: 'hint', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
+  out.append(el('div', { className: 'card tumpuk' }, [status, hargaKosong, pagu2]), dl);
+  if (rows.length) out.append(el('div', { className: 'judul' }, [el('h2', { textContent: 'Pekerjaan yang berubah' })]), tb);
+  else out.append(el('p', { className: 'hint tepi', textContent: 'Belum ada perubahan: ukuran sama dengan RAB awal.' }));
   setBusy(false);
 }
 
@@ -389,7 +380,7 @@ function gambarPerubahan(info, ubah) {
     h.diagram.forEach(c => w.append(fotoKanvas(c, nama + ', perbandingan ukuran yang berubah: ' + ubah[i].map(u => u.label + ' dari ' + u.awal + ' menjadi ' + u.cco).join('; '))));
     if (h.tumpang) w.append(fotoKanvas(h.tumpang, nama + ', potongan melintang semula dan menjadi ditumpangkan', 'Potongan melintang, semula dan menjadi ditumpangkan'));
     h.pandang.forEach(x => w.append(pasangan(x, nama)));
-    const b = el('button', { type: 'button', className: 'sec', textContent: 'Tampilkan potongan memanjang, denah, dan detail' });
+    const b = el('button', { type: 'button', className: 'btn', textContent: 'Tampilkan potongan memanjang, denah, dan detail' });
     b.addEventListener('click', () => {
       const l = E.gambarPerubahan(buatKanvas, AWAL.info[i], p, ubah[i], ['memanjang', 'denah', 'detail']);
       b.remove();
@@ -435,6 +426,7 @@ async function mulai(snap) {
     m.className = 'okmsg';
     m.textContent = 'Data RAB awal terbaca (' + ST.parts.length + ' tipe).';
     $('isi').hidden = false;
+    document.querySelectorAll('#langkah [data-ke]').forEach(b => (b.disabled = false));
     renderForm();
     hitung();
   } catch (e) {
@@ -575,6 +567,7 @@ async function buat() {
 }
 
 function start() {
+  UI.langkah({ nama: ['RAB awal', 'Yang berubah', 'Hasil perbandingan'], terakhir: 3, boleh: n => n === 1 || !$('isi').hidden });
   $('fileProyek').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
     if (f) dariBerkas(f);
